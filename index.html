@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+<!-- เมื่อแก้ app.js หรือ style.css ให้เปลี่ยนเลข ?v= และ "รุ่น" ในไฟล์นี้ด้วย เพื่อให้ Word โหลดไฟล์ใหม่ทันที ไม่ติดแคช -->
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>พิมพ์สมการ ง่ายๆ</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202">
 </head><body>
 <main>
-<header><h1>พิมพ์สมการ<small>แล้วใส่ใน Word</small></h1><label class="clarity">ใส <input id="clarity" type="range" min="25" max="95" value="45" aria-label="ปรับความใสหรือทึบของกระจก"> ทึบ</label></header>
+<header><h1>พิมพ์สมการ<small>แล้วใส่ใน Word · รุ่น 20261202</small></h1><label class="clarity">ใส <input id="clarity" type="range" min="25" max="95" value="45" aria-label="ปรับความใสหรือทึบของกระจก"> ทึบ</label></header>
 
 <section>
   <div class="row"><label>ฟอนต์ <select id="font"></select></label>
@@ -53,5 +54,5 @@ window.MathJax={startup:{typeset:false},svg:{fontCache:'none'},options:{enableMe
 </script>
 <script src="vendor/tex-mml-svg.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261202"></script>
 </body></html>
