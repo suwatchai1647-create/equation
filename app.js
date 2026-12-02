@@ -520,6 +520,8 @@ async function ommlBody(editable){
 }
 async function wordInsert(ooxml){await Word.run(async c=>{c.document.getSelection().insertOoxml(ooxml,'Replace').select('End');await c.sync()});say('ใส่ใน Word แล้ว')}
 $('#insPicTop').onclick=()=>$('#insPic').click(); /* ปุ่มลัดใต้ช่องพิมพ์ ไม่ต้องเลื่อนลงไปกด */
+/* ปุ่มลัด ⌘+Enter (Windows: Ctrl+Enter) แทรกเป็นรูปลง Word; ดักก่อนช่องพิมพ์ซึ่งใช้ Enter ขึ้นบรรทัดใหม่ */
+addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing&&!$('#quickIns').hidden){e.preventDefault();e.stopPropagation();$('#insPic').click()}},true);
 $('#insPic').onclick=guard(async()=>{const r=await render();const b64=(await dataUrl(await pngBlob(r,$('#white').checked))).split(',')[1];await wordInsert(pkg(picBody(r),b64))});
 for(const [id,editable] of[['#insEq',false],['#insFont',true]])$(id).onclick=guard(async()=>{if(!used().length)throw new Error('ยังไม่ได้พิมพ์สมการ');await wordInsert(pkg(await ommlBody(editable)))});
 $('#load').onclick=guard(async()=>{await Word.run(async c=>{
