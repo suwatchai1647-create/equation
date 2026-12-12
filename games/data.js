@@ -47,7 +47,15 @@ window.GAMES = [
     id: "mind-number",
     title: "ตัวเลขในใจคืออะไร",
     desc: "ครูหรือตัวแทนคิดตัวเลข 3–7 หลัก ผู้เล่นทายโดยใช้คำใบ้วงกลมทึบและวงกลมกลวง ทายถูกเร็วได้คะแนนมาก",
-    icon: "mind-number/cover.svg",
+    icon: "mind-number/cover.svg?v=2",
+    // ภาพตัวอย่างที่เด้งขึ้นเมื่อชี้เมาส์บนการ์ด
+    preview: [
+      { img: "mind-number/preview/1-rules.jpg",  cap: "อ่านกติกาและความหมายของสัญลักษณ์" },
+      { img: "mind-number/preview/2-setup.jpg",  cap: "ตั้งค่าจำนวนหลัก จำนวนครั้ง และคะแนน" },
+      { img: "mind-number/preview/3-secret.jpg", cap: "ครูหรือตัวแทนตั้งรหัสลับแบบปิดไว้" },
+      { img: "mind-number/preview/4-play.jpg",   cap: "ทายทีละครั้ง ดูคำใบ้ ● ○ แล้วไขรหัส" },
+      { img: "mind-number/preview/5-win.jpg",    cap: "ไขสำเร็จ เฉลยรหัสพร้อมคะแนน" }
+    ],
     color: ["#2a2160", "#14112f"],
     modes: ["solo", "duo", "group", "class"],
     topic: "number",

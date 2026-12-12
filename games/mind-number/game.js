@@ -103,7 +103,7 @@
   }
   function renderSecret() {
     const cells = [];
-    for (let i = 0; i < cfg.digits; i++) cells.push(boxHTML(secret[i] ?? "", i === secret.length ? "cursor" : ""));
+    for (let i = 0; i < cfg.digits; i++) cells.push(boxHTML(secret[i] ?? "", i === secret.length ? "cursor" : secret[i] != null ? "filled" : ""));
     $("#secretBoxes").innerHTML = cells.join("");
     $("#startPlay").disabled = secret.length !== cfg.digits;
     $("#secretPad .ok").disabled = secret.length !== cfg.digits;
