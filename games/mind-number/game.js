@@ -345,5 +345,27 @@
     requestAnimationFrame(drift);
   }
 
+  /* ---------- จัดตัวอักษรบนปุ่มให้อยู่กึ่งกลางบน–ล่างพอดี ----------
+     วัดขอบเขต "หมึก" จริงของข้อความแต่ละปุ่ม (รวมสระบน/วรรณยุกต์) แล้วเลื่อนให้กึ่งกลางกล่องปุ่ม */
+  const inkCtx = document.createElement("canvas").getContext("2d");
+  function balanceButtons() {
+    document.querySelectorAll(".btn-main,.btn-soft,.ghost,.key").forEach(btn => {
+      const text = btn.textContent.trim();
+      if (!text) return;
+      const cs = getComputedStyle(btn);
+      const size = parseFloat(cs.fontSize);
+      const L = parseFloat(cs.lineHeight) || size;
+      inkCtx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+      const m = inkCtx.measureText(text);
+      const baseline = (L - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+      const inkMid = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      const off = Math.round((L / 2 - inkMid) * 10) / 10; // + = เลื่อนลง
+      btn.style.paddingTop = off > 0 ? off * 2 + "px" : "";
+      btn.style.paddingBottom = off < 0 ? -off * 2 + "px" : "";
+      btn.style.setProperty("--ink-off", off + "px");
+    });
+  }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(balanceButtons);
+
   show("rules");
 })();

@@ -80,7 +80,7 @@ b,strong{font-weight:400}
   font:400 16px var(--serif);color:#2b1a02;background:var(--btn);
   box-shadow:0 0 0 1px rgba(255,230,170,.6),0 12px 30px -8px rgba(242,169,68,.6),0 0 40px -10px rgba(255,207,110,.7),inset 0 2px 1px rgba(255,255,255,.6);
   transition:transform .4s var(--spring),opacity .2s,box-shadow .3s}
-.btn-main svg{width:16px;height:16px;flex:none;margin-top:.1em;fill:none;stroke:#2b1a02;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.btn-main svg{width:16px;height:16px;flex:none;position:relative;top:calc(-1 * var(--ink-off,0px));margin-right:-4px;fill:none;stroke:#2b1a02;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .btn-main:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 1px rgba(255,230,170,.8),0 14px 34px -8px rgba(242,169,68,.75),0 0 60px -10px rgba(255,207,110,.9),inset 0 2px 1px rgba(255,255,255,.6)}
 .btn-main:active{transform:scale(.96)}
 .btn-main:disabled{opacity:.35;cursor:not-allowed;transform:none;filter:grayscale(.4)}
@@ -313,6 +313,4 @@ b,strong{font-weight:400}
 
 /* ปุ่มทุกแบบ: ฟอนต์เดียวกัน และยกตัวอักษรขึ้นเล็กน้อยให้ตัวพยัญชนะอยู่กึ่งกลางพอดี */
 button{font-family:"kp-prompt",sans-serif;font-weight:400}
-.btn-main,.btn-soft,.ghost{padding-bottom:.12em}
-.key{padding-bottom:.1em}
 .tip b{color:var(--gold);font-weight:400;margin-right:4px}
