@@ -10,9 +10,9 @@
 <meta name="description" content="คลังสื่อเกมคณิต — แหล่งรวมเกมคณิตศาสตร์สำหรับเป็นสื่อการสอนในห้องเรียน โดยครูสุวัฒชัย">
 <title>คลังสื่อเกมคณิต</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b3a6ff'/%3E%3Cstop offset='1' stop-color='%23ffa6d0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='20' fill='url(%23g)'/%3E%3Cellipse cx='23' cy='33' rx='4' ry='5' fill='%233a2f6b'/%3E%3Cellipse cx='41' cy='33' rx='4' ry='5' fill='%233a2f6b'/%3E%3Cellipse cx='16' cy='41' rx='5' ry='3' fill='%23ff7fb6' opacity='.6'/%3E%3Cellipse cx='48' cy='41' rx='5' ry='3' fill='%23ff7fb6' opacity='.6'/%3E%3Cpath d='M28 41q4 4 8 0' stroke='%233a2f6b' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preload" href="../fonts/charm-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/anuphan-thai-200-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/mitr-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261213">
+<link rel="stylesheet" href="style.css?v=20261214">
 </head>
 <body class="is-loading">
 
@@ -25,20 +25,31 @@
     <linearGradient id="mGloss" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <symbol id="mascot" viewBox="0 0 132 132">
-      <rect x="8" y="16" width="112" height="108" rx="38" fill="url(#mGrad)"/>
-      <path d="M26 34c6-9 17-12 38-12s32 3 38 12c-10-3-22-4-38-4s-28 1-38 4z" fill="url(#mGloss)"/>
-      <ellipse cx="36" cy="94" rx="11" ry="6" fill="#ff86bd" opacity=".5"/>
-      <ellipse cx="92" cy="94" rx="11" ry="6" fill="#ff86bd" opacity=".5"/>
-      <g class="eyes">
-        <ellipse cx="46" cy="76" rx="7.5" ry="9.5" fill="#3a2f6b"/>
-        <ellipse cx="82" cy="76" rx="7.5" ry="9.5" fill="#3a2f6b"/>
-        <circle cx="48.5" cy="72" r="3" fill="#fff"/><circle cx="84.5" cy="72" r="3" fill="#fff"/>
+    <clipPath id="mClip"><rect x="8" y="16" width="112" height="108" rx="38"/></clipPath>
+    <symbol id="mascot" viewBox="0 0 132 132" overflow="visible">
+      <g class="m-body">
+        <rect x="8" y="16" width="112" height="108" rx="38" fill="url(#mGrad)"/>
+        <g clip-path="url(#mClip)"><path class="m-shine" d="M-50 0h20l-34 150h-20z" fill="#fff" opacity=".3"/></g>
+        <path d="M26 34c6-9 17-12 38-12s32 3 38 12c-10-3-22-4-38-4s-28 1-38 4z" fill="url(#mGloss)"/>
+        <ellipse class="m-blush" cx="36" cy="94" rx="11" ry="6" fill="#ff86bd"/>
+        <ellipse class="m-blush" cx="92" cy="94" rx="11" ry="6" fill="#ff86bd"/>
+        <g class="m-eyes"><g class="m-look">
+          <ellipse cx="46" cy="76" rx="7.5" ry="9.5" fill="#3a2f6b"/>
+          <ellipse cx="82" cy="76" rx="7.5" ry="9.5" fill="#3a2f6b"/>
+          <circle cx="48.5" cy="72" r="3" fill="#fff"/><circle cx="84.5" cy="72" r="3" fill="#fff"/>
+          <circle cx="44" cy="80" r="1.3" fill="#fff" opacity=".8"/><circle cx="80" cy="80" r="1.3" fill="#fff" opacity=".8"/>
+        </g></g>
+        <g class="m-happy" fill="none" stroke="#3a2f6b" stroke-width="4.5" stroke-linecap="round">
+          <path d="M38 79q8-11 16 0"/><path d="M74 79q8-11 16 0"/>
+        </g>
+        <path class="m-smile" d="M57 93q7 7 14 0" stroke="#3a2f6b" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <g class="m-open"><path d="M56 91q8 0 16 0q0 11-8 11t-8-11z" fill="#3a2f6b"/><ellipse cx="64" cy="99" rx="4.5" ry="2.6" fill="#ff7aa8"/></g>
+        <g class="m-pi">
+          <circle cx="110" cy="22" r="18" fill="#fff"/>
+          <circle cx="110" cy="22" r="18" fill="none" stroke="#e9e3ff" stroke-width="2"/>
+          <text x="110" y="29.5" text-anchor="middle" font-size="22" fill="#8f7dff" font-family="Georgia,serif" font-style="italic">π</text>
+        </g>
       </g>
-      <path d="M57 93q7 7 14 0" stroke="#3a2f6b" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <circle cx="110" cy="22" r="18" fill="#fff"/>
-      <circle cx="110" cy="22" r="18" fill="none" stroke="#e9e3ff" stroke-width="2"/>
-      <text x="110" y="29.5" text-anchor="middle" font-size="22" fill="#8b7bff" font-family="Georgia,serif" font-style="italic">π</text>
     </symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2c.6 4.6 2.4 7.4 7 8-4.6.6-6.4 3.4-7 8-.6-4.6-2.4-7.4-7-8 4.6-.6 6.4-3.4 7-8Z" fill="currentColor"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -51,34 +62,29 @@
   </defs>
 </svg>
 
-<!-- พื้นหลัง -->
-<div class="backdrop" aria-hidden="true">
+<!-- พื้นหลัง: ท้องฟ้าพาสเทล เมฆ เพื่อนรูปทรงคณิต ประกายดาว และเนินคลื่น (แตะพื้นที่ว่างเพื่อให้มีสัญลักษณ์เด้งออกมา) -->
+<div class="backdrop" id="backdrop" aria-hidden="true">
   <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span>
   <div class="dots-grid"></div>
-  <div class="bubbles" id="bubbles"></div>
+  <div class="clouds" id="clouds"></div>
+  <div class="confetti" id="confetti"></div>
+  <div class="friends" id="friends"></div>
   <svg class="waves" viewBox="0 0 1440 220" preserveAspectRatio="none">
     <defs>
-      <linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#d9d0ff"/><stop offset=".5" stop-color="#ffd6ea"/><stop offset="1" stop-color="#cfeaff"/></linearGradient>
-      <linearGradient id="w2" x1="0" x2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset=".5" stop-color="#e3dbff"/><stop offset="1" stop-color="#ffdbe9"/></linearGradient>
+      <linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#cbbcff"/><stop offset=".5" stop-color="#ffc1dd"/><stop offset="1" stop-color="#b7e0ff"/></linearGradient>
+      <linearGradient id="w2" x1="0" x2="1"><stop offset="0" stop-color="#b7e0ff"/><stop offset=".5" stop-color="#d8ccff"/><stop offset="1" stop-color="#ffc9e0"/></linearGradient>
+      <linearGradient id="w3" x1="0" x2="1"><stop offset="0" stop-color="#c4f2dc"/><stop offset=".5" stop-color="#fff0d2"/><stop offset="1" stop-color="#c4f2dc"/></linearGradient>
     </defs>
-    <path class="wave-a" fill="url(#w1)" d="M0 120C180 70 360 70 540 110s360 70 540 30 270-60 360-40V220H0Z"/>
-    <path class="wave-b" fill="url(#w2)" d="M0 160c200-40 380-30 560 0s380 40 560 0 240-30 320-20V220H0Z"/>
+    <path class="wave-a" fill="url(#w1)" d="M0 110C180 60 360 60 540 100s360 70 540 30 270-60 360-40V220H0Z"/>
+    <path class="wave-b" fill="url(#w2)" d="M0 150c200-40 380-30 560 0s380 40 560 0 240-30 320-20V220H0Z"/>
+    <path class="wave-c" fill="url(#w3)" d="M0 190c240-26 420-18 640 0s420 22 600 0 140-14 200-10V220H0Z"/>
   </svg>
 </div>
+<div class="fx" id="fx" aria-hidden="true"></div>
 
 <!-- ================= หน้าโหลด: สวัสดี ================= -->
 <div class="splash" id="splash" role="status" aria-live="polite">
-  <svg class="hello" viewBox="0 0 600 240" aria-label="สวัสดี">
-    <defs>
-      <linearGradient id="helloGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#8f7dff"/>
-        <stop offset=".35" stop-color="#5cbcff"/>
-        <stop offset=".65" stop-color="#ff86bd"/>
-        <stop offset="1" stop-color="#ffb170"/>
-      </linearGradient>
-    </defs>
-    <text x="300" y="160" text-anchor="middle">สวัสดี</text>
-  </svg>
+  <div class="hello" aria-label="สวัสดี"><span>สวัสดี</span></div>
   <div class="loading">
     <p>กำลังโหลด<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
     <div class="bar"><span id="bar"></span></div>
@@ -91,23 +97,26 @@
   <div class="home-inner">
     <span class="pill glass badge"><svg class="ico sparkle"><use href="#i-sparkle"/></svg>สื่อการสอนคณิตศาสตร์</span>
 
-    <div class="mascot-wrap">
+    <div class="mascot-wrap" id="mascotBtn" role="img" aria-label="มาสคอตคลังสื่อเกมคณิต (แตะเพื่อเล่นด้วย)">
+      <span class="ring"></span>
       <span class="halo"></span>
+      <span class="m-shadow"></span>
       <svg class="mascot" aria-hidden="true"><use href="#mascot"/></svg>
     </div>
 
     <h1 class="brand">คลังสื่อ<span>เกมคณิต</span></h1>
     <p class="tagline">รวมเกมคณิตศาสตร์สำหรับใช้สอนในห้องเรียน เล่นสนุก เข้าใจง่าย</p>
 
-    <a href="#games" class="cta glass" id="enter">
+    <a href="#games" class="cta" id="enter">
       <span class="cta-glow" aria-hidden="true"></span>
       <span class="cta-icon"><svg><use href="#i-play"/></svg></span>
       <span class="cta-text">เข้าสู่หน้าเกม</span>
+      <span class="cta-shine" aria-hidden="true"></span>
     </a>
 
     <div class="sub-actions">
-      <button class="pill glass" type="button" data-open="howto"><svg class="ico"><use href="#i-book"/></svg>วิธีใช้งาน</button>
-      <button class="pill glass" type="button" data-open="about"><svg class="ico"><use href="#i-info"/></svg>เกี่ยวกับเว็บ</button>
+      <button class="pill glass tint-sky" type="button" data-open="howto"><span class="ico-bub"><svg class="ico"><use href="#i-book"/></svg></span>วิธีใช้งาน</button>
+      <button class="pill glass tint-pink" type="button" data-open="about"><span class="ico-bub"><svg class="ico"><use href="#i-info"/></svg></span>เกี่ยวกับเว็บ</button>
     </div>
   </div>
   <footer class="credit">สร้างโดย<b>ครูสุวัฒชัย</b>สำหรับห้องเรียนคณิตศาสตร์</footer>
@@ -124,7 +133,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="ค้นหาเกม…" autocomplete="off" aria-label="ค้นหาเกม">
     </label>
-    <a href="#" class="icon-btn glass" title="หน้าแรก" aria-label="หน้าแรก">
+    <a href="#" class="icon-btn" title="หน้าแรก" aria-label="หน้าแรก">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>
     </a>
   </header>
@@ -182,7 +191,7 @@
 </div>
 
 <!-- ================= ปุ่มฟันเฟือง: ติดต่อ / แจ้งปัญหา ================= -->
-<button class="gear glass" id="gear" type="button" aria-label="ติดต่อและแจ้งปัญหา" aria-expanded="false" aria-controls="contact" hidden>
+<button class="gear" id="gear" type="button" aria-label="ติดต่อและแจ้งปัญหา" aria-expanded="false" aria-controls="contact" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
 </button>
 <div class="contact glass" id="contact" role="dialog" aria-label="ติดต่อและแจ้งปัญหา" hidden>
@@ -231,7 +240,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261213"></script>
-<script src="app.js?v=20261213"></script>
+<script src="data.js?v=20261214"></script>
+<script src="app.js?v=20261214"></script>
 </body>
 </html>

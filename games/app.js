@@ -9,37 +9,133 @@
 
   const GAMES = window.GAMES || [], MODES = window.MODES || {}, TOPICS = window.TOPICS || {}, LEVELS = window.LEVELS || {};
 
-  /* ---------- ฟองกระจกลอยบนพื้นหลัง (ซ้าย–ขวาสมมาตรกัน) ---------- */
-  const bubbleBox = $("#bubbles");
-  // [x%, y%, ขนาด px, สัญลักษณ์, สี, รูปทรง]  ฝั่งขวาสะท้อนจากฝั่งซ้าย
-  const LEFT = [
-    [9, 16, 70, "+", "#9a88ff", "50%"],
-    [22, 40, 46, "π", "#ff8cc2", "16px"],
-    [7, 58, 58, "÷", "#5cbcff", "50%"],
-    [19, 80, 52, "=", "#4fd2a0", "18px"],
-    [30, 10, 40, "½", "#ffab66", "50%"]
-  ];
-  const RIGHT_SYM = ["×", "√", "−", "%", "x²"];
-  const RIGHT_COL = ["#ff8cc2", "#9a88ff", "#ffab66", "#5cbcff", "#4fd2a0"];
+  /* ---------- พื้นหลังมีชีวิต ---------- */
   const small = innerWidth < 640;
-  const addBubble = ([x, y, z, sym, c, r], i, side) => {
-    const b = document.createElement("span");
-    b.className = "bubble";
-    b.textContent = sym;
-    const zz = small ? Math.round(z * .72) : z;
-    b.style.cssText = `left:${x}%;top:${y}%;--z:${zz}px;--c:${c};--g:${c}88;--r:${r};--d:${6 + (i % 3) * 1.5}s;--delay:-${i * 1.3 + side}s;--rot0:${side ? 6 : -6}deg;--rot1:${side ? -6 : 6}deg`;
-    bubbleBox.appendChild(b);
+  const PAL = {
+    violet: ["#cfc3ff", "#8f74ff"], pink: ["#ffc6e0", "#ff72b2"], sky: ["#bfe6ff", "#4fa8ff"],
+    mint: ["#bdf5dc", "#33c98f"], peach: ["#ffe1b8", "#ff9a45"], lemon: ["#fff3a6", "#ffc928"]
   };
-  LEFT.forEach((b, i) => {
-    if (small && (i === 1 || i === 4)) return;  // จอเล็กใช้ฟองน้อยลง ไม่บังเนื้อหา
-    addBubble(b, i, 0);
-    addBubble([100 - b[0], b[1] + (i % 2 ? 4 : -3), b[2], RIGHT_SYM[i], RIGHT_COL[i], b[5]], i, 1);
-  });
-  // ประกายดาวเล็กๆ
-  [[16, 26, 18, "#ffab66"], [84, 30, 14, "#9a88ff"], [34, 70, 12, "#ff8cc2"], [66, 66, 16, "#5cbcff"], [50, 8, 14, "#ff8cc2"], [12, 92, 12, "#9a88ff"], [88, 90, 14, "#4fd2a0"]]
-    .forEach(([x, y, z, c], i) => {
-      bubbleBox.insertAdjacentHTML("beforeend", `<svg class="spark" style="left:${x}%;top:${y}%;--z:${z}px;--c:${c};--d:${3 + i % 3}s;--delay:-${i * .7}s"><use href="#i-sparkle"/></svg>`);
+  const SHAPES = {
+    circle: '<circle cx="50" cy="52" r="40"/>',
+    square: '<rect x="12" y="14" width="76" height="76" rx="26"/>',
+    triangle: '<path d="M50 16 86 82H14Z" stroke-width="16" stroke-linejoin="round"/>',
+    star: '<path d="m50 10 11.5 24.5 26.5 3.2-19.6 18.3 5.2 26.3L50 69.2 26.4 82.3l5.2-26.3L12 37.7l26.5-3.2Z" stroke-width="9" stroke-linejoin="round"/>',
+    heart: '<path d="M50 88S12 66 12 38a20 20 0 0 1 38-9 20 20 0 0 1 38 9c0 28-38 50-38 50Z" stroke-width="4" stroke-linejoin="round"/>'
+  };
+  // ใบหน้าเล็กๆ ปรับตำแหน่งตามรูปทรง
+  const FACE_Y = { circle: 56, square: 56, triangle: 64, star: 52, heart: 50 };
+  let uid = 0;
+  function friendSVG(shape, pal, sym) {
+    const [a, b] = PAL[pal], id = "fg" + (uid++), y = FACE_Y[shape];
+    const body = SHAPES[shape].replace(/^<(\w+)/, `<$1 fill="url(#${id})" stroke="url(#${id})"`);
+    return `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+      ${body}
+      <ellipse cx="34" cy="${y - 22}" rx="12" ry="6" fill="#fff" opacity=".55" transform="rotate(-24 34 ${y - 22})"/>
+      <ellipse cx="${36}" cy="${y + 9}" rx="6" ry="3.4" fill="#ff6fa8" opacity=".45"/><ellipse cx="64" cy="${y + 9}" rx="6" ry="3.4" fill="#ff6fa8" opacity=".45"/>
+      <g class="f-eyes"><ellipse cx="41" cy="${y}" rx="4" ry="5" fill="#3a2f6b"/><ellipse cx="59" cy="${y}" rx="4" ry="5" fill="#3a2f6b"/>
+      <circle cx="42.4" cy="${y - 2}" r="1.6" fill="#fff"/><circle cx="60.4" cy="${y - 2}" r="1.6" fill="#fff"/></g>
+      <path d="M46 ${y + 9}q4 4 8 0" stroke="#3a2f6b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <circle cx="84" cy="16" r="13" fill="#fff"/><text x="84" y="21.5" text-anchor="middle" font-size="15" font-family="Mitr,kp-mitr,sans-serif" fill="${b}">${sym}</text>
+    </svg>`;
+  }
+  // ซ้าย–ขวาวางตำแหน่งสะท้อนกันเพื่อความสมดุล  [x%, y%, ขนาด, รูปทรง, สี, สัญลักษณ์, ความลึก]
+  const LEFT = [[9, 17, 84, "circle", "violet", "+", 26], [23, 42, 56, "triangle", "peach", "÷", 14], [8, 64, 74, "square", "sky", "=", 22], [27, 86, 52, "heart", "pink", "%", 12], [31, 9, 46, "star", "lemon", "½", 10]];
+  const RIGHT = [["square", "pink", "×"], ["star", "lemon", "√"], ["circle", "mint", "−"], ["triangle", "sky", "π"], ["heart", "violet", "∞"]];
+  const friendBox = $("#friends");
+  LEFT.forEach(([x, y, z, shape, pal, sym, dp], i) => {  // eslint-disable-line prefer-const
+    if (small && (i === 1 || i === 3 || i === 4)) return;  // จอเล็กใช้น้อยลง
+    const zz = small ? Math.round(z * .7) : z;
+    if (small) y = [8, 0, 87, 0][i];  // จอเล็ก: วางไว้แถบบนและล่าง ไม่ซ้อนหลังปุ่ม
+    [[x, y, shape, pal, sym], [100 - x, y + (i % 2 ? 5 : -4), ...RIGHT[i]]].forEach(([fx, fy, sh, pl, sy], side) => {
+      const f = document.createElement("div");
+      f.className = "friend";
+      f.dataset.pal = pl;
+      f.style.cssText = `--x:${fx}%;--y:${fy}%;--z:${zz}px;--dp:${side ? -dp : dp};--c:${PAL[pl][1]};--d:${3.2 + (i % 3) * .8}s;--delay:-${i * .9 + side * 1.7}s;--r0:${side ? 8 : -8}deg;--r1:${side ? -6 : 6}deg;--bl:${4 + i % 3}s`;
+      f.innerHTML = `<div class="f-in">${friendSVG(sh, pl, sy)}</div>`;
+      friendBox.appendChild(f);
     });
+  });
+  [[17, 28, 20, "#ffb14d"], [83, 32, 16, "#8f74ff"], [36, 70, 14, "#ff72b2"], [64, 68, 18, "#4fa8ff"], [50, 6, 16, "#ff72b2"], [14, 90, 14, "#8f74ff"], [86, 88, 16, "#33c98f"], [40, 22, 12, "#ffc928"], [60, 24, 12, "#33c98f"]]
+    .forEach(([x, y, z, c], i) => friendBox.insertAdjacentHTML("beforeend",
+      `<svg class="spark" style="left:${x}%;top:${y}%;--z:${z}px;--c:${c};--d:${2.4 + i % 3}s;--delay:-${i * .6}s"><use href="#i-sparkle"/></svg>`));
+
+  // เมฆลอยผ่าน (บางก้อนมีหน้ายิ้ม)
+  const cloudBox = $("#clouds");
+  [[4, 170, 80, -10, true], [22, 110, 110, -60, false], [52, 140, 95, -35, true], [36, 90, 130, -95, false]].forEach(([y, w, d, delay, face]) => {
+    if (small && y > 10) return;  // จอเล็ก: เมฆเฉพาะขอบบน
+    cloudBox.insertAdjacentHTML("beforeend", `<div class="cloud" style="--y:${y}%;--w:${small ? w * .7 : w}px;--d:${d}s;--delay:${delay}s">
+      <svg viewBox="0 0 120 72"><defs><linearGradient id="cg${y}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1ebff"/></linearGradient></defs>
+      <path d="M28 64h66a22 22 0 0 0 3-43.8A28 28 0 0 0 44 16a20 20 0 0 0-16 48Z" fill="url(#cg${y})"/>
+      ${face ? `<g class="c-eyes"><ellipse cx="54" cy="42" rx="3" ry="3.8" fill="#3a2f6b"/><ellipse cx="72" cy="42" rx="3" ry="3.8" fill="#3a2f6b"/></g>
+      <ellipse cx="47" cy="50" rx="5" ry="2.8" fill="#ff8cc2" opacity=".45"/><ellipse cx="79" cy="50" rx="5" ry="2.8" fill="#ff8cc2" opacity=".45"/>
+      <path d="M60 49q3 3 6 0" stroke="#3a2f6b" stroke-width="2.2" fill="none" stroke-linecap="round"/>` : ""}</svg></div>`);
+  });
+
+  // คอนเฟตตีลอยขึ้นช้าๆ
+  const confBox = $("#confetti"), CC = ["#8f74ff", "#ff72b2", "#4fa8ff", "#33c98f", "#ffa24d", "#ffc928"];
+  for (let i = 0; i < (small ? 10 : 20); i++) {
+    const c = document.createElement("i");
+    const kind = i % 3;
+    if (kind === 2) c.className = "ring";
+    c.style.cssText = `--x:${(i * 41 + 13) % 100}%;--z:${6 + (i * 5) % 9}px;--c:${CC[i % CC.length]};--br:${kind === 1 ? "3px" : "50%"};--d:${18 + (i * 7) % 16}s;--delay:-${(i * 13) % 30}s`;
+    confBox.appendChild(c);
+  }
+
+  // เพื่อนๆ ขยับตามเมาส์ (พารัลแลกซ์)
+  const backdrop = $("#backdrop");
+  if (!reduceMotion && matchMedia("(pointer:fine)").matches) {
+    let raf = 0;
+    addEventListener("pointermove", e => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        backdrop.style.setProperty("--px", ((e.clientX / innerWidth) - .5).toFixed(3));
+        backdrop.style.setProperty("--py", ((e.clientY / innerHeight) - .5).toFixed(3));
+        raf = 0;
+      });
+    });
+  }
+
+  // แตะพื้นที่ว่าง: สัญลักษณ์คณิตเด้งกระจาย / แตะเพื่อนรูปทรงแล้วมันจะเด้ง
+  const fx = $("#fx");
+  const POP_SYMS = ["+", "−", "×", "÷", "=", "π", "%", "√"];
+  function burst(x, y, colors = CC, n = 10, heart = false) {
+    if (reduceMotion) return;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement("span");
+      el.className = "pop";
+      const c = colors[i % colors.length], size = 16 + Math.random() * 16;
+      el.style.setProperty("--c", c);
+      el.style.setProperty("--s", size + "px");
+      if (i % 3 === 0) el.innerHTML = `<svg style="color:${c}"><use href="#${heart && i % 2 === 0 ? "i-heart" : "i-sparkle"}"/></svg>`;
+      else el.textContent = POP_SYMS[(Math.random() * POP_SYMS.length) | 0];
+      if (heart) el.querySelector("svg")?.setAttribute("fill", c);
+      fx.appendChild(el);
+      const ang = (Math.PI * 2 * i) / n + Math.random() * .5, dist = 50 + Math.random() * 60;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 30;
+      el.animate([
+        { transform: `translate(${x - size / 2}px,${y - size / 2}px) scale(.3) rotate(0)`, opacity: 1 },
+        { transform: `translate(${x + dx * .8 - size / 2}px,${y + dy * .8 - size / 2}px) scale(1.15) rotate(${dx > 0 ? 25 : -25}deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(${x + dx - size / 2}px,${y + dy + 30 - size / 2}px) scale(.8) rotate(${dx > 0 ? 40 : -40}deg)`, opacity: 0 }
+      ], { duration: 900 + Math.random() * 300, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => el.remove();
+    }
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest("a,button,input,select,label,.glass,.card,.contact,.modal-wrap,.splash,.mascot-wrap,.cta")) return;
+    const f = document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest && el.closest(".friend")).find(Boolean);
+    if (f) {
+      f.classList.remove("boing"); void f.offsetWidth; f.classList.add("boing");
+      setTimeout(() => f.classList.remove("boing"), 750);
+      burst(e.clientX, e.clientY, [PAL[f.dataset.pal][1], "#ffffff", PAL[f.dataset.pal][0]], 8);
+    } else burst(e.clientX, e.clientY);
+  });
+
+  // แตะมาสคอต: เด้งดึ๋ง + หัวใจ
+  const mascotBtn = $("#mascotBtn");
+  mascotBtn.addEventListener("click", () => {
+    mascotBtn.classList.remove("poke"); void mascotBtn.offsetWidth; mascotBtn.classList.add("poke");
+    const r = mascotBtn.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * .35, ["#ff72b2", "#8f74ff", "#ffa24d", "#4fa8ff"], 12, true);
+  });
 
   /* ---------- หน้าโหลด สวัสดี ---------- */
   const splash = $("#splash"), bar = $("#bar");
@@ -63,11 +159,11 @@
     if (seen) { splash.remove(); splashDone = true; document.body.classList.remove("is-loading"); route(); return; }
 
     $("#skip").addEventListener("click", finishSplash);
-    // รอฟอนต์ลายมือให้พร้อมก่อนเริ่มเขียน (ไม่เกิน 1.5 วินาที)
-    try { await Promise.race([document.fonts.load('150px "kp-charm"', "สวัสดี"), wait(1500)]); } catch (e) {}
+    // รอฟอนต์ให้พร้อมก่อนเริ่มแสดง (ไม่เกิน 1.5 วินาที)
+    try { await Promise.race([document.fonts.load('200 150px "kp-thin"', "สวัสดี"), wait(1500)]); } catch (e) {}
     if (splashDone) return;
     splash.classList.add("write");
-    await wait(reduceMotion ? 600 : 3900);
+    await wait(reduceMotion ? 600 : 3300);
     if (splashDone) return;
     splash.classList.add("fade-hello");
     await wait(450);
