@@ -248,9 +248,9 @@
     const c = game.cfg, n = game.guesses.length, pts = game.won ? pointsFor(n, c) : 0;
     const badge = $("#resBadge");
     badge.className = "res-badge" + (game.won ? "" : " lose");
-    badge.textContent = game.won ? "★" : "?";
-    $("#resTitle").textContent = game.won ? "ทายถูกแล้ว เก่งมาก!" : game.gaveUp ? "เฉลยตัวเลขในใจ" : "หมดโอกาสทายแล้ว";
-    $("#resText").textContent = game.won ? `ทายถูกในครั้งที่ ${n} จากทั้งหมด ${c.maxGuess} ครั้ง` : `ทายไป ${n} ครั้ง · ตัวเลขในใจคือ`;
+    badge.innerHTML = game.won ? '<svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="4"/><path d="M13 12h8M18 12v3M21 12v2"/></svg>' : "?";
+    $("#resTitle").textContent = game.won ? "ไขปริศนาสำเร็จ!" : game.gaveUp ? "เฉลยรหัสลับ" : "ปริศนายังไม่ถูกไข";
+    $("#resText").textContent = game.won ? `ทายถูกในครั้งที่ ${n} จากทั้งหมด ${c.maxGuess} ครั้ง` : `ทายไป ${n} ครั้ง · รหัสลับคือ`;
     $("#resBoxes").innerHTML = [...game.secret].map((d, i) => `<div class="box hit" style="animation-delay:${i * 90}ms"><span>${d}</span></div>`).join("");
     $("#resScore").textContent = pts;
     $("#resOf").textContent = `/ ${c.fullScore} คะแนน`;
@@ -293,7 +293,7 @@
 
   /* ---------- คอนเฟตตีเมื่อทายถูก ---------- */
   function confetti() {
-    const fx = $("#fx"), C = ["#8f74ff", "#ff72b2", "#4fa8ff", "#33c98f", "#ffa24d", "#ffc928"];
+    const fx = $("#fx"), C = ["#ffd98a", "#f5b04a", "#5ee7ff", "#a68bff", "#ffffff", "#ffe8b0"];
     for (let i = 0; i < 90; i++) {
       const el = document.createElement("i");
       el.className = "conf";
@@ -304,6 +304,45 @@
       el.animate([{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${dx}px,${innerHeight + 40}px) rotate(${rot}deg)` }],
         { duration: 2200 + Math.random() * 1800, delay: Math.random() * 500, easing: "cubic-bezier(.3,.6,.5,1)" }).onfinish = () => el.remove();
     }
+  }
+
+  /* ---------- พื้นหลังปริศนา ---------- */
+  const stars = $("#stars");
+  for (let i = 0; i < 70; i++) {
+    const st = document.createElement("i");
+    st.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--s:${1 + Math.random() * 2}px;--d:${2 + Math.random() * 4}s;--delay:-${Math.random() * 6}s`;
+    stars.appendChild(st);
+  }
+  function buildClues() {
+    const cols = Math.ceil(innerWidth / 46), rows = Math.ceil(innerHeight / 46);
+    let txt = "";
+    for (let r = 0; r < rows; r++) {
+      let line = "";
+      for (let c = 0; c < cols; c++) line += Math.random() < .55 ? ((Math.random() * 10) | 0) : "\u00a0";
+      txt += line + "\n";
+    }
+    $("#clues").textContent = txt;
+  }
+  buildClues();
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buildClues, 200); });
+  const root = document.documentElement;
+  const setSpot = (x, y) => { root.style.setProperty("--mx", x + "px"); root.style.setProperty("--my", y + "px"); };
+  setSpot(innerWidth * .5, innerHeight * .35);
+  if (matchMedia("(pointer:fine)").matches) {
+    let raf = 0;
+    addEventListener("pointermove", e => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { setSpot(e.clientX, e.clientY); raf = 0; });
+    });
+  } else {
+    // จอสัมผัส: ไฟฉายลอยเองช้าๆ
+    const t0 = performance.now();
+    const drift = now => {
+      const t = (now - t0) / 1000;
+      setSpot(innerWidth * (.5 + .32 * Math.sin(t * .23)), innerHeight * (.45 + .3 * Math.sin(t * .17 + 1)));
+      requestAnimationFrame(drift);
+    };
+    requestAnimationFrame(drift);
   }
 
   show("rules");
