@@ -1,4 +1,4 @@
-/* คณิตเพลิน — การทำงานของหน้าเว็บ */
+/* คลังสื่อเกมคณิต — การทำงานของหน้าเว็บ */
 (() => {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -9,17 +9,37 @@
 
   const GAMES = window.GAMES || [], MODES = window.MODES || {}, TOPICS = window.TOPICS || {}, LEVELS = window.LEVELS || {};
 
-  /* ---------- สัญลักษณ์คณิตลอยบนพื้นหลัง ---------- */
-  const SYMS = ["+", "−", "×", "÷", "=", "π", "√", "%", "∑", "∞", "½", "△", "○", "x²", "∠", "≠"];
-  const COLORS = ["#a597ff", "#ff9ccb", "#77bfff", "#6fdcb0", "#ffb878"];
-  const symBox = $("#symbols");
-  const symCount = innerWidth < 600 ? 12 : 20;
-  for (let i = 0; i < symCount; i++) {
-    const s = document.createElement("span");
-    s.textContent = SYMS[i % SYMS.length];
-    s.style.cssText = `left:${(i * 37 + 7) % 96}%;top:${(i * 53 + 11) % 92}%;--s:${22 + (i * 13) % 34}px;--c:${COLORS[i % COLORS.length]};--d:${14 + (i * 7) % 12}s;--delay:-${(i * 3) % 10}s`;
-    symBox.appendChild(s);
-  }
+  /* ---------- ฟองกระจกลอยบนพื้นหลัง (ซ้าย–ขวาสมมาตรกัน) ---------- */
+  const bubbleBox = $("#bubbles");
+  // [x%, y%, ขนาด px, สัญลักษณ์, สี, รูปทรง]  ฝั่งขวาสะท้อนจากฝั่งซ้าย
+  const LEFT = [
+    [9, 16, 70, "+", "#9a88ff", "50%"],
+    [22, 40, 46, "π", "#ff8cc2", "16px"],
+    [7, 58, 58, "÷", "#5cbcff", "50%"],
+    [19, 80, 52, "=", "#4fd2a0", "18px"],
+    [30, 10, 40, "½", "#ffab66", "50%"]
+  ];
+  const RIGHT_SYM = ["×", "√", "−", "%", "x²"];
+  const RIGHT_COL = ["#ff8cc2", "#9a88ff", "#ffab66", "#5cbcff", "#4fd2a0"];
+  const small = innerWidth < 640;
+  const addBubble = ([x, y, z, sym, c, r], i, side) => {
+    const b = document.createElement("span");
+    b.className = "bubble";
+    b.textContent = sym;
+    const zz = small ? Math.round(z * .72) : z;
+    b.style.cssText = `left:${x}%;top:${y}%;--z:${zz}px;--c:${c};--g:${c}88;--r:${r};--d:${6 + (i % 3) * 1.5}s;--delay:-${i * 1.3 + side}s;--rot0:${side ? 6 : -6}deg;--rot1:${side ? -6 : 6}deg`;
+    bubbleBox.appendChild(b);
+  };
+  LEFT.forEach((b, i) => {
+    if (small && (i === 1 || i === 4)) return;  // จอเล็กใช้ฟองน้อยลง ไม่บังเนื้อหา
+    addBubble(b, i, 0);
+    addBubble([100 - b[0], b[1] + (i % 2 ? 4 : -3), b[2], RIGHT_SYM[i], RIGHT_COL[i], b[5]], i, 1);
+  });
+  // ประกายดาวเล็กๆ
+  [[16, 26, 18, "#ffab66"], [84, 30, 14, "#9a88ff"], [34, 70, 12, "#ff8cc2"], [66, 66, 16, "#5cbcff"], [50, 8, 14, "#ff8cc2"], [12, 92, 12, "#9a88ff"], [88, 90, 14, "#4fd2a0"]]
+    .forEach(([x, y, z, c], i) => {
+      bubbleBox.insertAdjacentHTML("beforeend", `<svg class="spark" style="left:${x}%;top:${y}%;--z:${z}px;--c:${c};--d:${3 + i % 3}s;--delay:-${i * .7}s"><use href="#i-sparkle"/></svg>`);
+    });
 
   /* ---------- หน้าโหลด สวัสดี ---------- */
   const splash = $("#splash"), bar = $("#bar");
@@ -75,7 +95,8 @@
       if (current) { current.hidden = true; current.classList.remove("leaving"); }
       next.hidden = false;
       current = next;
-      document.title = next === games ? "เลือกเกม · คณิตเพลิน" : "คณิตเพลิน · เกมคณิตศาสตร์สำหรับห้องเรียน";
+      document.body.classList.toggle("on-games", next === games);
+      document.title = next === games ? "เลือกเกม · คลังสื่อเกมคณิต" : "คลังสื่อเกมคณิต";
       scrollTo(0, 0);
       if (next === games) requestAnimationFrame(moveThumb);
     };
@@ -93,7 +114,7 @@
   gear.addEventListener("click", e => { e.stopPropagation(); toggleContact(); });
   document.addEventListener("click", e => { if (!contact.hidden && !contact.contains(e.target)) toggleContact(false); });
   $("#copyMail").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText("suwatchai1647@gmail.com"); toast("คัดลอกอีเมลแล้ว ✓"); }
+    try { await navigator.clipboard.writeText("suwatchai1647@gmail.com"); toast("คัดลอกอีเมลแล้ว"); }
     catch (e) { toast("suwatchai1647@gmail.com"); }
   });
 
@@ -158,7 +179,7 @@
     b.className = "chip";
     b.dataset.topic = key;
     b.setAttribute("aria-pressed", key === "all");
-    b.textContent = `${t.icon} ${t.label}`;
+    b.textContent = t.label;
     b.addEventListener("click", () => {
       $$(".chip", chipBox).forEach(x => x.setAttribute("aria-pressed", x === b));
       state.topic = key;
@@ -173,7 +194,6 @@
   favBtn.addEventListener("click", () => {
     state.favOnly = !state.favOnly;
     favBtn.setAttribute("aria-pressed", state.favOnly);
-    favBtn.textContent = (state.favOnly ? "♥" : "♡") + " เฉพาะเกมโปรด";
     render();
   });
   $("#resetFilters").addEventListener("click", () => {
@@ -183,7 +203,6 @@
     $$("button", seg).forEach(x => x.setAttribute("aria-selected", x.dataset.mode === "all"));
     $$(".chip", chipBox).forEach(x => x.setAttribute("aria-pressed", x.dataset.topic === "all"));
     favBtn.setAttribute("aria-pressed", false);
-    favBtn.textContent = "♡ เฉพาะเกมโปรด";
     moveThumb();
     render();
   });
@@ -198,23 +217,27 @@
     if (state.q && !`${g.title} ${g.desc || ""} ${(TOPICS[g.topic] || {}).label || ""}`.toLowerCase().includes(state.q)) return false;
     return true;
   }
+  const icon = id => `<svg class="ico"><use href="#${id}"/></svg>`;
   function card(g, i) {
-    const [c1, c2] = g.color || ["#cfc4ff", "#bfe6ff"];
-    const modeTags = (g.modes || []).map(m => MODES[m] ? `<span class="tag">${MODES[m].icon} ${MODES[m].label}</span>` : "").join("");
+    const [c1, c2] = g.color || ["#d6ccff", "#c6e8ff"];
+    const modeTags = (g.modes || []).map(m => MODES[m] ? `<span class="tag"><i class="dot m-${m}"></i>${MODES[m].label}</span>` : "").join("");
     const lv = (g.levels || []).map(l => LEVELS[l]).filter(Boolean).join(", ");
     const topic = TOPICS[g.topic];
     const isFav = favs.has(g.id);
+    const art = /\.(png|jpe?g|webp|svg|gif)$/i.test(g.icon || "")
+      ? `<img class="art" src="${esc(g.icon)}" alt="" loading="lazy">`
+      : `<span class="art">${esc(g.icon || "")}</span>`;
     return `<a class="card glass" href="${esc(g.url || g.id + "/")}" style="--i:${i}">
       <div class="thumb" style="--c1:${esc(c1)};--c2:${esc(c2)}">
         ${g.isNew ? '<span class="new-tag">ใหม่</span>' : ""}
-        <button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav}" aria-label="เกมโปรด">${isFav ? "♥" : "♡"}</button>
-        <span class="emoji">${esc(g.icon || "🎮")}</span>
+        <button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav}" aria-label="เกมโปรด"><svg><use href="#i-heart"/></svg></button>
+        ${art}
       </div>
       <div class="card-body">
         <h3>${esc(g.title)}</h3>
         <p>${esc(g.desc || "")}</p>
-        <div class="tags">${modeTags}${topic ? `<span class="tag">${topic.icon} ${topic.label}</span>` : ""}${lv ? `<span class="tag">🎓 ${esc(lv)}</span>` : ""}</div>
-        <div class="meta"><span>👥 ${esc(g.players || "-")}</span><span>⏱ ${esc(g.time || "-")}</span></div>
+        <div class="tags">${modeTags}${topic ? `<span class="tag">${topic.label}</span>` : ""}${lv ? `<span class="tag">${esc(lv)}</span>` : ""}</div>
+        <div class="meta"><span>${icon("i-users")}${esc(g.players || "-")}</span><span>${icon("i-clock")}${esc(g.time || "-")}</span></div>
       </div>
     </a>`;
   }
@@ -230,7 +253,7 @@
       const none = GAMES.length === 0;
       $("#emptyTitle").textContent = none ? "เกมแรกกำลังจะมา!" : state.favOnly && !favs.size ? "ยังไม่มีเกมโปรด" : "ไม่พบเกมที่ตรงกับตัวกรอง";
       $("#emptyText").textContent = none ? "ตอนนี้ยังไม่มีเกมในคลัง เร็วๆ นี้จะมีเกมสนุกๆ ให้เลือกเล่นแน่นอน"
-        : state.favOnly && !favs.size ? "กด ♡ บนการ์ดเกมเพื่อเก็บเกมที่ชอบไว้ที่นี่" : "ลองเปลี่ยนรูปแบบการเล่น หัวข้อ หรือระดับชั้นดูนะ";
+        : state.favOnly && !favs.size ? "กดรูปหัวใจบนการ์ดเกมเพื่อเก็บเกมที่ชอบไว้ที่นี่" : "ลองเปลี่ยนรูปแบบการเล่น หัวข้อ หรือระดับชั้นดูนะ";
       $("#resetFilters").hidden = none || !filtered;
     }
   }
@@ -241,7 +264,7 @@
     const id = b.dataset.fav;
     favs.has(id) ? favs.delete(id) : favs.add(id);
     saveFavs();
-    toast(favs.has(id) ? "เพิ่มในเกมโปรดแล้ว ♥" : "นำออกจากเกมโปรดแล้ว");
+    toast(favs.has(id) ? "เพิ่มในเกมโปรดแล้ว" : "นำออกจากเกมโปรดแล้ว");
     render();
   });
 
