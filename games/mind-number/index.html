@@ -9,7 +9,7 @@
 <title>ตัวเลขในใจคืออะไร · คลังสื่อเกมคณิต</title>
 <link rel="icon" href="cover.svg">
 <link rel="preload" href="../../fonts/prompt-thai-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=20261223">
+<link rel="stylesheet" href="game.css?v=20261225">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
 <!-- หัวเกม -->
 <header class="topbar glass">
   <a class="back" href="../#games" aria-label="กลับไปหน้ารวมเกม">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
   </a>
   <div class="title">
     <span class="title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><path d="M8 9a3 3 0 0 1 2.5-1.5"/></svg></span>
@@ -66,7 +66,7 @@
         <li><span class="dot none"></span><div><b>ไม่มีสัญลักษณ์</b>ไม่มีเลขนั้นในคำตอบ</div></li>
       </ul>
       <div class="example">
-        <p class="ex-title">ตัวอย่าง: ตัวเลขในใจคือ <b class="mono">4 5 2 7</b></p>
+        <p class="ex-title">ตัวอย่าง ตัวเลขในใจคือ <b class="mono">4 5 2 7</b></p>
         <div class="ex-row"><span class="mini">4</span><span class="mini">2</span><span class="mini">9</span><span class="mini">1</span>
           <span class="arrow">→</span><span class="dot full sm"></span><span class="dot hollow sm"></span></div>
         <p class="ex-note">เลข 4 ถูกหลัก (●) · เลข 2 มีอยู่แต่ผิดหลัก (○) · เลข 9 และ 1 ไม่มี</p>
@@ -92,7 +92,7 @@
   </div>
 
   <div class="actions">
-    <button class="btn-main" id="goSetup" type="button">เริ่มไขปริศนา<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="btn-main" id="goSetup" type="button">เริ่มไขปริศนา<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5 7 7-7 7"/></svg></button>
   </div>
 </main>
 
@@ -145,7 +145,7 @@
   </section>
   <div class="actions">
     <button class="btn-soft" id="backRules" type="button">ดูกติกา</button>
-    <button class="btn-main" id="goSecret" type="button">ถัดไป: ตั้งรหัสลับ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="btn-main" id="goSecret" type="button">ตั้งรหัสลับ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5 7 7-7 7"/></svg></button>
   </div>
 </main>
 
@@ -163,11 +163,11 @@
       <button class="btn-soft sm" id="clearSecret" type="button">ล้าง</button>
     </div>
     <div class="keypad quiet" id="secretPad"></div>
-    <p class="tip">เคล็ดลับ: ถ้าเปิดขึ้นโปรเจกเตอร์ ให้พิมพ์จากแป้นคีย์บอร์ด หรือกด “สุ่มเลขให้” แป้นบนจอจะไม่แสดงว่ากดปุ่มไหน</p>
+    <p class="tip"><b>เคล็ดลับ</b> ถ้าเปิดขึ้นโปรเจกเตอร์ ให้พิมพ์จากแป้นคีย์บอร์ด หรือกด “สุ่มเลขให้” แป้นบนจอจะไม่แสดงว่ากดปุ่มไหน</p>
   </section>
   <div class="actions">
     <button class="btn-soft" id="backSetup" type="button">ย้อนกลับ</button>
-    <button class="btn-main" id="startPlay" type="button" disabled>เริ่มไขปริศนา<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="btn-main" id="startPlay" type="button" disabled>เริ่มไขปริศนา<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5 7 7-7 7"/></svg></button>
   </div>
 </main>
 
@@ -248,6 +248,6 @@
   </div>
 </div>
 
-<script src="game.js?v=20261223"></script>
+<script src="game.js?v=20261225"></script>
 </body>
 </html>

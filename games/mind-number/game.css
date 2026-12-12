@@ -69,23 +69,22 @@ b,strong{font-weight:400}
 .title h1{font-size:clamp(17px,2.4vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .title-icon{display:grid;flex:none}
 .title-icon svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,207,110,.6))}
-.ghost{display:inline-flex;align-items:center;justify-content:center;height:40px;line-height:1;border:0;background:rgba(255,217,138,.1);color:var(--gold);border-radius:999px;padding:0 18px;font-size:15px;font-weight:300;transition:background .2s;
+.ghost{display:inline-flex;align-items:center;justify-content:center;height:40px;line-height:1;border:0;background:rgba(255,217,138,.1);color:var(--gold);border-radius:999px;padding:0 18px;font-size:15px;font-weight:400;transition:background .2s;
   box-shadow:inset 0 0 0 1px rgba(255,217,138,.25)}
 .ghost:hover{background:rgba(255,217,138,.18)}
 
 /* ================= ปุ่ม ================= */
 .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
 .actions.col{flex-direction:column;align-items:center}
-.btn-main{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;height:52px;padding:0 30px;line-height:1;
-  font:400 17px var(--serif);color:#2b1a02;background:var(--btn);
+.btn-main{display:inline-flex;align-items:center;justify-content:center;gap:2px;border:0;border-radius:999px;height:52px;padding:0 30px;line-height:1;
+  font:400 16px var(--serif);color:#2b1a02;background:var(--btn);
   box-shadow:0 0 0 1px rgba(255,230,170,.6),0 12px 30px -8px rgba(242,169,68,.6),0 0 40px -10px rgba(255,207,110,.7),inset 0 2px 1px rgba(255,255,255,.6);
   transition:transform .4s var(--spring),opacity .2s,box-shadow .3s}
-.btn-main:has(svg){padding-left:56px}
-.btn-main svg{width:18px;height:18px;flex:none;fill:none;stroke:#2b1a02;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.btn-main svg{width:16px;height:16px;flex:none;margin-top:.1em;fill:none;stroke:#2b1a02;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .btn-main:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 1px rgba(255,230,170,.8),0 14px 34px -8px rgba(242,169,68,.75),0 0 60px -10px rgba(255,207,110,.9),inset 0 2px 1px rgba(255,255,255,.6)}
 .btn-main:active{transform:scale(.96)}
 .btn-main:disabled{opacity:.35;cursor:not-allowed;transform:none;filter:grayscale(.4)}
-.btn-soft{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;height:48px;padding:0 24px;line-height:1;font-size:16px;font-weight:300;color:var(--ink);
+.btn-soft{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;height:48px;padding:0 24px;line-height:1;font-size:16px;font-weight:400;color:var(--ink);
   background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .35s var(--spring),background .2s}
 .btn-soft:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
 .btn-soft:active{transform:scale(.96)}
@@ -209,7 +208,7 @@ b,strong{font-weight:400}
   transition:transform .15s,background .15s,box-shadow .15s;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .key:hover{box-shadow:inset 0 0 0 1px rgba(255,217,138,.35),inset 0 -3px 0 rgba(0,0,0,.35)}
 .key:active{transform:translateY(2px) scale(.96);background:#2f2968}
-.key.del{font-size:18px;font-weight:300;color:var(--sub);background:rgba(255,255,255,.04)}
+.key.del{font-size:18px;font-weight:400;color:var(--sub);background:rgba(255,255,255,.04)}
 .key.ok{color:#2b1a02;font:400 19px var(--serif);background:var(--btn);box-shadow:0 0 22px -6px rgba(255,207,110,.8),inset 0 2px 1px rgba(255,255,255,.55)}
 .key.ok:disabled{opacity:.35;filter:grayscale(.4)}
 .keypad.quiet .key:active{transform:none;background:linear-gradient(170deg,#262156,#1a1640)}
@@ -311,3 +310,9 @@ b,strong{font-weight:400}
   .lens{display:none}
   .clues{font-size:18px;letter-spacing:20px}
 }
+
+/* ปุ่มทุกแบบ: ฟอนต์เดียวกัน และยกตัวอักษรขึ้นเล็กน้อยให้ตัวพยัญชนะอยู่กึ่งกลางพอดี */
+button{font-family:"kp-prompt",sans-serif;font-weight:400}
+.btn-main,.btn-soft,.ghost{padding-bottom:.12em}
+.key{padding-bottom:.1em}
+.tip b{color:var(--gold);font-weight:400;margin-right:4px}
