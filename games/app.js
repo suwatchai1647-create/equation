@@ -370,14 +370,15 @@
     const lv = (g.levels || []).map(l => LEVELS[l]).filter(Boolean).join(", ");
     const topic = TOPICS[g.topic];
     const isFav = favs.has(g.id);
-    const art = /\.(png|jpe?g|webp|svg|gif)$/i.test(g.icon || "")
+    const art = /\.(png|jpe?g|webp|svg|gif)(\?.*)?$/i.test(g.icon || "")
       ? `<img class="art" src="${esc(g.icon)}" alt="" loading="lazy">`
       : `<span class="art">${esc(g.icon || "")}</span>`;
-    return `<a class="card glass" href="${esc(g.url || g.id + "/")}" style="--i:${i}">
+    return `<a class="card glass" href="${esc(g.url || g.id + "/")}" data-id="${esc(g.id)}" style="--i:${i}">
       <div class="thumb" style="--c1:${esc(c1)};--c2:${esc(c2)}">
         ${g.isNew ? '<span class="new-tag">ใหม่</span>' : ""}
         <button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav}" aria-label="เกมโปรด"><svg><use href="#i-heart"/></svg></button>
         ${art}
+        ${g.preview && g.preview.length ? `<button class="pv-btn" type="button" data-preview="${esc(g.id)}" aria-label="ดูตัวอย่างในเกม"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>ตัวอย่าง</button>` : ""}
       </div>
       <div class="card-body">
         <h3>${esc(g.title)}</h3>
@@ -403,7 +404,70 @@
       $("#resetFilters").hidden = none || !filtered;
     }
   }
+  /* ---------- ป็อปอัพตัวอย่างในเกม (ชี้เมาส์ค้างบนการ์ด / แตะปุ่ม "ตัวอย่าง" บนจอสัมผัส) ---------- */
+  const pv = document.createElement("div");
+  pv.className = "gpv glass"; pv.hidden = true; pv.setAttribute("role", "dialog"); pv.setAttribute("aria-label", "ตัวอย่างในเกม");
+  document.body.appendChild(pv);
+  let pvTimer = 0, pvDelay = 0, pvSlide = 0, pvCard = null;
+  const canHover = matchMedia("(hover:hover) and (pointer:fine)");
+  function pvFill(g) {
+    pv.innerHTML = `<div class="gpv-head"><b>ตัวอย่างในเกม</b><span>${esc(g.title)}</span></div>
+      <div class="gpv-stage">${g.preview.map((s, i) => `<img src="${esc(s.img)}" alt="${esc(s.cap)}" class="${i ? "" : "on"}" decoding="async">`).join("")}</div>
+      <p class="gpv-cap">${esc(g.preview[0].cap)}</p>
+      <div class="gpv-dots">${g.preview.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>`;
+    pvSlide = 0;
+    clearInterval(pvTimer);
+    pvTimer = setInterval(() => pvGo(g, pvSlide + 1), 2200);
+  }
+  function pvGo(g, n) {
+    pvSlide = n % g.preview.length;
+    pv.querySelectorAll(".gpv-stage img").forEach((im, i) => im.classList.toggle("on", i === pvSlide));
+    pv.querySelectorAll(".gpv-dots i").forEach((d, i) => d.classList.toggle("on", i === pvSlide));
+    pv.querySelector(".gpv-cap").textContent = g.preview[pvSlide].cap;
+  }
+  function pvPlace(card) {
+    const r = card.getBoundingClientRect(), w = pv.offsetWidth, h = pv.offsetHeight, gap = 16;
+    let x = r.right + gap;
+    if (x + w > innerWidth - 12) x = r.left - gap - w;
+    if (x < 12) x = Math.max(12, (innerWidth - w) / 2);
+    const y = Math.min(Math.max(12, r.top + 10), innerHeight - h - 12);
+    pv.style.left = x + "px"; pv.style.top = y + "px";
+  }
+  function pvShow(card, sheet) {
+    const g = card && GAMES.find(x => x.id === card.dataset.id);
+    if (!g || !g.preview || !g.preview.length) return;
+    pvCard = card;
+    pvFill(g);
+    pv.classList.toggle("sheet", !!sheet);
+    pv.hidden = false;
+    if (sheet) { pv.style.left = ""; pv.style.top = ""; } else pvPlace(card);
+    requestAnimationFrame(() => pv.classList.add("show"));
+  }
+  function pvHide() {
+    clearTimeout(pvDelay); clearInterval(pvTimer);
+    pvCard = pvPending = null; pv.classList.remove("show"); pv.hidden = true;
+  }
+  let pvPending = null;
+  grid.addEventListener("pointermove", e => {
+    if (!canHover.matches) return;
+    const card = e.target.closest("a.card");
+    if (!card || card === pvCard || card === pvPending) return;
+    clearTimeout(pvDelay);
+    pvPending = card;
+    pvDelay = setTimeout(() => { pvPending = null; pvShow(card); }, 380);
+  });
+  grid.addEventListener("pointerout", e => {
+    const card = e.target.closest("a.card");
+    if (!card || card.contains(e.relatedTarget)) return;
+    pvHide();
+  });
+  addEventListener("scroll", () => { if (!pv.classList.contains("sheet")) pvHide(); }, { passive: true });
+  pv.addEventListener("click", pvHide);
+  document.addEventListener("click", e => { if (pvCard && pv.classList.contains("sheet") && !e.target.closest("[data-preview]")) pvHide(); });
+
   grid.addEventListener("click", e => {
+    const pb = e.target.closest("[data-preview]");
+    if (pb) { e.preventDefault(); pvShow(pb.closest("a.card"), true); return; }
     const b = e.target.closest("[data-fav]");
     if (!b) return;
     e.preventDefault();
