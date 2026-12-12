@@ -9,6 +9,25 @@
 
   const GAMES = window.GAMES || [], MODES = window.MODES || {}, TOPICS = window.TOPICS || {}, LEVELS = window.LEVELS || {};
 
+  /* ---------- มาสคอต: คัดลอกลงแต่ละจุด เพื่อให้ขยับแยกกันได้ ---------- */
+  const mascotSym = $("#mascot");
+  $$("svg > use[href='#mascot']").forEach(u => {
+    const svg = u.parentNode;
+    svg.setAttribute("viewBox", mascotSym.getAttribute("viewBox"));
+    svg.innerHTML = mascotSym.innerHTML;
+  });
+  $(".mascot").classList.add("m-anim");  // หน้าแรก: ขยับตลอด
+  // หน้าเลือกเกม: อยู่นิ่ง ขยับเฉพาะตอนเอาเมาส์ไปใกล้ (เล่นจนจบรอบแล้วค่อยหยุด ไม่สะดุด)
+  [[".logo", ".logo-icon"], [".hero", ".hero-mascot"], ["#empty", ".empty-mascot"]].forEach(([zone, sel]) => {
+    const area = $(zone), svg = $(sel);
+    let leaving = false;
+    area.addEventListener("pointerenter", () => { leaving = false; svg.classList.add("m-anim"); });
+    area.addEventListener("pointerleave", () => { leaving = true; });
+    svg.addEventListener("animationiteration", e => {
+      if (leaving && e.animationName === "mHop") { svg.classList.remove("m-anim"); leaving = false; }
+    });
+  });
+
   /* ---------- พื้นหลังมีชีวิต ---------- */
   const small = innerWidth < 640;
   const PAL = {
@@ -195,6 +214,20 @@
     finishSplash();
   }
 
+  /* ---------- ความเร็วพื้นหลัง: หน้าเลือกเกมให้ลอยช้าลง (ค่อยๆ ปรับ ไม่กระโดด) ---------- */
+  let bgRate = 1, bgTween = 0;
+  function setBackdropSpeed(target) {
+    cancelAnimationFrame(bgTween);
+    const from = bgRate, t0 = performance.now();
+    const step = now => {
+      const k = Math.min((now - t0) / 900, 1);
+      bgRate = from + (target - from) * (1 - Math.pow(1 - k, 3));
+      $("#backdrop").getAnimations({ subtree: true }).forEach(a => { a.playbackRate = bgRate; });
+      if (k < 1) bgTween = requestAnimationFrame(step);
+    };
+    bgTween = requestAnimationFrame(step);
+  }
+
   /* ---------- สลับหน้า (หน้าแรก / หน้าเกม) ---------- */
   const home = $("#home"), games = $("#games"), gear = $("#gear");
   let current = null;
@@ -208,6 +241,7 @@
       next.hidden = false;
       current = next;
       document.body.classList.toggle("on-games", next === games);
+      setBackdropSpeed(next === games ? .3 : 1);
       document.title = next === games ? "เลือกเกม · คลังสื่อเกมคณิต" : "คลังสื่อเกมคณิต";
       scrollTo(0, 0);
       if (next === games) requestAnimationFrame(moveThumb);

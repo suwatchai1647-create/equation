@@ -27,11 +27,11 @@ a{color:inherit;text-decoration:none}
 .ico{width:18px;height:18px;flex:none}
 
 /* ================= พื้นหลัง ================= */
-.backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;
+.backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;contain:strict;
   background:linear-gradient(165deg,#ece4ff 0%,#ffe6f3 34%,#e2f2ff 66%,#e3fbef 100%)}
 .backdrop::before{content:"";position:absolute;inset:-20%;opacity:.55;
   background:conic-gradient(from 0deg at 50% 50%,#d9ccff,#ffd0e6,#ffe6c4,#cdf5e2,#c9e8ff,#d9ccff);
-  filter:blur(80px);animation:spin 40s linear infinite}
+  filter:blur(70px);will-change:transform;animation:spin 60s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.85;will-change:transform;animation:float 22s ease-in-out infinite alternate}
 .b1{width:40vmax;height:40vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,#bfaeff,transparent 70%)}
@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 
 /* เมฆลอย */
 .clouds{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,#000 0 30%,transparent 41% 59%,#000 70%);mask-image:linear-gradient(90deg,#000 0 30%,transparent 41% 59%,#000 70%)}
-.cloud{position:absolute;left:0;top:var(--y);width:var(--w);animation:cloud var(--d) linear var(--delay) infinite;opacity:var(--o);filter:blur(var(--bl))}
+.cloud{position:absolute;left:0;top:var(--y);width:var(--w);animation:cloud var(--d) linear var(--delay) infinite;opacity:var(--o);filter:blur(var(--bl));will-change:transform}
 .cloud svg{display:block;width:100%;height:auto;overflow:visible}
 .cloud .c-in{animation:cbob 7s ease-in-out var(--delay) infinite alternate}
 @keyframes cbob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
@@ -55,8 +55,8 @@ a{color:inherit;text-decoration:none}
 
 /* เพื่อนรูปทรงคณิต: ลอย ขยับตามเมาส์ แตะแล้วเด้ง */
 .friend{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2);
-  transform:translate(calc(var(--px,0)*var(--dp)*1px),calc(var(--py,0)*var(--dp)*1px));transition:transform .8s var(--ease)}
-.friend .f-in{width:100%;height:100%;animation:fbob var(--d) ease-in-out var(--delay) infinite alternate}
+  transform:translate(calc(var(--px,0)*var(--dp)*1px),calc(var(--py,0)*var(--dp)*1px));transition:transform 1.2s var(--ease);will-change:transform}
+.friend .f-in{width:100%;height:100%;will-change:transform;animation:fbob var(--d) ease-in-out var(--delay) infinite alternate}
 .friend svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 14px color-mix(in srgb,var(--c) 45%,transparent))}
 .friend.boing svg{animation:boing .7s var(--spring)}
 @keyframes fbob{from{transform:translateY(0) rotate(var(--r0))}to{transform:translateY(-20px) rotate(var(--r1))}}
@@ -66,7 +66,7 @@ a{color:inherit;text-decoration:none}
 @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 
 /* ฟองและคอนเฟตตีลอยขึ้น */
-.confetti i{position:absolute;bottom:-30px;left:var(--x);width:var(--z);height:var(--z);border-radius:var(--br);background:var(--c);opacity:.75;
+.confetti i{position:absolute;bottom:-30px;left:var(--x);width:var(--z);height:var(--z);border-radius:var(--br);background:var(--c);opacity:.75;will-change:transform;
   animation:rise-up var(--d) linear var(--delay) infinite}
 .confetti i.ring{background:none;border:2.5px solid var(--c)}
 @keyframes rise-up{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(18px,-28vh) rotate(90deg)}50%{transform:translate(-14px,-56vh) rotate(180deg)}75%{transform:translate(16px,-84vh) rotate(270deg)}100%{transform:translate(0,-115vh) rotate(360deg)}}
@@ -83,7 +83,7 @@ body.on-games .clouds{opacity:.6}
 /* ================= Liquid Glass ================= */
 .glass{position:relative;isolation:isolate;
   background:linear-gradient(155deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.28) 48%,rgba(255,255,255,.4) 100%);
-  -webkit-backdrop-filter:blur(30px) saturate(175%) brightness(1.04);backdrop-filter:blur(30px) saturate(175%) brightness(1.04);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
   border:0;
   box-shadow:0 18px 40px -14px rgba(130,100,220,.28),0 4px 12px -4px rgba(130,100,220,.12),
     inset 0 1px 1px rgba(255,255,255,.95),inset 0 -10px 24px -12px rgba(255,255,255,.7)}
@@ -156,8 +156,9 @@ button.pill:active{transform:scale(.95)}
 .mascot-wrap.poke .mascot{animation:poke .8s var(--spring)}
 @keyframes poke{0%{transform:none}20%{transform:scale(1.18,.82)}45%{transform:scale(.88,1.15) translateY(-22px) rotate(-6deg)}70%{transform:scale(1.06,.95) rotate(3deg)}100%{transform:none}}
 
-/* ท่าทางของมาสคอต (วนทุก 6 วินาที): กระโดด ยิ้มตาหยี มองซ้ายขวา กะพริบตา π หมุน */
-.m-body{transform-box:fill-box;transform-origin:50% 100%;animation:mHop 6s infinite}
+/* ท่าทางของมาสคอต (วนทุก 6 วินาที) ขยับเฉพาะเมื่อมีคลาส .m-anim: กระโดด ยิ้มตาหยี มองซ้ายขวา กะพริบตา π หมุน */
+.m-body{transform-box:fill-box;transform-origin:50% 100%}
+.m-anim .m-body{animation:mHop 6s infinite}
 @keyframes mHop{
   0%,36%,100%{transform:none}
   5%{transform:scale(1.08,.9)}
@@ -167,20 +168,25 @@ button.pill:active{transform:scale(.95)}
   52%{transform:rotate(-4deg)}
   66%{transform:rotate(4deg)}
   80%{transform:none}}
-.m-eyes{transform-box:fill-box;transform-origin:center;animation:mEyes 6s infinite}
+.m-eyes{transform-box:fill-box;transform-origin:center}
+.m-anim .m-eyes{animation:mEyes 6s infinite}
 @keyframes mEyes{0%,3%{opacity:1;transform:none}4%,30%{opacity:0}31%{opacity:1}86%{transform:none}88%{transform:scaleY(.1)}90%,100%{transform:none}}
-.m-happy{opacity:0;animation:mHappy 6s infinite}
+.m-happy{opacity:0}
+.m-anim .m-happy{animation:mHappy 6s infinite}
 @keyframes mHappy{0%,3%{opacity:0}4%,30%{opacity:1}31%,100%{opacity:0}}
-.m-look{animation:mLook 6s infinite}
+.m-anim .m-look{animation:mLook 6s infinite}
 @keyframes mLook{0%,46%{transform:none}50%,58%{transform:translate(-4px,1px)}62%,72%{transform:translate(4px,-1px)}76%,100%{transform:none}}
-.m-smile{animation:mSmile 6s infinite}
+.m-anim .m-smile{animation:mSmile 6s infinite}
 @keyframes mSmile{0%,3%{opacity:1}4%,30%{opacity:0}31%,100%{opacity:1}}
-.m-open{opacity:0;animation:mHappy 6s infinite}
-.m-blush{animation:mBlush 3s ease-in-out infinite}
+.m-open{opacity:0}
+.m-anim .m-open{animation:mHappy 6s infinite}
+.m-blush{opacity:.5}
+.m-anim .m-blush{animation:mBlush 3s ease-in-out infinite}
 @keyframes mBlush{0%,100%{opacity:.45}50%{opacity:.8}}
-.m-pi{transform-box:fill-box;transform-origin:center;animation:mPi 6s infinite}
+.m-pi{transform-box:fill-box;transform-origin:center}
+.m-anim .m-pi{animation:mPi 6s infinite}
 @keyframes mPi{0%,4%{transform:none}18%{transform:rotate(360deg) scale(1.15)}18.01%{transform:scale(1.15)}26%,46%{transform:none}52%{transform:rotate(-14deg)}58%{transform:rotate(12deg)}64%,100%{transform:none}}
-.m-shine{animation:mShine 6s ease-in-out infinite}
+.m-anim .m-shine{animation:mShine 6s ease-in-out infinite}
 @keyframes mShine{0%,40%{transform:translateX(0)}58%,100%{transform:translateX(230px)}}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .brand{margin:0;font:400 clamp(38px,9.5vw,58px)/1.15 "kp-mitr",sans-serif;letter-spacing:-.01em;color:var(--ink)}
@@ -310,8 +316,8 @@ button.pill:active{transform:scale(.95)}
   box-shadow:0 8px 18px -6px rgba(170,90,255,.6),inset 0 1px 2px rgba(255,255,255,.55);
   transition:transform .5s var(--spring),width .5s var(--spring)}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.chip{border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.45);border-radius:999px;padding:7px 16px;font-size:14px;color:var(--sub);
-  -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);transition:all .35s var(--spring)}
+.chip{border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);border-radius:999px;padding:7px 16px;font-size:14px;color:var(--sub);
+  transition:transform .35s var(--spring),background .25s}
 .chip:hover{transform:translateY(-2px);background:rgba(255,255,255,.75)}
 .chip[aria-pressed=true]{color:#fff;border-color:transparent;background:linear-gradient(110deg,#5cb6ff,#8a6dff);box-shadow:0 8px 18px -6px rgba(130,100,230,.45)}
 .sub-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -364,7 +370,7 @@ button.pill:active{transform:scale(.95)}
 /* ================= toast ================= */
 .toast{position:fixed;left:50%;bottom:30px;z-index:120;transform:translate(-50%,30px);opacity:0;pointer-events:none;
   padding:10px 20px;border-radius:999px;background:rgba(53,47,91,.85);color:#fff;font-size:14px;
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:all .4s var(--spring)}
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .4s var(--spring),opacity .4s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ================= จอเล็ก ================= */
