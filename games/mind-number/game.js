@@ -1,0 +1,310 @@
+/* เกม “ตัวเลขในใจคืออะไร” */
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  /* ---------- ค่าตั้งต้น (จำค่าที่ครูตั้งล่าสุดไว้) ---------- */
+  const DEFAULTS = { digits: 4, maxGuess: 20, fullScore: 20, fullWithin: 5, hint: "summary", repeat: 0 };
+  let cfg = { ...DEFAULTS };
+  try { cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("kp-mind-cfg") || "{}") }; } catch (e) {}
+  const saveCfg = () => { try { localStorage.setItem("kp-mind-cfg", JSON.stringify(cfg)); } catch (e) {} };
+
+  /* ---------- คะแนน ----------
+     ทายถูกภายใน fullWithin ครั้งแรก = คะแนนเต็ม
+     หลังจากนั้นลดลงทีละน้อยเท่าๆ กัน จนถึงครั้งสุดท้าย (ยังได้อย่างน้อย 1 คะแนน)
+     ครบทุกครั้งแล้วยังไม่ถูก = 0 คะแนน */
+  function pointsFor(n, c = cfg) {
+    if (n > c.maxGuess) return 0;
+    if (n <= c.fullWithin) return c.fullScore;
+    const steps = c.maxGuess - c.fullWithin + 1;
+    return Math.max(1, Math.round(c.fullScore * (c.maxGuess - n + 1) / steps));
+  }
+  function renderScoreTable(el, c = cfg) {
+    const cells = [];
+    for (let n = 1; n <= c.maxGuess; n++) cells.push(`<span class="${n <= c.fullWithin ? "top" : ""}">ครั้งที่ ${n}<b>${pointsFor(n, c)}</b></span>`);
+    cells.push(`<span>ไม่ถูก<b>0</b></span>`);
+    el.innerHTML = cells.join("");
+  }
+  function renderScoreText() {
+    $("#scoreText").innerHTML = `ทายถูกภายใน <b>${cfg.fullWithin} ครั้งแรก</b> ได้คะแนนเต็ม <b>${cfg.fullScore} คะแนน</b> หลังจากนั้นคะแนนจะลดลงเรื่อยๆ ถ้าทายครบ <b>${cfg.maxGuess} ครั้ง</b> แล้วยังไม่ถูก จะได้ <b>0 คะแนน</b>`;
+    renderScoreTable($("#ruleScoreTable"));
+  }
+
+  /* ---------- สลับหน้าจอ ---------- */
+  const screens = { rules: $("#sRules"), setup: $("#sSetup"), secret: $("#sSecret"), play: $("#sPlay") };
+  let screen = "rules";
+  function show(name) {
+    Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; });
+    screen = name;
+    $("#toRules").hidden = name === "rules";
+    scrollTo({ top: 0 });
+    if (name === "rules") renderScoreText();
+    if (name === "setup") renderSetup();
+  }
+  $("#toRules").addEventListener("click", () => {
+    if (screen === "play" && game && !game.over && game.guesses.length && !confirm("ออกจากเกมนี้เพื่อไปดูกติกาไหม? เกมที่กำลังเล่นจะหายไป")) return;
+    show("rules");
+  });
+  $("#goSetup").addEventListener("click", () => show("setup"));
+  $("#backRules").addEventListener("click", () => show("rules"));
+  $("#backSetup").addEventListener("click", () => show("setup"));
+
+  /* ---------- หน้าตั้งค่า ---------- */
+  const digitSeg = $("#digitSeg");
+  for (let d = 3; d <= 7; d++) digitSeg.insertAdjacentHTML("beforeend", `<button type="button" role="radio" data-d="${d}">${d}<small>หลัก</small></button>`);
+  const LIMITS = { maxGuess: [1, 50], fullScore: [1, 1000], fullWithin: [1, 50] };
+  function clampCfg() {
+    for (const [k, [lo, hi]] of Object.entries(LIMITS)) cfg[k] = Math.min(hi, Math.max(lo, Math.round(+cfg[k] || DEFAULTS[k])));
+    if (cfg.fullWithin > cfg.maxGuess) cfg.fullWithin = cfg.maxGuess;
+  }
+  function renderSetup() {
+    clampCfg();
+    $$("#digitSeg button").forEach(b => b.setAttribute("aria-checked", +b.dataset.d === cfg.digits));
+    $$("#hintSeg button").forEach(b => b.setAttribute("aria-checked", b.dataset.hint === cfg.hint));
+    $$("#repeatSeg button").forEach(b => b.setAttribute("aria-checked", +b.dataset.repeat === cfg.repeat));
+    for (const k of Object.keys(LIMITS)) { const el = $("#" + k); if (document.activeElement !== el) el.value = cfg[k]; }
+    renderScoreTable($("#setupScoreTable"));
+    saveCfg();
+  }
+  digitSeg.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cfg.digits = +b.dataset.d; renderSetup(); } });
+  $("#hintSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cfg.hint = b.dataset.hint; renderSetup(); } });
+  $("#repeatSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cfg.repeat = +b.dataset.repeat; renderSetup(); } });
+  $$("[data-step]").forEach(b => b.addEventListener("click", () => {
+    const [k, d] = b.dataset.step.split(":");
+    cfg[k] = (+cfg[k] || 0) + +d;
+    renderSetup();
+  }));
+  Object.keys(LIMITS).forEach(k => {
+    const el = $("#" + k);
+    el.addEventListener("input", () => { if (el.value !== "") { cfg[k] = +el.value; clampCfg(); renderScoreTable($("#setupScoreTable")); saveCfg(); } });
+    el.addEventListener("change", renderSetup);
+  });
+  $("#goSecret").addEventListener("click", () => { renderSetup(); openSecret(); });
+
+  /* ---------- แป้นตัวเลข ---------- */
+  function buildPad(el, onKey, okLabel) {
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"];
+    el.innerHTML = keys.map(k => k === "del" ? `<button type="button" class="key del" data-k="del" aria-label="ลบ">ลบ</button>`
+      : k === "ok" ? `<button type="button" class="key ok" data-k="ok">${okLabel}</button>`
+      : `<button type="button" class="key" data-k="${k}">${k}</button>`).join("");
+    el.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { onKey(b.dataset.k); b.blur(); } });
+  }
+  const boxHTML = (val, cls = "") => `<div class="box ${cls}"><span>${val}</span></div>`;
+
+  /* ---------- หน้ากรอกตัวเลขในใจ ---------- */
+  let secret = "";
+  function openSecret() {
+    secret = "";
+    $("#secretDigits").textContent = cfg.digits;
+    document.documentElement.style.setProperty("--n", cfg.digits);
+    renderSecret();
+    show("secret");
+  }
+  function renderSecret() {
+    const cells = [];
+    for (let i = 0; i < cfg.digits; i++) cells.push(boxHTML(secret[i] ?? "", i === secret.length ? "cursor" : ""));
+    $("#secretBoxes").innerHTML = cells.join("");
+    $("#startPlay").disabled = secret.length !== cfg.digits;
+    $("#secretPad .ok").disabled = secret.length !== cfg.digits;
+    $("#secretErr").textContent = "";
+  }
+  function secretKey(k) {
+    if (k === "del") secret = secret.slice(0, -1);
+    else if (k === "ok") return startPlay();
+    else if (secret.length < cfg.digits) {
+      if (!cfg.repeat && secret.includes(k)) { $("#secretErr").textContent = `ตั้งค่าไว้ว่าไม่ให้มีเลขซ้ำ (ใช้ ${k} ไปแล้ว)`; return; }
+      secret += k;
+    }
+    renderSecret();
+  }
+  buildPad($("#secretPad"), secretKey, "ตกลง");
+  $("#clearSecret").addEventListener("click", () => { secret = ""; renderSecret(); });
+  $("#randomSecret").addEventListener("click", () => {
+    const pool = "0123456789".split("");
+    secret = "";
+    while (secret.length < cfg.digits) {
+      const d = pool[(Math.random() * pool.length) | 0];
+      if (cfg.repeat || !secret.includes(d)) secret += d;
+    }
+    renderSecret();
+  });
+  // กดค้างเพื่อดูตัวเลข ปล่อยแล้วเบลอกลับ
+  const peek = $("#peek"), sBoxes = $("#secretBoxes");
+  const peekOn = e => { e.preventDefault(); sBoxes.classList.add("peeking"); };
+  const peekOff = () => sBoxes.classList.remove("peeking");
+  peek.addEventListener("pointerdown", peekOn);
+  ["pointerup", "pointerleave", "pointercancel", "blur"].forEach(ev => peek.addEventListener(ev, peekOff));
+  $("#startPlay").addEventListener("click", startPlay);
+
+  /* ---------- เกม ---------- */
+  let game = null;
+  function startPlay() {
+    if (secret.length !== cfg.digits) return;
+    game = { secret, cfg: { ...cfg }, guesses: [], cur: "", over: false, won: false };
+    $("#rows").innerHTML = "";
+    $("#puzzleBoxes").innerHTML = Array.from({ length: cfg.digits }, () => boxHTML("?", "q")).join("");
+    $("#hintModeChip").textContent = `${cfg.digits} หลัก · คำใบ้${cfg.hint === "summary" ? "รวมท้ายแถว" : "ใต้แต่ละหลัก"}`;
+    $("#currentRow").hidden = false;
+    renderPlay();
+    show("play");
+  }
+
+  // ตรวจคำตอบ: exact = ถูกเลขถูกหลัก, near = ถูกเลขผิดหลัก (นับเลขซ้ำอย่างถูกต้อง)
+  function judge(guess, ans) {
+    const n = ans.length, mark = Array(n).fill(0), left = {};
+    for (let i = 0; i < n; i++) {
+      if (guess[i] === ans[i]) mark[i] = 2;
+      else left[ans[i]] = (left[ans[i]] || 0) + 1;
+    }
+    for (let i = 0; i < n; i++) {
+      if (mark[i] === 0 && left[guess[i]] > 0) { mark[i] = 1; left[guess[i]]--; }
+    }
+    return { mark, exact: mark.filter(m => m === 2).length, near: mark.filter(m => m === 1).length };
+  }
+
+  function rowHTML(g, idx) {
+    const r = judge(g, game.secret), c = game.cfg;
+    let boxes, hints = "";
+    if (c.hint === "position") {
+      boxes = `<div class="boxes">${[...g].map((d, i) => `<div class="cell">${boxHTML(d)}<span class="mark">${r.mark[i] === 2 ? '<i class="dot full"></i>' : r.mark[i] === 1 ? '<i class="dot hollow"></i>' : ""}</span></div>`).join("")}</div>`;
+    } else {
+      boxes = `<div class="boxes">${[...g].map(d => boxHTML(d)).join("")}</div>`;
+      // เรียง ● ก่อน ○ เสมอ ไม่บอกว่าเป็นหลักไหน
+      hints = "<i class='dot full sm'></i>".repeat(r.exact) + "<i class='dot hollow sm'></i>".repeat(r.near);
+    }
+    if (!r.exact && !r.near) hints = '<span class="none-text">ไม่มีเลขที่ถูก</span>';
+    return `<div class="row"><span class="idx">${idx}</span>${boxes}<span class="hints">${hints}</span></div>`;
+  }
+
+  function renderPlay() {
+    const c = game.cfg, turn = game.guesses.length + 1;
+    const cells = [];
+    for (let i = 0; i < c.digits; i++) cells.push(boxHTML(game.cur[i] ?? "", i === game.cur.length && !game.over ? "cursor" : ""));
+    $("#guessBoxes").innerHTML = cells.join("");
+    $("#curIdx").textContent = Math.min(turn, c.maxGuess);
+    $("#lTurn").textContent = game.over ? "ทายไปทั้งหมด" : "ทายครั้งที่";
+    $("#lPts").textContent = game.over ? "ได้คะแนน" : "ถ้าถูกครั้งนี้ได้";
+    $("#sTurn").textContent = game.over ? game.guesses.length : Math.min(turn, c.maxGuess);
+    $("#sMax").textContent = "/" + c.maxGuess;
+    $("#sPts").textContent = game.over ? (game.won ? pointsFor(game.guesses.length, c) : 0) : pointsFor(turn, c);
+    $("#meter").style.width = (game.over ? 0 : pointsFor(turn, c) / c.fullScore * 100) + "%";
+    const leftFull = c.fullWithin - game.guesses.length;
+    $("#sFull").textContent = game.over ? "จบเกมแล้ว"
+      : leftFull > 0 ? `เหลืออีก ${leftFull} ครั้งที่ยังได้คะแนนเต็ม ${c.fullScore}` : "คะแนนจะลดลงทุกครั้งที่ทายผิด";
+    const left = c.maxGuess - game.guesses.length;
+    $("#leftNote").textContent = game.over ? "" : `ทายได้อีก ${left} ครั้ง`;
+    $("#guessPad .ok").disabled = game.cur.length !== c.digits || game.over;
+    $("#currentRow").hidden = game.over;
+  }
+
+  function guessKey(k) {
+    if (!game || game.over) return;
+    $("#guessErr").textContent = "";
+    if (k === "del") game.cur = game.cur.slice(0, -1);
+    else if (k === "ok") return submitGuess();
+    else if (game.cur.length < game.cfg.digits) {
+      game.cur += k;
+      renderPlay();
+      const b = $$("#guessBoxes .box")[game.cur.length - 1];
+      b && b.classList.add("pop");
+      return;
+    }
+    renderPlay();
+  }
+  buildPad($("#guessPad"), guessKey, "ทาย");
+
+  function submitGuess() {
+    const c = game.cfg;
+    if (game.cur.length !== c.digits) {
+      $("#guessErr").textContent = `กรอกให้ครบ ${c.digits} หลักก่อนนะ`;
+      $("#currentRow").classList.remove("shake"); void $("#currentRow").offsetWidth; $("#currentRow").classList.add("shake");
+      return;
+    }
+    const g = game.cur;
+    game.guesses.push(g);
+    game.cur = "";
+    const rows = $("#rows");
+    rows.insertAdjacentHTML("beforeend", rowHTML(g, game.guesses.length));
+    rows.scrollTop = rows.scrollHeight;
+    if (g === game.secret) { game.over = true; game.won = true; }
+    else if (game.guesses.length >= c.maxGuess) { game.over = true; }
+    renderPlay();
+    if (game.over) {
+      revealPuzzle();
+      setTimeout(() => showResult(), 650);
+    } else {
+      $("#currentRow").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }
+
+  function revealPuzzle() {
+    $("#puzzleBoxes").innerHTML = [...game.secret].map(d => boxHTML(d, "hit")).join("");
+  }
+
+  /* ---------- ผลลัพธ์ ---------- */
+  const result = $("#result");
+  function showResult() {
+    const c = game.cfg, n = game.guesses.length, pts = game.won ? pointsFor(n, c) : 0;
+    const badge = $("#resBadge");
+    badge.className = "res-badge" + (game.won ? "" : " lose");
+    badge.textContent = game.won ? "★" : "?";
+    $("#resTitle").textContent = game.won ? "ทายถูกแล้ว เก่งมาก!" : game.gaveUp ? "เฉลยตัวเลขในใจ" : "หมดโอกาสทายแล้ว";
+    $("#resText").textContent = game.won ? `ทายถูกในครั้งที่ ${n} จากทั้งหมด ${c.maxGuess} ครั้ง` : `ทายไป ${n} ครั้ง · ตัวเลขในใจคือ`;
+    $("#resBoxes").innerHTML = [...game.secret].map((d, i) => `<div class="box hit" style="animation-delay:${i * 90}ms"><span>${d}</span></div>`).join("");
+    $("#resScore").textContent = pts;
+    $("#resOf").textContent = `/ ${c.fullScore} คะแนน`;
+    result.hidden = false;
+    if (game.won) confetti();
+  }
+  $("#again").addEventListener("click", () => { result.hidden = true; openSecret(); });
+  $("#newSetup").addEventListener("click", () => { result.hidden = true; show("setup"); });
+  $("#viewBoard").addEventListener("click", () => { result.hidden = true; });
+  $("#restart").addEventListener("click", () => {
+    if (game && !game.over && game.guesses.length && !confirm("เริ่มเกมใหม่ไหม? เกมที่กำลังเล่นจะหายไป")) return;
+    openSecret();
+  });
+
+  // ยอมแพ้ / เฉลย
+  const confirmBox = $("#confirm");
+  $("#giveUp").addEventListener("click", () => {
+    if (!game || game.over) { if (game) showResult(); return; }
+    confirmBox.hidden = false;
+  });
+  $("#cfNo").addEventListener("click", () => { confirmBox.hidden = true; });
+  $("#cfYes").addEventListener("click", () => {
+    confirmBox.hidden = true;
+    game.over = true; game.gaveUp = true;
+    renderPlay(); revealPuzzle(); showResult();
+  });
+
+  /* ---------- พิมพ์จากคีย์บอร์ดได้ ---------- */
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input")) return;
+    if (!result.hidden || !confirmBox.hidden) {
+      if (e.key === "Escape") { result.hidden = true; confirmBox.hidden = true; }
+      return;
+    }
+    const k = /^[0-9]$/.test(e.key) ? e.key : e.key === "Backspace" ? "del" : e.key === "Enter" ? "ok" : null;
+    if (!k) return;
+    if (screen === "secret") { e.preventDefault(); secretKey(k); }
+    else if (screen === "play") { e.preventDefault(); guessKey(k); }
+  });
+
+  /* ---------- คอนเฟตตีเมื่อทายถูก ---------- */
+  function confetti() {
+    const fx = $("#fx"), C = ["#8f74ff", "#ff72b2", "#4fa8ff", "#33c98f", "#ffa24d", "#ffc928"];
+    for (let i = 0; i < 90; i++) {
+      const el = document.createElement("i");
+      el.className = "conf";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.background = C[i % C.length];
+      fx.appendChild(el);
+      const dx = (Math.random() - .5) * 200, rot = Math.random() * 720;
+      el.animate([{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${dx}px,${innerHeight + 40}px) rotate(${rot}deg)` }],
+        { duration: 2200 + Math.random() * 1800, delay: Math.random() * 500, easing: "cubic-bezier(.3,.6,.5,1)" }).onfinish = () => el.remove();
+    }
+  }
+
+  show("rules");
+})();
