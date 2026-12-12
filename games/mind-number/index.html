@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<!-- เกม “ตัวเลขในใจคืออะไร” · คลังสื่อเกมคณิต
+     เมื่อแก้ game.css / game.js ให้เปลี่ยนเลข ?v= ด้านล่าง เพื่อไม่ให้ติดแคช -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f1ff">
+<title>ตัวเลขในใจคืออะไร · คลังสื่อเกมคณิต</title>
+<link rel="icon" href="cover.svg">
+<link rel="preload" href="../../fonts/mitr-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=20261221">
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+  <div class="dots-grid"></div>
+</div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<!-- หัวเกม -->
+<header class="topbar glass">
+  <a class="back" href="../#games" aria-label="กลับไปหน้ารวมเกม">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </a>
+  <div class="title">
+    <span class="title-icon" aria-hidden="true"><i></i><i class="h"></i><i></i></span>
+    <h1>ตัวเลขในใจคืออะไร</h1>
+  </div>
+  <button class="ghost" id="toRules" type="button">กติกา</button>
+</header>
+
+<!-- ================= 1) วิธีเล่นและกติกา ================= -->
+<main class="screen" id="sRules">
+  <section class="card glass intro">
+    <div class="intro-art" aria-hidden="true">
+      <span class="ib">?</span><span class="ib">?</span><span class="ib">?</span><span class="ib">?</span>
+    </div>
+    <h2>ทายให้ได้ว่า <b>ตัวเลขในใจ</b> คืออะไร</h2>
+    <p>ครูหรือตัวแทนคิดตัวเลขไว้ 3–7 หลัก (ใช้เลข 0–9) ผู้เล่นทายทีละครั้ง แล้วใช้สัญลักษณ์คำใบ้หาคำตอบให้เร็วที่สุด</p>
+  </section>
+
+  <div class="rule-grid">
+    <section class="card glass">
+      <h3><span class="num">1</span>วิธีเล่น</h3>
+      <ol class="steps">
+        <li><b>ตั้งค่าเกม</b> เลือกจำนวนหลัก จำนวนครั้งที่ทายได้ และคะแนนเต็ม</li>
+        <li><b>ครูหรือตัวแทนกรอกตัวเลขในใจ</b> ตัวเลขจะถูกเบลอไว้ ไม่มีใครเห็น</li>
+        <li><b>ผู้เล่นทายทีละครั้ง</b> กรอกตัวเลขลงในช่อง แล้วกด “ทาย”</li>
+        <li><b>ดูคำใบ้</b> แล้วทายครั้งต่อไปจนกว่าจะถูก หรือครบจำนวนครั้ง</li>
+      </ol>
+    </section>
+
+    <section class="card glass">
+      <h3><span class="num">2</span>ความหมายของสัญลักษณ์</h3>
+      <ul class="legend">
+        <li><span class="dot full"></span><div><b>วงกลมทึบ</b>ทายถูกเลข และถูกหลัก</div></li>
+        <li><span class="dot hollow"></span><div><b>วงกลมกลวง</b>ทายถูกเลข แต่ไม่ถูกหลัก</div></li>
+        <li><span class="dot none"></span><div><b>ไม่มีสัญลักษณ์</b>ไม่มีเลขนั้นในคำตอบ</div></li>
+      </ul>
+      <div class="example">
+        <p class="ex-title">ตัวอย่าง: ตัวเลขในใจคือ <b class="mono">4 5 2 7</b></p>
+        <div class="ex-row"><span class="mini">4</span><span class="mini">2</span><span class="mini">9</span><span class="mini">1</span>
+          <span class="arrow">→</span><span class="dot full sm"></span><span class="dot hollow sm"></span></div>
+        <p class="ex-note">เลข 4 ถูกหลัก (●) · เลข 2 มีอยู่แต่ผิดหลัก (○) · เลข 9 และ 1 ไม่มี</p>
+      </div>
+    </section>
+
+    <section class="card glass">
+      <h3><span class="num">3</span>การให้คะแนน</h3>
+      <p class="small" id="scoreText"></p>
+      <div class="score-table" id="ruleScoreTable"></div>
+      <p class="small soft">ปรับคะแนนเต็มและจำนวนครั้งได้ที่หน้าตั้งค่า</p>
+    </section>
+
+    <section class="card glass">
+      <h3><span class="num">4</span>เล่นได้ทุกรูปแบบ</h3>
+      <ul class="modes">
+        <li><i class="md m-solo"></i><div><b>เล่นเดี่ยว</b>กด “สุ่มเลขให้” แล้วทายเอง</div></li>
+        <li><i class="md m-duo"></i><div><b>เล่นคู่</b>ผลัดกันคิดเลข ผลัดกันทาย</div></li>
+        <li><i class="md m-group"></i><div><b>เล่นกลุ่ม</b>ตัวแทนกลุ่มคิดเลข กลุ่มอื่นช่วยกันทาย</div></li>
+        <li><i class="md m-class"></i><div><b>ทั้งห้อง</b>ครูคิดเลข นักเรียนทั้งห้องช่วยกันทาย</div></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="actions">
+    <button class="btn-main" id="goSetup" type="button">เริ่มเล่น<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+</main>
+
+<!-- ================= 2) ตั้งค่า ================= -->
+<main class="screen" id="sSetup" hidden>
+  <section class="card glass setup">
+    <h2>ตั้งค่าเกม</h2>
+
+    <div class="field">
+      <label>จำนวนหลักของตัวเลขในใจ</label>
+      <div class="seg" id="digitSeg" role="radiogroup" aria-label="จำนวนหลัก"></div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="maxGuess">ทายได้ทั้งหมด (ครั้ง)</label>
+        <div class="stepper"><button type="button" data-step="maxGuess:-1" aria-label="ลด">−</button><input id="maxGuess" type="number" min="1" max="50"><button type="button" data-step="maxGuess:1" aria-label="เพิ่ม">+</button></div>
+      </div>
+      <div class="field">
+        <label for="fullScore">คะแนนเต็ม</label>
+        <div class="stepper"><button type="button" data-step="fullScore:-1" aria-label="ลด">−</button><input id="fullScore" type="number" min="1" max="1000"><button type="button" data-step="fullScore:1" aria-label="เพิ่ม">+</button></div>
+      </div>
+      <div class="field">
+        <label for="fullWithin">ได้คะแนนเต็ม ถ้าทายถูกภายใน (ครั้ง)</label>
+        <div class="stepper"><button type="button" data-step="fullWithin:-1" aria-label="ลด">−</button><input id="fullWithin" type="number" min="1" max="50"><button type="button" data-step="fullWithin:1" aria-label="เพิ่ม">+</button></div>
+      </div>
+    </div>
+
+    <div class="field-row two">
+      <div class="field">
+        <label>รูปแบบคำใบ้</label>
+        <div class="seg" id="hintSeg" role="radiogroup" aria-label="รูปแบบคำใบ้">
+          <button type="button" data-hint="summary" role="radio">รวมท้ายแถว<small>ไม่บอกว่าหลักไหน · ท้าทาย</small></button>
+          <button type="button" data-hint="position" role="radio">ใต้แต่ละหลัก<small>บอกทีละหลัก · ง่ายขึ้น</small></button>
+        </div>
+      </div>
+      <div class="field">
+        <label>ตัวเลขในใจมีเลขซ้ำได้ไหม</label>
+        <div class="seg" id="repeatSeg" role="radiogroup" aria-label="เลขซ้ำ">
+          <button type="button" data-repeat="0" role="radio">ไม่ซ้ำ<small>เช่น 4527</small></button>
+          <button type="button" data-repeat="1" role="radio">ซ้ำได้<small>เช่น 4547</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview">
+      <p class="small"><b>ตารางคะแนน</b> (ทายถูกในครั้งที่ → ได้คะแนน)</p>
+      <div class="score-table" id="setupScoreTable"></div>
+    </div>
+  </section>
+  <div class="actions">
+    <button class="btn-soft" id="backRules" type="button">ดูกติกา</button>
+    <button class="btn-main" id="goSecret" type="button">ถัดไป: กรอกตัวเลขในใจ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+</main>
+
+<!-- ================= 3) ครู/ตัวแทนกรอกตัวเลขในใจ ================= -->
+<main class="screen" id="sSecret" hidden>
+  <section class="card glass secret">
+    <span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>
+    <h2>ครูหรือตัวแทน กรอกตัวเลขในใจ</h2>
+    <p class="small">ตัวเลข <b id="secretDigits">4</b> หลัก · ตัวเลขจะถูกเบลอไว้ ผู้ทายจะไม่เห็น</p>
+    <div class="boxes secret-boxes blurred" id="secretBoxes"></div>
+    <p class="err" id="secretErr" role="alert"></p>
+    <div class="secret-tools">
+      <button class="btn-soft sm" id="peek" type="button">กดค้างเพื่อดูตัวเลข</button>
+      <button class="btn-soft sm" id="randomSecret" type="button">สุ่มเลขให้</button>
+      <button class="btn-soft sm" id="clearSecret" type="button">ล้าง</button>
+    </div>
+    <div class="keypad quiet" id="secretPad"></div>
+    <p class="tip">เคล็ดลับ: ถ้าเปิดขึ้นโปรเจกเตอร์ ให้พิมพ์จากแป้นคีย์บอร์ด หรือกด “สุ่มเลขให้” แป้นบนจอจะไม่แสดงว่ากดปุ่มไหน</p>
+  </section>
+  <div class="actions">
+    <button class="btn-soft" id="backSetup" type="button">ย้อนกลับ</button>
+    <button class="btn-main" id="startPlay" type="button" disabled>เริ่มให้ทาย<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+</main>
+
+<!-- ================= 4) หน้าทาย ================= -->
+<main class="screen play" id="sPlay" hidden>
+  <section class="card glass board">
+    <div class="board-head">
+      <h2>กระดานทาย</h2>
+      <span class="chip" id="hintModeChip"></span>
+    </div>
+    <div class="row puzzle">
+      <span class="idx">โจทย์</span>
+      <div class="boxes" id="puzzleBoxes"></div>
+      <span class="hints"></span>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="row current" id="currentRow">
+      <span class="idx" id="curIdx">1</span>
+      <div class="boxes" id="guessBoxes"></div>
+      <span class="hints"></span>
+    </div>
+    <p class="left-note" id="leftNote"></p>
+  </section>
+
+  <aside class="side">
+    <section class="card glass stat-card">
+      <div class="stat-row">
+        <div class="stat"><span id="lTurn">ทายครั้งที่</span><b><em id="sTurn">1</em><small id="sMax">/20</small></b></div>
+        <div class="stat"><span id="lPts">ถ้าถูกครั้งนี้ได้</span><b><em id="sPts">20</em><small>คะแนน</small></b></div>
+      </div>
+      <div class="meter"><span id="meter"></span></div>
+      <p class="small soft" id="sFull"></p>
+    </section>
+
+    <section class="card glass pad-card">
+      <div class="keypad" id="guessPad"></div>
+      <p class="err" id="guessErr" role="alert"></p>
+    </section>
+
+    <section class="card glass legend-card">
+      <span><i class="dot full sm"></i>ถูกเลข ถูกหลัก</span>
+      <span><i class="dot hollow sm"></i>ถูกเลข ผิดหลัก</span>
+    </section>
+
+    <div class="side-actions">
+      <button class="btn-soft sm" id="giveUp" type="button">ยอมแพ้ / เฉลย</button>
+      <button class="btn-soft sm" id="restart" type="button">เริ่มใหม่</button>
+    </div>
+  </aside>
+</main>
+
+<!-- ================= ผลลัพธ์ ================= -->
+<div class="modal-wrap" id="result" hidden>
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="res-badge" id="resBadge"></div>
+    <h2 id="resTitle"></h2>
+    <p class="small" id="resText"></p>
+    <div class="boxes reveal" id="resBoxes"></div>
+    <div class="res-score"><b id="resScore">0</b><span id="resOf">/ 20 คะแนน</span></div>
+    <div class="actions col">
+      <button class="btn-main" id="again" type="button">เล่นอีกรอบ (ตั้งค่าเดิม)</button>
+      <div class="actions">
+        <button class="btn-soft" id="viewBoard" type="button">ดูกระดาน</button>
+        <button class="btn-soft" id="newSetup" type="button">ตั้งค่าใหม่</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="confirm" hidden>
+  <div class="modal glass small-modal" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <h2 id="cfTitle">ยอมแพ้และเฉลยเลยไหม?</h2>
+    <p class="small">ถ้าเฉลยตอนนี้ รอบนี้จะได้ 0 คะแนน</p>
+    <div class="actions">
+      <button class="btn-soft" id="cfNo" type="button">เล่นต่อ</button>
+      <button class="btn-main" id="cfYes" type="button">เฉลยเลย</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js?v=20261221"></script>
+</body>
+</html>

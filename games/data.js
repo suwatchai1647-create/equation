@@ -43,5 +43,17 @@ window.LEVELS = {
 };
 
 window.GAMES = [
-  // เกมแรกจะเพิ่มที่นี่
+  {
+    id: "mind-number",
+    title: "ตัวเลขในใจคืออะไร",
+    desc: "ครูหรือตัวแทนคิดตัวเลข 3–7 หลัก ผู้เล่นทายโดยใช้คำใบ้วงกลมทึบและวงกลมกลวง ทายถูกเร็วได้คะแนนมาก",
+    icon: "mind-number/cover.svg",
+    color: ["#e6ddff", "#ffe2f0"],
+    modes: ["solo", "duo", "group", "class"],
+    topic: "number",
+    levels: ["p-low", "p-high", "m-low", "m-high"],
+    players: "1 คน – ทั้งห้อง",
+    time: "10–20 นาที",
+    isNew: true
+  }
 ];
