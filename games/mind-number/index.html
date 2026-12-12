@@ -5,17 +5,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f1ff">
+<meta name="theme-color" content="#0d0b1f">
 <title>ตัวเลขในใจคืออะไร · คลังสื่อเกมคณิต</title>
 <link rel="icon" href="cover.svg">
-<link rel="preload" href="../../fonts/mitr-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=20261221">
+<link rel="preload" href="../../fonts/noto-serif-thai-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=20261222">
 </head>
 <body>
 
+<!-- พื้นหลังปริศนา: หมอกเรืองแสง ดาว และตัวเลขที่ซ่อนอยู่ (ไฟฉายตามเมาส์จะส่องให้เห็น) -->
 <div class="backdrop" aria-hidden="true">
-  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
-  <div class="dots-grid"></div>
+  <span class="fog f1"></span><span class="fog f2"></span><span class="fog f3"></span>
+  <div class="stars" id="stars"></div>
+  <div class="clues" id="clues"></div>
+  <div class="spot"></div>
+  <div class="vignette"></div>
 </div>
 <div class="fx" id="fx" aria-hidden="true"></div>
 
@@ -25,7 +29,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
   </a>
   <div class="title">
-    <span class="title-icon" aria-hidden="true"><i></i><i class="h"></i><i></i></span>
+    <span class="title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><path d="M8 9a3 3 0 0 1 2.5-1.5"/></svg></span>
     <h1>ตัวเลขในใจคืออะไร</h1>
   </div>
   <button class="ghost" id="toRules" type="button">กติกา</button>
@@ -36,9 +40,11 @@
   <section class="card glass intro">
     <div class="intro-art" aria-hidden="true">
       <span class="ib">?</span><span class="ib">?</span><span class="ib">?</span><span class="ib">?</span>
+      <svg class="lens" viewBox="0 0 64 64"><circle cx="26" cy="26" r="17"/><path d="m39 39 15 15"/></svg>
     </div>
-    <h2>ทายให้ได้ว่า <b>ตัวเลขในใจ</b> คืออะไร</h2>
-    <p>ครูหรือตัวแทนคิดตัวเลขไว้ 3–7 หลัก (ใช้เลข 0–9) ผู้เล่นทายทีละครั้ง แล้วใช้สัญลักษณ์คำใบ้หาคำตอบให้เร็วที่สุด</p>
+    <p class="kicker">ปริศนาที่ต้องไขให้ได้</p>
+    <h2>ไขปริศนา <b>ตัวเลขในใจ</b></h2>
+    <p>ครูหรือตัวแทนซ่อนรหัสลับไว้ 3–7 หลัก (ใช้เลข 0–9) ผู้เล่นต้องสืบหาความจริงจากเบาะแสทีละครั้ง และไขรหัสให้ได้เร็วที่สุด</p>
   </section>
 
   <div class="rule-grid">
@@ -86,7 +92,7 @@
   </div>
 
   <div class="actions">
-    <button class="btn-main" id="goSetup" type="button">เริ่มเล่น<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="btn-main" id="goSetup" type="button">เริ่มไขปริศนา<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
 </main>
 
@@ -139,16 +145,16 @@
   </section>
   <div class="actions">
     <button class="btn-soft" id="backRules" type="button">ดูกติกา</button>
-    <button class="btn-main" id="goSecret" type="button">ถัดไป: กรอกตัวเลขในใจ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="btn-main" id="goSecret" type="button">ถัดไป: ตั้งรหัสลับ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
 </main>
 
 <!-- ================= 3) ครู/ตัวแทนกรอกตัวเลขในใจ ================= -->
 <main class="screen" id="sSecret" hidden>
   <section class="card glass secret">
-    <span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>
-    <h2>ครูหรือตัวแทน กรอกตัวเลขในใจ</h2>
-    <p class="small">ตัวเลข <b id="secretDigits">4</b> หลัก · ตัวเลขจะถูกเบลอไว้ ผู้ทายจะไม่เห็น</p>
+    <span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="3.5"/><path d="M10.5 12.5 9.5 19h5l-1-6.5"/></svg></span>
+    <h2>ครูหรือตัวแทน ตั้งรหัสลับ</h2>
+    <p class="small">ตัวเลข <b id="secretDigits">4</b> หลัก · รหัสจะถูกซ่อนไว้ ผู้ทายจะไม่เห็น</p>
     <div class="boxes secret-boxes blurred" id="secretBoxes"></div>
     <p class="err" id="secretErr" role="alert"></p>
     <div class="secret-tools">
@@ -161,7 +167,7 @@
   </section>
   <div class="actions">
     <button class="btn-soft" id="backSetup" type="button">ย้อนกลับ</button>
-    <button class="btn-main" id="startPlay" type="button" disabled>เริ่มให้ทาย<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="btn-main" id="startPlay" type="button" disabled>เริ่มไขปริศนา<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
 </main>
 
@@ -169,11 +175,11 @@
 <main class="screen play" id="sPlay" hidden>
   <section class="card glass board">
     <div class="board-head">
-      <h2>กระดานทาย</h2>
+      <h2>กระดานไขปริศนา</h2>
       <span class="chip" id="hintModeChip"></span>
     </div>
     <div class="row puzzle">
-      <span class="idx">โจทย์</span>
+      <span class="idx">รหัสลับ</span>
       <div class="boxes" id="puzzleBoxes"></div>
       <span class="hints"></span>
     </div>
@@ -242,6 +248,6 @@
   </div>
 </div>
 
-<script src="game.js?v=20261221"></script>
+<script src="game.js?v=20261222"></script>
 </body>
 </html>

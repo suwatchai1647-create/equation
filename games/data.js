@@ -48,7 +48,7 @@ window.GAMES = [
     title: "ตัวเลขในใจคืออะไร",
     desc: "ครูหรือตัวแทนคิดตัวเลข 3–7 หลัก ผู้เล่นทายโดยใช้คำใบ้วงกลมทึบและวงกลมกลวง ทายถูกเร็วได้คะแนนมาก",
     icon: "mind-number/cover.svg",
-    color: ["#e6ddff", "#ffe2f0"],
+    color: ["#2a2160", "#14112f"],
     modes: ["solo", "duo", "group", "class"],
     topic: "number",
     levels: ["p-low", "p-high", "m-low", "m-high"],
