@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!-- คณิตเพลิน · แหล่งรวมเกมสื่อการสอนคณิตศาสตร์
+     เพิ่มเกมใหม่: สร้างโฟลเดอร์ games/<ชื่อเกม>/index.html แล้วลงทะเบียนใน data.js
+     เมื่อแก้ style.css / app.js / data.js ให้เปลี่ยนเลข ?v= ด้านล่าง เพื่อไม่ให้ติดแคช -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4efff">
+<meta name="description" content="คณิตเพลิน — แหล่งรวมเกมคณิตศาสตร์สำหรับเป็นสื่อการสอนในห้องเรียน เล่นเดี่ยว เล่นคู่ เล่นกลุ่ม">
+<title>คณิตเพลิน · เกมคณิตศาสตร์สำหรับห้องเรียน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239b8cff'/%3E%3Cstop offset='1' stop-color='%23ff8fc4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E%CF%80%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/charm-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/mitr-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261212">
+</head>
+<body class="is-loading">
+
+<!-- พื้นหลัง: ก้อนสีพาสเทลและสัญลักษณ์คณิตลอยไปมา (มองผ่านกระจกจะเห็นการหักเห) -->
+<div class="backdrop" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span>
+  <div class="symbols" id="symbols"></div>
+</div>
+
+<!-- ================= หน้าโหลด: สวัสดี ================= -->
+<div class="splash" id="splash" role="status" aria-live="polite">
+  <svg class="hello" id="hello" viewBox="0 0 600 240" aria-label="สวัสดี">
+    <defs>
+      <linearGradient id="helloGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7c6cff"/>
+        <stop offset=".35" stop-color="#4fb4ff"/>
+        <stop offset=".65" stop-color="#ff7eb6"/>
+        <stop offset="1" stop-color="#ffae5c"/>
+      </linearGradient>
+    </defs>
+    <text x="300" y="160" text-anchor="middle">สวัสดี</text>
+  </svg>
+  <div class="loading" id="loading">
+    <p>กำลังโหลด<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+    <div class="bar"><span id="bar"></span></div>
+  </div>
+  <button class="skip" id="skip" type="button">แตะเพื่อข้าม</button>
+</div>
+
+<!-- ================= หน้าแรก ================= -->
+<main class="view home" id="home" hidden>
+  <div class="home-inner">
+    <span class="pill glass badge">✦ สื่อการสอนคณิตศาสตร์</span>
+
+    <div class="app-icon" aria-hidden="true">
+      <span class="ai-sym s1">+</span><span class="ai-sym s2">×</span>
+      <span class="ai-main">π</span>
+      <span class="ai-sym s3">÷</span><span class="ai-sym s4">−</span>
+    </div>
+
+    <h1 class="brand">คณิต<span>เพลิน</span></h1>
+    <p class="tagline">แหล่งรวมเกมคณิตศาสตร์ เรียนสนุก เล่นได้ทั้งห้องเรียน</p>
+
+    <a href="#games" class="cta glass" id="enter">
+      <span class="cta-icon">▶</span>
+      <span class="cta-text">เข้าสู่หน้าเกม</span>
+    </a>
+
+    <div class="sub-actions">
+      <button class="pill glass" type="button" data-open="howto">📖 วิธีใช้งาน</button>
+      <button class="pill glass" type="button" data-open="about">💡 เกี่ยวกับเว็บ</button>
+    </div>
+  </div>
+  <footer class="home-foot">สร้างด้วย ♥ เพื่อห้องเรียนคณิตศาสตร์</footer>
+</main>
+
+<!-- ================= หน้าเกม ================= -->
+<div class="view games" id="games" hidden>
+  <header class="topbar glass">
+    <a href="#" class="logo" aria-label="กลับหน้าแรก">
+      <span class="logo-icon">π</span>
+      <span class="logo-text">คณิต<b>เพลิน</b></span>
+    </a>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="ค้นหาเกม…" autocomplete="off" aria-label="ค้นหาเกม">
+    </label>
+    <a href="#" class="icon-btn glass" title="หน้าแรก" aria-label="หน้าแรก">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>
+    </a>
+  </header>
+
+  <section class="hero glass">
+    <div class="hero-text">
+      <h2>วันนี้เล่นเกมอะไรดี? <span class="wave">🎲</span></h2>
+      <p>เลือกรูปแบบการเล่นให้เหมาะกับห้องเรียน แล้วกดที่การ์ดเพื่อเริ่มเกมได้เลย</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statAll">0</b><span>เกมทั้งหมด</span></div>
+      <div class="stat"><b id="statFav">0</b><span>เกมโปรด</span></div>
+    </div>
+  </section>
+
+  <nav class="filters" aria-label="ตัวกรองเกม">
+    <div class="segmented glass" id="modeSeg" role="tablist" aria-label="รูปแบบการเล่น">
+      <span class="seg-thumb" id="segThumb"></span>
+      <button role="tab" data-mode="all" aria-selected="true"><i>🌈</i>ทั้งหมด</button>
+      <button role="tab" data-mode="solo"><i>🧒</i>เล่นเดี่ยว</button>
+      <button role="tab" data-mode="duo"><i>🤝</i>เล่นคู่</button>
+      <button role="tab" data-mode="group"><i>👨‍👩‍👧‍👦</i>เล่นกลุ่ม</button>
+      <button role="tab" data-mode="class"><i>🏫</i>ทั้งห้อง</button>
+    </div>
+
+    <div class="chips" id="topicChips" aria-label="หัวข้อ"></div>
+
+    <div class="sub-filters">
+      <label class="select glass">
+        <span>ระดับชั้น</span>
+        <select id="level" aria-label="ระดับชั้น">
+          <option value="all">ทุกระดับ</option>
+          <option value="p-low">ประถมต้น (ป.1–3)</option>
+          <option value="p-high">ประถมปลาย (ป.4–6)</option>
+          <option value="m-low">มัธยมต้น (ม.1–3)</option>
+          <option value="m-high">มัธยมปลาย (ม.4–6)</option>
+        </select>
+      </label>
+      <button class="pill glass fav-toggle" id="favOnly" type="button" aria-pressed="false">♡ เฉพาะเกมโปรด</button>
+    </div>
+  </nav>
+
+  <p class="result-count" id="resultCount"></p>
+  <div class="grid" id="grid"></div>
+
+  <div class="empty glass" id="empty" hidden>
+    <div class="empty-art" aria-hidden="true">🧩</div>
+    <h3 id="emptyTitle">เกมแรกกำลังจะมา!</h3>
+    <p id="emptyText">ตอนนี้ยังไม่มีเกมในคลัง เร็วๆ นี้จะมีเกมสนุกๆ ให้เลือกเล่นแน่นอน</p>
+    <button class="pill glass" id="resetFilters" type="button" hidden>ล้างตัวกรอง</button>
+  </div>
+
+  <footer class="games-foot">คณิตเพลิน · เกมคณิตศาสตร์สำหรับห้องเรียน</footer>
+</div>
+
+<!-- ================= ปุ่มฟันเฟือง: ติดต่อ / แจ้งปัญหา ================= -->
+<button class="gear glass" id="gear" type="button" aria-label="ติดต่อและแจ้งปัญหา" aria-expanded="false" aria-controls="contact" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+</button>
+<div class="contact glass" id="contact" role="dialog" aria-label="ติดต่อและแจ้งปัญหา" hidden>
+  <h3>ติดต่อ / แจ้งข้อบกพร่อง</h3>
+  <p>พบปัญหาในการใช้งาน หรืออยากเสนอเกมใหม่ บอกเราได้เลย 💌</p>
+  <a class="c-item fb" href="https://www.facebook.com/khru.wa.kruva" target="_blank" rel="noopener">
+    <span class="c-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.5h2.6V22H14V12h2.7l.4-3.5Z"/></svg></span>
+    <span><b>Facebook</b><small>ส่งข้อความหาเรา</small></span>
+  </a>
+  <a class="c-item gm" href="mailto:suwatchai1647@gmail.com?subject=%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87%E0%B8%9B%E0%B8%B1%E0%B8%8D%E0%B8%AB%E0%B8%B2%E0%B9%80%E0%B8%A7%E0%B9%87%E0%B8%9A%E0%B8%84%E0%B8%93%E0%B8%B4%E0%B8%95%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%B4%E0%B8%99">
+    <span class="c-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><path d="m3.5 6 8.5 7 8.5-7"/></svg></span>
+    <span><b>Gmail</b><small>suwatchai1647@gmail.com</small></span>
+  </a>
+  <button class="copy-mail" id="copyMail" type="button">คัดลอกอีเมล</button>
+</div>
+
+<!-- ================= หน้าต่างแนะนำ ================= -->
+<div class="modal-wrap" id="modal" hidden>
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="close" type="button" data-close aria-label="ปิด">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<template id="tpl-howto">
+  <h3 id="modalTitle">📖 วิธีใช้งาน</h3>
+  <ol class="steps">
+    <li><b>กด “เข้าสู่หน้าเกม”</b><span>เพื่อดูเกมทั้งหมดในคลัง</span></li>
+    <li><b>เลือกรูปแบบการเล่น</b><span>เล่นเดี่ยว เล่นคู่ เล่นกลุ่ม หรือเล่นพร้อมกันทั้งห้อง</span></li>
+    <li><b>กรองตามหัวข้อและระดับชั้น</b><span>ให้ตรงกับบทเรียนที่กำลังสอน</span></li>
+    <li><b>กดที่การ์ดเกม</b><span>เพื่อเริ่มเล่น · กด ♡ เพื่อเก็บไว้ในเกมโปรด</span></li>
+  </ol>
+  <p class="tip">💡 เคล็ดลับ: เปิดบนโปรเจกเตอร์หรือทีวีในห้องเรียน แล้วกด F11 เพื่อเต็มจอ</p>
+</template>
+<template id="tpl-about">
+  <h3 id="modalTitle">💡 เกี่ยวกับคณิตเพลิน</h3>
+  <p>คณิตเพลินคือแหล่งรวมเกมคณิตศาสตร์สำหรับครูและนักเรียน ออกแบบมาให้ใช้เป็นสื่อการสอนในห้องเรียนได้ทันที ไม่ต้องติดตั้ง ไม่ต้องสมัครสมาชิก</p>
+  <ul class="feats">
+    <li>🎯 ตรงตามหัวข้อในหลักสูตร</li>
+    <li>👥 เล่นได้หลายรูปแบบ</li>
+    <li>📱 ใช้ได้ทั้งมือถือ แท็บเล็ต คอมพิวเตอร์</li>
+    <li>🆓 ใช้งานฟรี</li>
+  </ul>
+  <p class="tip">พบปัญหาหรืออยากได้เกมใหม่ กดปุ่ม ⚙️ มุมขวาล่างเพื่อติดต่อได้เลย</p>
+</template>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=20261212"></script>
+<script src="app.js?v=20261212"></script>
+</body>
+</html>
