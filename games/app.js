@@ -3,7 +3,7 @@
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = false;  // ให้เว็บขยับเสมอ แม้เครื่องจะเปิด “ลดการเคลื่อนไหว” ไว้
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -35,7 +35,6 @@
       <g class="f-eyes"><ellipse cx="41" cy="${y}" rx="4" ry="5" fill="#3a2f6b"/><ellipse cx="59" cy="${y}" rx="4" ry="5" fill="#3a2f6b"/>
       <circle cx="42.4" cy="${y - 2}" r="1.6" fill="#fff"/><circle cx="60.4" cy="${y - 2}" r="1.6" fill="#fff"/></g>
       <path d="M46 ${y + 9}q4 4 8 0" stroke="#3a2f6b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <circle cx="84" cy="16" r="13" fill="#fff"/><text x="84" y="21.5" text-anchor="middle" font-size="15" font-family="Mitr,kp-mitr,sans-serif" fill="${b}">${sym}</text>
     </svg>`;
   }
   // ซ้าย–ขวาวางตำแหน่งสะท้อนกันเพื่อความสมดุล  [x%, y%, ขนาด, รูปทรง, สี, สัญลักษณ์, ความลึก]
@@ -59,16 +58,33 @@
     .forEach(([x, y, z, c], i) => friendBox.insertAdjacentHTML("beforeend",
       `<svg class="spark" style="left:${x}%;top:${y}%;--z:${z}px;--c:${c};--d:${2.4 + i % 3}s;--delay:-${i * .6}s"><use href="#i-sparkle"/></svg>`));
 
-  // เมฆลอยผ่าน (บางก้อนมีหน้ายิ้ม)
+  // เมฆนุ่มๆ หลายระดับความลึก: ไกล = เล็ก จาง เบลอ ช้า / ใกล้ = ใหญ่ ชัด เร็วขึ้น
   const cloudBox = $("#clouds");
-  [[4, 170, 80, -10, true], [22, 110, 110, -60, false], [52, 140, 95, -35, true], [36, 90, 130, -95, false]].forEach(([y, w, d, delay, face]) => {
-    if (small && y > 10) return;  // จอเล็ก: เมฆเฉพาะขอบบน
-    cloudBox.insertAdjacentHTML("beforeend", `<div class="cloud" style="--y:${y}%;--w:${small ? w * .7 : w}px;--d:${d}s;--delay:${delay}s">
-      <svg viewBox="0 0 120 72"><defs><linearGradient id="cg${y}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1ebff"/></linearGradient></defs>
-      <path d="M28 64h66a22 22 0 0 0 3-43.8A28 28 0 0 0 44 16a20 20 0 0 0-16 48Z" fill="url(#cg${y})"/>
-      ${face ? `<g class="c-eyes"><ellipse cx="54" cy="42" rx="3" ry="3.8" fill="#3a2f6b"/><ellipse cx="72" cy="42" rx="3" ry="3.8" fill="#3a2f6b"/></g>
-      <ellipse cx="47" cy="50" rx="5" ry="2.8" fill="#ff8cc2" opacity=".45"/><ellipse cx="79" cy="50" rx="5" ry="2.8" fill="#ff8cc2" opacity=".45"/>
-      <path d="M60 49q3 3 6 0" stroke="#3a2f6b" stroke-width="2.2" fill="none" stroke-linecap="round"/>` : ""}</svg></div>`);
+  const CLOUDS = [
+    // [y%, กว้าง, วินาทีต่อรอบ, เริ่มที่, เบลอ px, ความทึบ, หน้ายิ้ม]
+    [12, 110, 150, -20, 5, .4], [31, 95, 170, -95, 6, .35], [47, 120, 160, -60, 5, .38],
+    [20, 170, 110, -55, 2.4, .65], [58, 150, 120, -15, 2.4, .6],
+    [8, 140, 125, -80, 2.4, .62], [74, 130, 140, -40, 3, .5],
+    [4, 230, 80, -32, .6, .92, true], [40, 200, 90, -70, .8, .85], [68, 180, 95, -10, 1, .8]
+  ];
+  CLOUDS.forEach(([y, w, d, delay, bl, o, face], k) => {
+    if (small && y > 12) return;  // จอเล็ก: เมฆเฉพาะขอบบน
+    const id = "cg" + k;
+    cloudBox.insertAdjacentHTML("beforeend", `<div class="cloud" style="--y:${y}%;--w:${small ? w * .6 : w}px;--d:${d}s;--delay:${delay}s;--bl:${bl}px;--o:${o}">
+      <div class="c-in"><svg viewBox="0 0 200 110">
+        <defs>
+          <radialGradient id="${id}" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fdfbff"/><stop offset="1" stop-color="#ece6ff"/></radialGradient>
+          <radialGradient id="${id}s" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#d9cfff" stop-opacity=".55"/><stop offset="1" stop-color="#d9cfff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g fill="url(#${id})">
+          <circle cx="62" cy="70" r="30"/><circle cx="96" cy="50" r="38"/><circle cx="136" cy="64" r="30"/>
+          <circle cx="160" cy="80" r="20"/><circle cx="36" cy="82" r="20"/><rect x="36" y="70" width="124" height="30" rx="15"/>
+        </g>
+        <ellipse cx="100" cy="96" rx="64" ry="12" fill="url(#${id}s)"/>
+        ${face ? `<g class="c-eyes"><ellipse cx="86" cy="70" rx="3.6" ry="4.6" fill="#3a2f6b"/><ellipse cx="112" cy="70" rx="3.6" ry="4.6" fill="#3a2f6b"/></g>
+        <ellipse cx="76" cy="80" rx="7" ry="3.6" fill="#ff8cc2" opacity=".4"/><ellipse cx="122" cy="80" rx="7" ry="3.6" fill="#ff8cc2" opacity=".4"/>
+        <path d="M95 79q4 4 8 0" stroke="#3a2f6b" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : ""}
+      </svg></div></div>`);
   });
 
   // คอนเฟตตีลอยขึ้นช้าๆ
