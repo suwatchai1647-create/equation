@@ -1,4 +1,4 @@
-/* คลังเกมของคณิตเพลิน
+/* รายชื่อเกมของคลังสื่อเกมคณิต
  *
  * เพิ่มเกมใหม่ 2 ขั้นตอน
  *   1) สร้างโฟลเดอร์ games/<id>/index.html (ตัวเกม)
@@ -8,7 +8,7 @@
  *     id: "fraction-race",            // ชื่อโฟลเดอร์ของเกม
  *     title: "แข่งเศษส่วน",
  *     desc: "เปรียบเทียบเศษส่วนให้ไวที่สุด",
- *     icon: "🍕",
+ *     icon: "🍕",                     // รูปบนการ์ด (อิโมจิหรือ path รูปภาพ เช่น "fraction-race/cover.png")
  *     color: ["#ffb3d1", "#c9b6ff"],  // สีไล่ระดับของการ์ด
  *     modes: ["solo", "duo"],         // solo | duo | group | class
  *     topic: "number",                // ดู TOPICS
@@ -19,20 +19,20 @@
  *   }
  */
 window.MODES = {
-  solo:  { label: "เล่นเดี่ยว", icon: "🧒" },
-  duo:   { label: "เล่นคู่",    icon: "🤝" },
-  group: { label: "เล่นกลุ่ม",  icon: "👨‍👩‍👧‍👦" },
-  class: { label: "ทั้งห้อง",   icon: "🏫" }
+  solo:  { label: "เล่นเดี่ยว" },
+  duo:   { label: "เล่นคู่" },
+  group: { label: "เล่นกลุ่ม" },
+  class: { label: "ทั้งห้อง" }
 };
 
 window.TOPICS = {
-  all:      { label: "ทุกหัวข้อ",            icon: "✨" },
-  number:   { label: "จำนวนและการดำเนินการ", icon: "🔢" },
-  algebra:  { label: "พีชคณิต",               icon: "🧮" },
-  geometry: { label: "เรขาคณิต",              icon: "📐" },
-  measure:  { label: "การวัด",                icon: "📏" },
-  stats:    { label: "สถิติและความน่าจะเป็น", icon: "📊" },
-  logic:    { label: "ฝึกคิด",                icon: "🧠" }
+  all:      { label: "ทุกหัวข้อ" },
+  number:   { label: "จำนวนและการดำเนินการ" },
+  algebra:  { label: "พีชคณิต" },
+  geometry: { label: "เรขาคณิต" },
+  measure:  { label: "การวัด" },
+  stats:    { label: "สถิติและความน่าจะเป็น" },
+  logic:    { label: "ฝึกคิด" }
 };
 
 window.LEVELS = {
