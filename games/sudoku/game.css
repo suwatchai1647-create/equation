@@ -96,10 +96,12 @@ body.playing .forest::after{content:"";position:absolute;inset:0;background:rgba
 @keyframes hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-12%) rotate(-4deg)}}
 .hero-txt h2{margin:0 0 6px;font-weight:400;font-size:clamp(20px,2.6vw,26px);color:var(--leaf-d)}
 .rules{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:clamp(15px,1.8vw,17px)}
-.rules li{display:flex;align-items:center;gap:8px}
+.rules li{display:flex;align-items:center;gap:10px;line-height:1.35}
 .rules strong{font-weight:400;color:var(--leaf-d)}
-.r-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--mint);border:2px solid var(--ink);font-family:"num";font-size:15px;line-height:1}
-.r-ic.heart{background:#ffe1e6;color:var(--berry-d)}
+.r-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--mint);border:2px solid var(--ink)}
+.r-ic svg{width:18px;height:18px;display:block;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.r-ic.heart{background:#ffe1e6}
+.r-ic.heart svg .fill{fill:var(--berry);stroke:var(--berry-d);stroke-width:1.6}
 .opts{padding:18px 22px 22px}
 .opt+.opt{margin-top:14px}
 .opt h3{margin:0 0 8px;font-weight:400;font-size:18px;color:var(--sub)}
@@ -182,9 +184,10 @@ body.playing .forest::after{content:"";position:absolute;inset:0;background:rgba
 .side{flex:none;width:var(--sw);height:var(--bs);display:flex;flex-direction:column;justify-content:center;gap:14px}
 .side .pad{height:min(calc(var(--bs) - 206px),400px);grid-auto-rows:1fr}
 .side .key{aspect-ratio:auto;height:100%}
-.buddy{display:flex;align-items:flex-end;gap:8px;min-height:92px}
-.bubble{flex:1;position:relative;background:#fff;border:var(--line);border-radius:18px;padding:9px 14px;font-size:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:18px}
-.bubble::after{content:"";position:absolute;right:-12px;bottom:14px;border:9px solid transparent;border-left:12px solid var(--ink)}
+.buddy{display:flex;align-items:center;gap:10px;min-height:92px}
+.bubble{flex:1;position:relative;background:#fff;border:var(--line);border-radius:18px;padding:10px 14px;font-size:16px;line-height:1.45;box-shadow:0 4px 0 var(--ink);
+  min-height:64px;display:flex;align-items:center}
+.bubble::after{content:"";position:absolute;right:-17px;top:50%;translate:0 -50%;border:9px solid transparent;border-left:12px solid var(--ink)}
 .bubble.say{animation:say .45s var(--spring)}
 @keyframes say{from{transform:scale(.7);opacity:.4}}
 .buddy-ani{flex:none;width:92px;height:92px;transform-origin:50% 100%}
