@@ -34,7 +34,8 @@
 
   /* ---------- เสียงเอฟเฟกต์ (สังเคราะห์สด ไม่ต้องโหลดไฟล์) ---------- */
   const SFX = (() => {
-    let ctx = null, master = null, on = localStorage.getItem("kp-mind-sound") !== "0";
+    let ctx = null, master = null, on = true;
+    try { on = localStorage.getItem("kp-mind-sound") !== "0"; } catch (e) { /* ข้าม */ }
     function ac() {
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -42,7 +43,7 @@
         ctx = new AC();
         master = ctx.createGain(); master.gain.value = .55;
         const comp = ctx.createDynamicsCompressor();
-        master.connect(comp).connect(ctx.destination);
+        master.connect(comp); comp.connect(ctx.destination);
       }
       if (ctx.state === "suspended") ctx.resume();
       return ctx;
@@ -55,7 +56,7 @@
       if (f2) osc.frequency.exponentialRampToValueAtTime(f2, s0 + d);
       g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(v, s0 + a);
       g.gain.exponentialRampToValueAtTime(.0001, s0 + d);
-      osc.connect(g).connect(master); osc.start(s0); osc.stop(s0 + d + .05);
+      osc.connect(g); g.connect(master); osc.start(s0); osc.stop(s0 + d + .05);
     }
     let nbuf = null;
     function noise(o = {}) {
@@ -66,12 +67,12 @@
       src.buffer = nbuf; bp.type = "bandpass"; bp.Q.value = q; bp.frequency.setValueAtTime(f, s0);
       if (f2) bp.frequency.exponentialRampToValueAtTime(f2, s0 + d);
       g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(v, s0 + d * .3); g.gain.exponentialRampToValueAtTime(.0001, s0 + d);
-      src.connect(bp).connect(g).connect(master); src.start(s0); src.stop(s0 + d + .05);
+      src.connect(bp); bp.connect(g); g.connect(master); src.start(s0); src.stop(s0 + d + .05);
     }
     const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
-    return {
+    const api = {
       get on() { return on; },
-      set on(v) { on = v; localStorage.setItem("kp-mind-sound", v ? "1" : "0"); if (v) ac(); },
+      set on(v) { on = v; try { localStorage.setItem("kp-mind-sound", v ? "1" : "0"); if (v) ac(); } catch (e) { /* ข้าม */ } },
       unlock() { if (on) ac(); },
       key() { tone(640, { d: .07, type: "triangle", v: .16 }); tone(1280, { d: .03, v: .04 }); },
       del() { tone(360, { d: .09, type: "triangle", v: .14, f2: 240 }); },
@@ -96,6 +97,12 @@
       reveal(i) { tone(NOTES[i % NOTES.length], { d: .3, type: "triangle", v: .1 }); },
       tick() { tone(1500, { d: .025, type: "square", v: .025 }); }
     };
+    // เสียงต้องไม่ทำให้เกมสะดุด: ถ้าเบราว์เซอร์เล่นเสียงไม่ได้ ให้เงียบไปเฉยๆ
+    Object.keys(api).forEach(k => {
+      const d = Object.getOwnPropertyDescriptor(api, k);
+      if (typeof d.value === "function") { const fn = d.value; api[k] = (...a) => { try { fn(...a); } catch (e) { /* ไม่มีเสียงก็เล่นต่อได้ */ } }; }
+    });
+    return api;
   })();
   const soundBtn = $("#soundBtn");
   const syncSound = () => { soundBtn.setAttribute("aria-pressed", SFX.on); soundBtn.classList.toggle("muted", !SFX.on); };
@@ -124,7 +131,7 @@
     if (screen === "play" && game && !game.over && game.guesses.length && !confirm("ออกจากเกมนี้เพื่อไปดูกติกาไหม? เกมที่กำลังเล่นจะหายไป")) return;
     show("rules");
   });
-  $("#goSetup").addEventListener("click", () => { SFX.nav(); show("setup"); });
+  $("#goSetup").addEventListener("click", () => { show("setup"); SFX.nav(); });
   $("#backRules").addEventListener("click", () => show("rules"));
   $("#backSetup").addEventListener("click", () => show("setup"));
 
@@ -158,7 +165,7 @@
     el.addEventListener("input", () => { if (el.value !== "") { cfg[k] = +el.value; clampCfg(); renderScoreTable($("#setupScoreTable")); saveCfg(); } });
     el.addEventListener("change", renderSetup);
   });
-  $("#goSecret").addEventListener("click", () => { SFX.nav(); renderSetup(); openSecret(); });
+  $("#goSecret").addEventListener("click", () => { renderSetup(); openSecret(); SFX.nav(); });
 
   /* ---------- แป้นตัวเลข ---------- */
   function buildPad(el, onKey, okLabel) {
