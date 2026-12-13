@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!-- เกม “ตัวเลขในใจคืออะไร” โหมดปาร์ตี้ (เล่นเป็นกลุ่ม)
+     ไม่มี ?room= ในลิงก์ = หน้าจอครู (เปิดห้อง ตั้งรหัส ดูอันดับ)
+     มี ?room=รหัสห้อง = หน้าจอนักเรียน (ใส่ชื่อ แล้วทายตัวเลข)
+     มือถือนักเรียนเชื่อมกับจอครูโดยตรงผ่าน PeerJS รหัสลับอยู่ที่จอครูเท่านั้น
+     เมื่อแก้ไฟล์ให้เปลี่ยนเลข ?v= ด้านล่าง -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0b1f">
+<title>ปาร์ตี้ตัวเลขในใจ · คลังสื่อเกมคณิต</title>
+<link rel="icon" href="cover.svg">
+<link rel="preload" href="../../fonts/prompt-thai-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=20261231">
+<link rel="stylesheet" href="party.css?v=1">
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <span class="fog f1"></span><span class="fog f2"></span><span class="fog f3"></span>
+  <div class="stars" id="stars"></div>
+  <div class="vignette"></div>
+</div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<header class="topbar glass">
+  <a class="back" id="backLink" href="./" aria-label="กลับ">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+  </a>
+  <div class="title">
+    <span class="title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><path d="M8 9a3 3 0 0 1 2.5-1.5"/></svg></span>
+    <h1>ปาร์ตี้ตัวเลขในใจ</h1>
+  </div>
+  <span class="net" id="net" hidden><i></i><span id="netTxt">เชื่อมต่อแล้ว</span></span>
+  <button class="sound-btn" id="soundBtn" type="button" aria-label="เปิด/ปิดเสียง" aria-pressed="true">
+    <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+    <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+  </button>
+</header>
+
+<!-- ======================= จอครู ======================= -->
+
+<!-- ห้องรอ: QR ให้นักเรียนสแกน รายชื่อ และตั้งค่า -->
+<main class="screen host" id="hLobby" hidden>
+  <div class="lobby">
+    <section class="card glass join-card">
+      <p class="eyebrow">สแกนเพื่อเข้าร่วม</p>
+      <div class="qr-wrap"><div class="qr" id="qr"><span class="qr-wait">กำลังเปิดห้อง…</span></div></div>
+      <div class="room-code"><span>รหัสห้อง</span><b id="roomCode">······</b></div>
+      <div class="link-row">
+        <code id="joinLink">…</code>
+        <button class="btn-soft sm" id="copyLink" type="button">คัดลอกลิงก์</button>
+      </div>
+      <p class="err" id="hostErr" role="alert"></p>
+    </section>
+
+    <section class="card glass players-card">
+      <div class="pc-head">
+        <h2>ผู้เล่น <b class="count" id="pCount">0</b></h2>
+        <span class="small" id="pHint">รอนักเรียนสแกนเข้าห้อง…</span>
+      </div>
+      <ul class="plist" id="pList"></ul>
+    </section>
+
+    <section class="card glass hset">
+      <h2>ตั้งค่าเกม</h2>
+      <div class="field">
+        <label>จำนวนหลัก</label>
+        <div class="seg" id="digitSeg" role="radiogroup" aria-label="จำนวนหลัก"></div>
+      </div>
+      <div class="field-row two">
+        <div class="field">
+          <label for="maxGuess">ทายได้คนละ (ครั้ง)</label>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="ลด">−</button><input id="maxGuess" type="number" min="1" max="50"><button type="button" data-step="1" aria-label="เพิ่ม">+</button></div>
+        </div>
+        <div class="field">
+          <label>เลขซ้ำได้ไหม</label>
+          <div class="seg" id="repeatSeg" role="radiogroup" aria-label="เลขซ้ำ">
+            <button type="button" data-repeat="0" role="radio">ไม่ซ้ำ</button>
+            <button type="button" data-repeat="1" role="radio">ซ้ำได้</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>รูปแบบคำใบ้</label>
+        <div class="seg" id="hintSeg" role="radiogroup" aria-label="รูปแบบคำใบ้">
+          <button type="button" data-hint="summary" role="radio">รวมท้ายแถว<small>ท้าทาย</small></button>
+          <button type="button" data-hint="position" role="radio">ใต้แต่ละหลัก<small>ง่ายขึ้น</small></button>
+        </div>
+      </div>
+
+      <div class="field secret-field">
+        <label>รหัสลับ <span class="soft">(พิมพ์ที่แป้นคีย์บอร์ด หรือกดสุ่ม)</span></label>
+        <div class="secret-line">
+          <div class="boxes secret-boxes blurred" id="secretBoxes" tabindex="0" aria-label="ช่องรหัสลับ"></div>
+          <div class="secret-tools">
+            <button class="btn-soft sm" id="peek" type="button">กดค้างเพื่อดู</button>
+            <button class="btn-soft sm" id="randomSecret" type="button">สุ่มเลข</button>
+            <button class="btn-soft sm" id="clearSecret" type="button">ล้าง</button>
+          </div>
+        </div>
+        <div class="keypad quiet kp-mini" id="secretPad"></div>
+      </div>
+
+      <button class="btn-main start" id="startBtn" type="button" disabled>เริ่มเกม<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5 7 7-7 7"/></svg></button>
+      <p class="small center" id="startNote">ต้องมีผู้เล่นอย่างน้อย 1 คน และตั้งรหัสลับให้ครบ</p>
+    </section>
+  </div>
+</main>
+
+<!-- ระหว่างเล่น: เวลา อันดับ 1–3 และความคืบหน้าของทุกคน -->
+<main class="screen host" id="hLive" hidden>
+  <div class="live-top card glass">
+    <div class="lt-clock"><span>เวลา</span><b id="liveClock">0:00</b></div>
+    <div class="lt-secret"><span>รหัสลับ</span><div class="boxes" id="liveSecret"></div></div>
+    <div class="lt-done"><span>ทายถูกแล้ว</span><b><i id="liveSolved">0</i>/<i id="livePlayers">0</i></b></div>
+    <button class="btn-soft" id="endBtn" type="button">จบเกม &amp; ประกาศผล</button>
+  </div>
+  <div class="live">
+    <section class="card glass race">
+      <h2>เร็วที่สุด 3 อันดับ</h2>
+      <ol class="race-list" id="raceList"></ol>
+    </section>
+    <section class="card glass board-live">
+      <h2>ทุกคน</h2>
+      <ul class="prog" id="progList"></ul>
+    </section>
+  </div>
+</main>
+
+<!-- ประกาศผล: แท่นรางวัล -->
+<main class="screen host podium-screen" id="hPodium" hidden>
+  <h2 class="pod-title" id="podTitle">และผู้ชนะคือ…</h2>
+  <div class="podium" id="podium">
+    <div class="pod p2" data-place="2"><div class="who"><span class="medal">2</span><b class="nm"></b><small class="tm"></small></div><div class="stand"><span>2</span></div></div>
+    <div class="pod p1" data-place="1"><div class="crown" aria-hidden="true"><svg viewBox="0 0 64 40"><path d="M6 34 2 8l16 12L32 2l14 18 16-12-4 26Z"/></svg></div><div class="who"><span class="medal">1</span><b class="nm"></b><small class="tm"></small></div><div class="stand"><span>1</span></div></div>
+    <div class="pod p3" data-place="3"><div class="who"><span class="medal">3</span><b class="nm"></b><small class="tm"></small></div><div class="stand"><span>3</span></div></div>
+  </div>
+  <div class="pod-foot" id="podFoot" hidden>
+    <p class="small">รหัสลับคือ</p>
+    <div class="boxes" id="podSecret"></div>
+    <div class="actions">
+      <button class="btn-soft" id="toResults" type="button">ดูผลทุกคน</button>
+      <button class="btn-main" id="againBtn" type="button">เล่นอีกรอบ (คนเดิม)</button>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= จอนักเรียน ======================= -->
+
+<main class="screen stu" id="sJoin" hidden>
+  <section class="card glass stu-card">
+    <p class="eyebrow">เข้าร่วมห้อง</p>
+    <div class="room-code small-code"><span>รหัสห้อง</span><b id="sRoom">······</b></div>
+    <label class="name-label" for="nameIn">ชื่อของคุณ</label>
+    <input class="name-in" id="nameIn" maxlength="16" autocomplete="nickname" placeholder="เช่น น้องมิว">
+    <p class="err" id="joinErr" role="alert"></p>
+    <button class="btn-main wide" id="joinBtn" type="button">เข้าร่วม</button>
+  </section>
+</main>
+
+<main class="screen stu" id="sWait" hidden>
+  <section class="card glass stu-card center">
+    <div class="me-badge" id="meBadge">?</div>
+    <h2 id="waitHi">สวัสดี</h2>
+    <p class="small">เข้าห้องแล้ว รอครูกดเริ่มเกม<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+    <p class="small soft" id="waitCount"></p>
+  </section>
+</main>
+
+<main class="screen stu" id="sPlay" hidden>
+  <section class="card glass stu-play">
+    <div class="sp-top">
+      <div><span>ทายไป</span><b><i id="spUsed">0</i>/<i id="spMax">0</i></b></div>
+      <div><span>เวลา</span><b id="spClock">0:00</b></div>
+    </div>
+    <div class="sp-hist" id="spHist"><p class="small soft center" id="spEmpty">ยังไม่ได้ทาย ลองใส่ตัวเลขแล้วกด “ทาย”</p></div>
+    <div class="sp-cur" id="spCur"><div class="boxes" id="spBoxes"></div></div>
+    <p class="err center" id="spErr" role="alert"></p>
+    <div class="keypad" id="spPad"></div>
+    <div class="legend"><span><i class="dot full sm"></i>ถูกเลข ถูกหลัก</span><span><i class="dot hollow sm"></i>ถูกเลข ผิดหลัก</span></div>
+  </section>
+</main>
+
+<main class="screen stu" id="sDone" hidden>
+  <section class="card glass stu-card center">
+    <div class="me-badge big" id="doneBadge">✓</div>
+    <h2 id="doneTitle">ถูกต้อง!</h2>
+    <p class="small" id="doneText"></p>
+    <div class="boxes" id="doneSecret" hidden></div>
+    <p class="small soft" id="doneWait">รอครูประกาศผล<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+  </section>
+</main>
+
+<!-- ผลทุกคน (จอครู) -->
+<div class="modal-wrap" id="allRes" hidden>
+  <div class="modal glass wide-modal" role="dialog" aria-modal="true" aria-labelledby="allResTitle">
+    <h2 id="allResTitle">ผลของทุกคน</h2>
+    <ol class="all-list" id="allList"></ol>
+    <div class="actions"><button class="btn-soft" id="closeAll" type="button">ปิด</button></div>
+  </div>
+</div>
+
+<script src="vendor/peerjs.min.js?v=1.5.5"></script>
+<script src="vendor/qrcode.js?v=2.0.4"></script>
+<script src="party.js?v=1"></script>
+</body>
+</html>
