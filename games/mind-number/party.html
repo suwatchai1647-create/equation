@@ -2,7 +2,7 @@
 <!-- เกม “ตัวเลขในใจคืออะไร” โหมดปาร์ตี้ (เล่นเป็นกลุ่ม)
      ไม่มี ?room= ในลิงก์ = หน้าจอครู (เปิดห้อง ตั้งรหัส ดูอันดับ)
      มี ?room=รหัสห้อง = หน้าจอนักเรียน (ใส่ชื่อ แล้วทายตัวเลข)
-     มือถือนักเรียนเชื่อมกับจอครูโดยตรงผ่าน PeerJS รหัสลับอยู่ที่จอครูเท่านั้น
+     มือถือนักเรียนส่งข้อความหาจอครูผ่าน Supabase Realtime รหัสลับอยู่ที่จอครูเท่านั้น
      เมื่อแก้ไฟล์ให้เปลี่ยนเลข ?v= ด้านล่าง -->
 <html lang="th">
 <head>
@@ -13,7 +13,7 @@
 <link rel="icon" href="cover.svg">
 <link rel="preload" href="../../fonts/prompt-thai-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="game.css?v=20261231">
-<link rel="stylesheet" href="party.css?v=2">
+<link rel="stylesheet" href="party.css?v=3">
 </head>
 <body>
 
@@ -112,7 +112,7 @@
 <!-- ระหว่างเล่น: เวลา อันดับ 1–3 และความคืบหน้าของทุกคน -->
 <main class="screen host" id="hLive" hidden>
   <div class="live-top card glass">
-    <div class="lt-clock"><span>เวลา</span><b id="liveClock">0:00</b></div>
+    <div class="lt-clock"><span>เวลา</span><b id="liveClock">0 วิ</b></div>
     <div class="lt-secret"><span>รหัสลับ</span><div class="boxes" id="liveSecret"></div></div>
     <div class="lt-done"><span>ทายถูกแล้ว</span><b><i id="liveSolved">0</i>/<i id="livePlayers">0</i></b></div>
     <button class="btn-soft" id="endBtn" type="button">จบเกม &amp; ประกาศผล</button>
@@ -173,7 +173,7 @@
   <section class="card glass stu-play">
     <div class="sp-top">
       <div><span>ทายไป</span><b><i id="spUsed">0</i>/<i id="spMax">0</i></b></div>
-      <div><span>เวลา</span><b id="spClock">0:00</b></div>
+      <div><span>เวลา</span><b id="spClock">0 วิ</b></div>
     </div>
     <div class="sp-hist" id="spHist"><p class="small soft center" id="spEmpty">ยังไม่ได้ทาย ลองใส่ตัวเลขแล้วกด “ทาย”</p></div>
     <div class="sp-cur" id="spCur"><div class="boxes" id="spBoxes"></div></div>
@@ -202,8 +202,7 @@
   </div>
 </div>
 
-<script src="vendor/peerjs.min.js?v=1.5.5"></script>
 <script src="vendor/qrcode.js?v=2.0.4"></script>
-<script src="party.js?v=2"></script>
+<script src="party.js?v=3"></script>
 </body>
 </html>
