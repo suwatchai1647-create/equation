@@ -1,0 +1,244 @@
+/* เกม "ตาไวหาภาพเหมือน" — ธีมการ์ตูนสดใส (แยกจากหน้าเว็บหลัก) */
+@font-face{font-family:"qe";src:url(../../fonts/kanit-thai-400-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F;font-display:swap}
+@font-face{font-family:"qe";src:url(../../fonts/kanit-latin-400-normal.woff2) format("woff2");font-display:swap}
+
+:root{
+  --ink:#2d3047;--sub:#5d607a;
+  --red:#ff6b6b;--red-d:#e04848;--red-bg:#ffe1dc;--red-dot:#ffc7bf;
+  --blue:#3fa7f5;--blue-d:#1f84d4;--blue-bg:#d9efff;--blue-dot:#b5ddff;
+  --sun:#ffd84d;--mint:#5fd3a5;--grape:#9b7bff;
+  --line:3px solid var(--ink);--hard:0 5px 0 var(--ink);
+  --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1);
+  --bar:68px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font:400 16px/1.5 "qe",-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;
+  background:var(--sun) radial-gradient(circle at 1px 1px,rgba(255,255,255,.55) 2px,transparent 2.5px) 0 0/26px 26px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--grape);outline-offset:3px}
+h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
+
+/* ปุ่มพื้นฐาน */
+.round-btn{width:48px;height:48px;flex:none;border:var(--line);border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 var(--ink);
+  transition:transform .25s var(--spring),box-shadow .15s}
+.round-btn:hover{transform:translateY(-2px)}
+.round-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.round-btn svg{grid-area:1/1;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,transform .3s var(--spring)}
+.round-btn.sm{width:44px;height:44px}
+[data-sound] .off,[data-sound].muted .on{opacity:0;transform:scale(.5)}
+[data-sound].muted .off{opacity:1;transform:none}
+.big-btn{border:var(--line);border-radius:999px;height:64px;padding:0 44px;font-size:24px;line-height:1;color:#fff;
+  background:linear-gradient(180deg,#ff8a7a,var(--red));box-shadow:0 6px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.15);
+  transition:transform .25s var(--spring),box-shadow .12s}
+.big-btn:hover{transform:translateY(-3px) rotate(-1deg)}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.big-btn.sm{height:52px;padding:0 28px;font-size:19px}
+.soft-btn{border:var(--line);border-radius:999px;height:52px;padding:0 26px;font-size:18px;line-height:1;background:#fff;box-shadow:0 5px 0 var(--ink);
+  transition:transform .25s var(--spring),box-shadow .12s}
+.soft-btn:hover{transform:translateY(-2px)}
+.soft-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+
+/* ================= หน้าตั้งค่า ================= */
+.setup{max-width:980px;margin:0 auto;padding:16px 16px 40px;animation:popIn .6s var(--spring) backwards}
+@keyframes popIn{from{opacity:0;transform:translateY(20px) scale(.97)}}
+.s-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.s-head h1{flex:1;text-align:center;font-size:clamp(26px,5vw,38px);color:#fff;
+  -webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);letter-spacing:.01em}
+.hero{display:flex;align-items:center;gap:24px;background:#fff;border:var(--line);border-radius:28px;box-shadow:var(--hard);padding:20px 26px;margin-bottom:18px}
+.hero-cards{position:relative;width:250px;height:150px;flex:none}
+.mini-card{position:absolute;width:140px;height:140px;border-radius:50%;background:#fff;border:var(--line);box-shadow:0 4px 0 var(--ink);container-type:size;overflow:hidden}
+.mini-card.c1{left:0;top:4px;transform:rotate(-8deg);animation:bob 3.2s ease-in-out infinite}
+.mini-card.c2{right:0;top:4px;transform:rotate(8deg);animation:bob 3.2s ease-in-out -1.6s infinite}
+@keyframes bob{50%{translate:0 -6px}}
+.hero-text h2{font-size:clamp(20px,3vw,26px);margin-bottom:6px}
+.hero-text h2 b{font-weight:400;color:var(--red-d)}
+.hero-text p{margin:0;color:var(--sub)}
+.panel{background:#fff;border:var(--line);border-radius:26px;box-shadow:var(--hard);padding:20px 22px;margin-bottom:18px}
+.panel h3{font-size:22px;margin-bottom:14px;display:inline-block;padding:2px 16px;border-radius:999px;background:var(--sun);border:var(--line)}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.how li{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;background:#fff8dc;border:2px dashed #e9cf6a;color:var(--sub);font-size:15px;line-height:1.45}
+.how li b{display:block;font-weight:400;color:var(--ink);font-size:17px;margin-bottom:2px}
+.how .n{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--grape);color:#fff;border:var(--line);font-size:17px;line-height:1}
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field>label,.field>div>label{display:block;font-size:15px;color:var(--sub);margin-bottom:6px}
+.field.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:0;border:var(--line);border-radius:16px;background:#fff;padding:10px 10px;font-size:17px;line-height:1.25;box-shadow:0 4px 0 var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .2s var(--spring),background .2s}
+.seg button small{font-size:12px;color:var(--sub)}
+.seg button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.seg button[aria-checked=true]{background:var(--mint);transform:translateY(-2px)}
+.seg button[aria-checked=true] small{color:var(--ink)}
+.txt{width:100%;height:50px;border:var(--line);border-radius:16px;padding:0 16px;font:inherit;font-size:18px;color:var(--ink);outline:0;box-shadow:inset 0 3px 0 rgba(0,0,0,.06)}
+.txt.red{background:var(--red-bg)}.txt.blue{background:var(--blue-bg)}
+.txt:focus{box-shadow:0 0 0 4px rgba(155,123,255,.35)}
+.start-wrap{display:flex;justify-content:center;padding-top:6px}
+.start-wrap .big-btn{animation:wiggle 2.6s ease-in-out infinite}
+@keyframes wiggle{0%,80%,100%{rotate:0deg}85%{rotate:-3deg}90%{rotate:3deg}95%{rotate:-2deg}}
+
+/* ================= หน้าเล่น ================= */
+.play{position:fixed;inset:0;overflow:hidden;display:grid;touch-action:manipulation;
+  grid-template-columns:var(--side) 1fr var(--side);grid-template-rows:1fr var(--bar);
+  grid-template-areas:"a t b" "bar bar bar";--side:clamp(120px,15vw,210px);
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.half{position:absolute;top:0;bottom:0;width:50%;z-index:-1}
+.half-a{left:0;background:var(--red-bg) radial-gradient(circle at 1px 1px,var(--red-dot) 2.5px,transparent 3px) 0 0/28px 28px}
+.half-b{right:0;background:var(--blue-bg) radial-gradient(circle at 1px 1px,var(--blue-dot) 2.5px,transparent 3px) 0 0/28px 28px}
+
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:8px}
+.side-a{grid-area:a}.side-b{grid-area:b}
+.who{display:flex;align-items:center;gap:8px;font-size:clamp(18px,2.2vw,24px);padding:6px 16px;border-radius:999px;background:#fff;border:var(--line);box-shadow:0 4px 0 var(--ink);max-width:100%}
+.who .tname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--ink)}
+.side-a .dot,.tally.a .dot{background:var(--red)}.side-b .dot,.tally.b .dot{background:var(--blue)}
+/* กองการ์ดที่เก็บได้ */
+.pile{position:relative;width:clamp(86px,11vw,130px);aspect-ratio:1;display:grid;place-items:center;align-content:center;line-height:1}
+.pile::before,.pile::after{content:"";position:absolute;inset:0;border-radius:50%;border:var(--line);background:#fff}
+.pile::before{transform:translate(6px,8px) rotate(8deg);background:#f3f3f8}
+.pile::after{box-shadow:0 4px 0 var(--ink)}
+.side-a .pile::after{background:radial-gradient(circle,#fff 55%,#ffd2cc 56%)}
+.side-b .pile::after{background:radial-gradient(circle,#fff 55%,#cfe8ff 56%)}
+.pile b,.pile small{position:relative;z-index:1}
+.pile b{font-size:clamp(34px,4.6vw,52px);font-weight:400}
+.pile small{font-size:14px;color:var(--sub);margin-top:2px}
+.pile.bump{animation:pileBump .6s var(--spring)}
+@keyframes pileBump{40%{transform:scale(1.18) rotate(-6deg)}}
+.msg{font-size:14px;color:var(--sub);max-width:180px;line-height:1.4;min-height:2.8em;white-space:pre-line}
+.side.won .msg{color:var(--ink)}
+
+/* โต๊ะกลาง: การ์ด 2 ใบ */
+.table{grid-area:t;position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.5vw,36px);min-width:0;min-height:0}
+.slot{position:relative;width:var(--cw);height:var(--cw);flex:none;
+  --cw:min(calc((100vw - 2 * var(--side) - 100px) / 2),calc(100dvh - var(--bar) - 40px))}
+.card{position:absolute;inset:0;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 7px 0 var(--ink),inset 0 0 0 10px #fff,inset 0 0 0 12px #eef0f7;
+  container-type:size;overflow:hidden;transition:transform .3s var(--spring)}
+.slot-a .card{box-shadow:0 7px 0 var(--ink),inset 0 0 0 10px #fff,inset 0 0 0 13px #ffd0c9}
+.slot-b .card{box-shadow:0 7px 0 var(--ink),inset 0 0 0 10px #fff,inset 0 0 0 13px #c9e6ff}
+.vs{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;color:#fff;background:var(--grape);border:var(--line);box-shadow:0 4px 0 var(--ink);
+  animation:vsSpin 4s ease-in-out infinite}
+@keyframes vsSpin{0%,70%,100%{transform:rotate(0) scale(1)}80%{transform:rotate(-14deg) scale(1.15)}90%{transform:rotate(10deg) scale(1.1)}}
+
+/* ภาพบนการ์ด */
+.sym{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s) * 100cqw);height:calc(var(--s) * 100cqw);margin:0;padding:0;border:0;background:none;
+  transform:translate(-50%,-50%) rotate(var(--r));display:grid;place-items:center;border-radius:50%;
+  font-size:calc(var(--s) * 88cqw);line-height:1;transition:transform .25s var(--spring),filter .2s;touch-action:manipulation}
+.sym img{width:92%;height:92%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.sym>span{pointer-events:none;filter:drop-shadow(0 2px 0 rgba(45,48,71,.18))}
+@media (hover:hover){.play .sym:hover{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.12)}}
+.sym:active{transform:translate(-50%,-50%) rotate(var(--r)) scale(.9)}
+.mini-card .sym{pointer-events:none}
+/* ภาพที่ถูก */
+.sym.match{z-index:2;animation:matchPop .9s var(--spring) forwards}
+.sym.match::before{content:"";position:absolute;inset:-8%;border-radius:50%;border:4px solid var(--mint);background:rgba(95,211,165,.2);animation:ring 1s ease-out infinite}
+@keyframes matchPop{30%{transform:translate(-50%,-50%) rotate(0) scale(1.45)}100%{transform:translate(-50%,-50%) rotate(0) scale(1.25)}}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
+.card.dim .sym:not(.match){filter:grayscale(.6) opacity(.35);transition:filter .3s}
+/* แตะผิด */
+.sym.wrong{animation:wrongShake .45s}
+@keyframes wrongShake{20%,60%{transform:translate(-62%,-50%) rotate(var(--r))}40%,80%{transform:translate(-38%,-50%) rotate(var(--r))}}
+
+/* การ์ดเข้า/ออก */
+.card.enter{animation:cardIn .55s var(--spring) backwards}
+@keyframes cardIn{from{transform:scale(.2) rotate(-200deg);opacity:0}}
+.card.enter .sym{animation:symIn .45s var(--spring) backwards;animation-delay:calc(.18s + var(--i) * 45ms)}
+@keyframes symIn{from{transform:translate(-50%,-50%) rotate(var(--r)) scale(0)}}
+
+/* โดนหยุด */
+.freeze{position:absolute;inset:0;border-radius:50%;display:none;place-items:center;align-content:center;gap:10px;z-index:5;
+  background:radial-gradient(circle,rgba(220,240,255,.88),rgba(170,215,255,.92));border:4px solid #8cc8f5;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.freeze.on{display:grid;animation:frzIn .25s var(--spring)}
+@keyframes frzIn{from{transform:scale(.8);opacity:0}}
+.freeze span{font-size:clamp(20px,3vw,30px);color:var(--ink)}
+.freeze i{display:block;width:50%;height:10px;border-radius:99px;background:#fff;border:2px solid var(--ink);overflow:hidden;position:relative}
+.freeze i::after{content:"";position:absolute;inset:0;background:var(--blue);transform-origin:left;animation:frzBar var(--t,2s) linear forwards}
+@keyframes frzBar{to{transform:scaleX(0)}}
+
+/* แถบด้านล่าง */
+.bar{grid-area:bar;display:flex;align-items:center;gap:10px;padding:0 10px;margin-top:6px;height:calc(var(--bar) - 6px);border-radius:999px;background:#fff;border:var(--line);box-shadow:0 4px 0 var(--ink);min-width:0}
+.tally{display:flex;align-items:center;gap:8px;padding:0 14px;height:42px;border-radius:999px;border:2.5px solid var(--ink);line-height:1;min-width:0}
+.tally.a{background:var(--red-bg)}.tally.b{background:var(--blue-bg)}
+.tally .tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:16vw}
+.tally b{font-weight:400;font-size:24px}
+.tally small{color:var(--sub);font-size:13px}
+.tally b.bump{animation:pileBump .6s var(--spring)}
+.deck{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--sub);white-space:nowrap;line-height:1}
+.deck b{font-weight:400;color:var(--ink);font-size:20px}
+.deck-ico{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);background:var(--sun);box-shadow:3px 3px 0 #fff,4px 4px 0 var(--ink)}
+.end-btn{border:var(--line);border-radius:999px;height:44px;padding:0 20px;font-size:17px;line-height:1;background:var(--sun);box-shadow:0 4px 0 var(--ink);white-space:nowrap;
+  transition:transform .2s var(--spring),box-shadow .12s}
+.end-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+
+/* ================= แนวตั้ง (มือถือ/แท็บเล็ตตั้ง) ================= */
+@media (orientation:portrait){
+  .play{grid-template-columns:1fr;grid-template-rows:auto 1fr auto var(--bar);grid-template-areas:"b" "t" "a" "bar"}
+  .half{width:100%;height:50%;left:0;right:auto}
+  .half-a{top:auto;bottom:0}.half-b{top:0;bottom:auto}
+  .side{flex-direction:row;gap:10px;padding:4px 0}
+  .pile{width:62px}
+  .pile b{font-size:26px}.pile small{font-size:11px}
+  .msg{display:none}
+  .who{font-size:17px}
+  .table{flex-direction:column}
+  .slot-b{order:-1}.vs{order:0}.slot-a{order:1}
+  .slot{--cw:min(calc(100vw - 40px),calc((100dvh - var(--bar) - 220px) / 2))}
+  .vs{width:38px;height:38px;font-size:21px;margin:-8px 0}
+  /* เล่น 2 คน: ฝั่งฟ้าหันกลับหัว ให้นั่งตรงข้ามกันได้ */
+  .duo .side-b,.duo .slot-b{rotate:180deg}
+  .tally .tn,.tally small,.deck-ico{display:none}
+  .tally{flex:none;gap:6px}
+  .deck{min-width:0;font-size:14px}
+  .deck .dl{display:none}
+  .bar{gap:6px;padding:0 6px}
+  .tally{padding:0 10px;height:38px}
+  .end-btn{padding:0 14px;font-size:15px;height:40px}
+  .round-btn.sm{width:40px;height:40px}
+}
+
+@media (orientation:portrait) and (max-width:380px){
+  .bar{gap:4px;padding:0 4px}
+  .tally{padding:0 7px;height:34px;gap:4px}
+  .tally b{font-size:18px}
+  .deck b{font-size:17px}
+  .round-btn.sm{width:34px;height:34px}
+  .end-btn{padding:0 9px;font-size:13px;height:36px}
+}
+
+/* ================= หน้าต่าง ================= */
+.modal-wrap{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(45,48,71,.45);animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.modal{width:min(460px,100%);background:#fff;border:4px solid var(--ink);border-radius:30px;box-shadow:0 8px 0 var(--ink);padding:28px 24px 24px;text-align:center;animation:pop .55s var(--spring) both}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.modal.small{width:min(380px,100%)}
+.modal h2{font-size:28px;margin:6px 0 8px}
+.modal p{color:var(--sub);margin:0 0 18px}
+.row-btns{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.crown{width:84px;height:84px;margin:-70px auto 0;border-radius:50%;background:var(--sun);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);display:grid;place-items:center;animation:crown 2.4s ease-in-out infinite}
+.crown svg{width:50px;height:50px}
+@keyframes crown{50%{transform:translateY(-6px) rotate(-6deg)}}
+.score-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.sc{border:var(--line);border-radius:20px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.sc.a{background:var(--red-bg)}.sc.b{background:var(--blue-bg)}
+.sc.win{box-shadow:0 0 0 4px var(--sun),0 5px 0 4px var(--ink);transform:translateY(-3px)}
+.sc span{font-size:15px;color:var(--sub);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc b{font-weight:400;font-size:48px;line-height:1.1}
+.sc small{color:var(--sub)}
+
+/* เอฟเฟกต์ */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.fly{position:fixed;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);z-index:40;pointer-events:none}
+.conf{position:absolute;top:-20px;width:12px;height:12px;border:2px solid var(--ink)}
+.star{position:fixed;font-size:22px;line-height:1;pointer-events:none;z-index:45}
+.float-txt{position:fixed;z-index:46;pointer-events:none;font-size:clamp(22px,3vw,34px);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;transform:translate(-50%,-50%)}
+
+@media (max-width:700px){
+  .hero{flex-direction:column;text-align:center;padding:18px}
+  .how ol,.field.two{grid-template-columns:1fr}
+  .s-head h1{-webkit-text-stroke:5px var(--ink)}
+}
+
+.seg button:disabled{opacity:.4;cursor:not-allowed;box-shadow:0 2px 0 var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--red-d)}
+.sym img{filter:drop-shadow(0 2px 0 rgba(45,48,71,.12))}

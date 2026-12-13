@@ -63,5 +63,18 @@ window.GAMES = [
     players: "1 คน – ทั้งห้อง",
     time: "10–20 นาที",
     isNew: true
+  },
+  {
+    id: "quick-eye",
+    title: "ตาไวหาภาพเหมือน",
+    desc: "การ์ด 2 ใบมีภาพเหมือนกันอยู่ภาพเดียว แข่งกัน 2 ฝ่าย ใครแตะถูกก่อนเก็บการ์ดไป เก็บได้มากที่สุดชนะ",
+    icon: "quick-eye/cover.svg?v=1",
+    color: ["#ffd6cf", "#cfe8ff"],
+    modes: ["duo", "class"],
+    topic: "logic",
+    levels: ["p-low", "p-high", "m-low", "m-high"],
+    players: "2 คน – ทั้งห้อง",
+    time: "5–15 นาที",
+    isNew: true
   }
 ];
