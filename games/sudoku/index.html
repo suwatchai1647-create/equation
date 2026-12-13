@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7cc47a">
+<title>ซูโดกุผจญป่า · คลังสื่อเกมคณิต</title>
+<link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=1">
+</head>
+<body>
+
+<!-- ================= ฉากป่า (ใช้ทั้งหน้าตั้งค่าและหน้าเล่น) ================= -->
+<div class="forest" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="rays"></div>
+  <svg class="hills far" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 120 Q150 40 300 100 T600 90 T900 70 T1200 100 V200 H0Z"/></svg>
+  <div class="trees far" id="treesFar"></div>
+  <svg class="hills mid" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 140 Q200 80 420 130 T820 120 T1200 110 V200 H0Z"/></svg>
+  <div class="trees near" id="treesNear"></div>
+  <svg class="grass" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 50 Q120 20 260 44 T540 40 T820 46 T1200 34 V120 H0Z"/></svg>
+  <div class="bushes" id="bushes"></div>
+  <div class="fx" id="fx"></div>
+</div>
+
+<!-- ================= หน้าวิธีเล่นและตั้งค่า ================= -->
+<main class="setup" id="sSetup">
+  <header class="s-head">
+    <a class="round-btn" href="../#games" aria-label="กลับไปหน้ารวมเกม">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </a>
+    <h1><span class="t-leaf" aria-hidden="true"></span>ซูโดกุผจญป่า</h1>
+    <button class="round-btn" type="button" aria-label="เปิดหรือปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </header>
+
+  <section class="hero panel">
+    <div class="hero-art" id="heroArt"></div>
+    <div class="hero-txt">
+      <h2>เติมตัวเลขให้ครบทุกช่อง</h2>
+      <ul class="rules">
+        <li><b class="r-ic">↔</b>ทุก<strong>แถว</strong> มีเลขครบ ไม่ซ้ำกัน</li>
+        <li><b class="r-ic">↕</b>ทุก<strong>คอลัมน์</strong> มีเลขครบ ไม่ซ้ำกัน</li>
+        <li><b class="r-ic">▦</b>ทุก<strong>กล่อง</strong> (กรอบเส้นหนา) มีเลขครบ ไม่ซ้ำกัน</li>
+        <li><b class="r-ic heart">♥</b>ตอบผิดได้ไม่เกิน <strong>3 ครั้ง</strong> ผิดครั้งที่ 3 จบเกม</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel opts">
+    <div class="opt">
+      <h3>ขนาดตาราง</h3>
+      <div class="pick size-pick" id="sizePick" role="radiogroup" aria-label="ขนาดตาราง">
+        <button type="button" role="radio" data-v="4"><span class="mini-grid g4"></span><b>4 × 4</b><small>เลข 1–4</small></button>
+        <button type="button" role="radio" data-v="6"><span class="mini-grid g6"></span><b>6 × 6</b><small>เลข 1–6</small></button>
+        <button type="button" role="radio" data-v="9"><span class="mini-grid g9"></span><b>9 × 9</b><small>เลข 1–9</small></button>
+      </div>
+    </div>
+    <div class="opt">
+      <h3>ระดับความยาก</h3>
+      <div class="pick lvl-pick" id="lvlPick" role="radiogroup" aria-label="ระดับความยาก">
+        <button type="button" role="radio" data-v="easy"><span class="ani" data-ani="rabbit"></span><b>ง่าย</b></button>
+        <button type="button" role="radio" data-v="medium"><span class="ani" data-ani="fox"></span><b>ปานกลาง</b></button>
+        <button type="button" role="radio" data-v="hard"><span class="ani" data-ani="bear"></span><b>ยาก</b></button>
+        <button type="button" role="radio" data-v="expert"><span class="ani" data-ani="owl"></span><b>เชี่ยวชาญ</b></button>
+      </div>
+    </div>
+    <p class="best" id="bestNote"></p>
+    <div class="start-wrap"><button class="big-btn" id="startBtn" type="button">เริ่มผจญภัย</button></div>
+  </section>
+</main>
+
+<!-- ================= หน้าเล่น ================= -->
+<main class="play" id="sPlay" hidden>
+  <header class="bar">
+    <button class="round-btn" type="button" id="backSetup" aria-label="กลับไปหน้าตั้งค่า">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </button>
+    <div class="chip" id="lvlChip">9×9 · ง่าย</div>
+    <div class="lives" id="lives" aria-label="โอกาสตอบผิด"></div>
+    <div class="clock" id="clock" aria-label="เวลา">0:00</div>
+    <button class="round-btn" type="button" id="pauseBtn" aria-label="พักเกม">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+    <button class="round-btn" type="button" aria-label="เปิดหรือปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </header>
+
+  <div class="stage">
+    <div class="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="ตารางซูโดกุ"></div>
+      <div class="pause-cover" id="pauseCover" hidden>
+        <div class="sleepy" id="sleepy"></div>
+        <p>พักก่อนนะ</p>
+        <button class="big-btn small" type="button" id="resumeBtn">เล่นต่อ</button>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="buddy" id="buddy">
+        <div class="bubble" id="bubble">แตะช่องว่าง แล้วเลือกตัวเลข</div>
+        <div class="buddy-ani" id="buddyAni"></div>
+      </div>
+      <div class="tools">
+        <button type="button" class="tool" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>ย้อนกลับ</span></button>
+        <button type="button" class="tool" id="eraseBtn"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L12 20"/><path d="M7 21h14M6 12l6 6"/></svg><span>ลบ</span></button>
+        <button type="button" class="tool" id="noteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>จดโน้ต</span><i class="sw" id="noteSw">ปิด</i></button>
+        <button type="button" class="tool" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg><span>ตัวช่วย</span><i class="badge" id="hintLeft">3</i></button>
+      </div>
+      <div class="pad" id="pad"></div>
+      <div class="after" id="afterBox" hidden>
+        <button class="big-btn small" type="button" id="afterNew">เล่นกระดานใหม่</button>
+        <button class="ghost-btn" type="button" id="afterSetup">เปลี่ยนระดับ</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ================= ผลการเล่น ================= -->
+<div class="modal-wrap" id="winBox" hidden>
+  <div class="modal win" role="dialog" aria-labelledby="winTitle">
+    <div class="parade" id="parade"></div>
+    <h2 id="winTitle">เก่งมาก!</h2>
+    <div class="stars" id="stars"></div>
+    <div class="stats">
+      <div><span>เวลา</span><b id="winTime">0:00</b></div>
+      <div><span>ตอบผิด</span><b id="winMiss">0</b></div>
+      <div><span>ระดับ</span><b id="winLvl">ง่าย</b></div>
+    </div>
+    <p class="new-best" id="newBest" hidden>สถิติใหม่!</p>
+    <div class="row-btns">
+      <button class="big-btn small" type="button" id="winNext">เล่นกระดานใหม่</button>
+      <button class="ghost-btn" type="button" id="winSetup">เปลี่ยนระดับ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="loseBox" hidden>
+  <div class="modal lose" role="dialog" aria-labelledby="loseTitle">
+    <div class="sad" id="sadAni"></div>
+    <h2 id="loseTitle">หมดโอกาสแล้ว</h2>
+    <p class="soft">ตอบผิดครบ 3 ครั้ง ไม่เป็นไรนะ ลองใหม่ได้เสมอ</p>
+    <div class="row-btns">
+      <button class="big-btn small" type="button" id="loseRetry">เล่นกระดานเดิมอีกครั้ง</button>
+      <button class="ghost-btn" type="button" id="loseNew">กระดานใหม่</button>
+      <button class="ghost-btn" type="button" id="loseShow">ดูเฉลย</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="confirmBox" hidden>
+  <div class="modal" role="dialog">
+    <h2>ออกจากเกมนี้ไหม</h2>
+    <p class="soft">กระดานที่เล่นอยู่จะหายไป</p>
+    <div class="row-btns">
+      <button class="big-btn small" type="button" id="cfYes">ออก</button>
+      <button class="ghost-btn" type="button" id="cfNo">เล่นต่อ</button>
+    </div>
+  </div>
+</div>
+
+<script src="sudoku.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
