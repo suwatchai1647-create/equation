@@ -129,8 +129,11 @@ body.playing .forest::after{content:"";position:absolute;inset:0;background:rgba
 .start-wrap{display:flex;justify-content:center;padding-top:4px}
 
 /* ---------- หน้าเล่น ---------- */
-.play{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;padding:10px 14px 12px}
-.bar{height:var(--top);flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;max-width:1180px;width:100%;margin:0 auto}
+/* ขนาดกระดาน (--bs) แผงด้านข้าง (--sw) และระยะห่าง (--gap) ใช้ร่วมกัน แถบบนจึงกว้างเท่ากระดาน+แผงพอดี ทุกอย่างอยู่กึ่งกลาง */
+.play{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 14px 14px;
+  --sw:320px;--gap:clamp(18px,3vw,44px);--cw:calc(var(--bs) + var(--gap) + var(--sw));
+  --bs:min(calc(100dvh - var(--top) - 44px),calc(100vw - var(--sw) - var(--gap) - 40px))}
+.bar{height:var(--top);flex:none;display:flex;align-items:center;gap:10px;width:var(--cw);max-width:100%}
 .chip{border:var(--line);border-radius:999px;background:#fff;padding:6px 14px;font-size:16px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
 .lives{display:flex;gap:4px;margin-left:auto;padding:5px 10px;border:var(--line);border-radius:999px;background:#fff;box-shadow:0 3px 0 var(--ink)}
 .heart{width:26px;height:26px;display:block;transition:transform .3s var(--spring)}
@@ -140,9 +143,8 @@ body.playing .forest::after{content:"";position:absolute;inset:0;background:rgba
 .heart.break{animation:heartBreak .8s ease-out}
 @keyframes heartBreak{0%{transform:scale(1)}20%{transform:scale(1.5) rotate(-12deg)}40%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(.85)}}
 .clock{min-width:92px;text-align:center;border:var(--line);border-radius:999px;background:#fff;padding:6px 12px;font-size:16px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
-.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,40px);max-width:1180px;width:100%;margin:0 auto}
-.board-wrap{position:relative;flex:none;width:var(--bs);height:var(--bs);
-  --bs:min(calc(100dvh - var(--top) - 56px),calc(100vw - 380px))}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:var(--gap);width:var(--cw);max-width:100%}
+.board-wrap{position:relative;flex:none;width:var(--bs);height:var(--bs)}
 
 /* กระดาน: กล่องเรียงเป็นตาราง เส้นหนาระหว่างกล่อง เส้นบางระหว่างช่อง */
 .board{width:100%;height:100%;display:grid;gap:3px;padding:4px;border-radius:20px;background:var(--ink);box-shadow:0 7px 0 #173a22,0 14px 28px rgba(31,74,44,.25);
@@ -177,7 +179,9 @@ body.playing .forest::after{content:"";position:absolute;inset:0;background:rgba
 @keyframes winWave{0%,100%{background:var(--cream);transform:none}40%{background:hsl(var(--hue),80%,78%);transform:scale(.88) rotate(var(--rt))}}
 
 /* ด้านข้าง: เพื่อนสัตว์ ปุ่มเครื่องมือ แป้นตัวเลข */
-.side{flex:none;width:320px;display:flex;flex-direction:column;gap:14px}
+.side{flex:none;width:var(--sw);height:var(--bs);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.side .pad{height:min(calc(var(--bs) - 206px),400px);grid-auto-rows:1fr}
+.side .key{aspect-ratio:auto;height:100%}
 .buddy{display:flex;align-items:flex-end;gap:8px;min-height:92px}
 .bubble{flex:1;position:relative;background:#fff;border:var(--line);border-radius:18px;padding:9px 14px;font-size:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:18px}
 .bubble::after{content:"";position:absolute;right:-12px;bottom:14px;border:9px solid transparent;border-left:12px solid var(--ink)}
@@ -268,11 +272,13 @@ body.shake .stage{animation:stageShake .45s}
 /* ---------- จอเล็ก/แนวตั้ง ---------- */
 @media (max-width:900px),(max-aspect-ratio:1/1){
   .stage{flex-direction:column;justify-content:flex-start;gap:12px}
-  .board-wrap{--bs:min(calc(100vw - 28px),calc(100dvh - var(--top) - 250px),780px)}
-  .side{gap:10px;width:min(calc(100vw - 28px),780px)}
+  .play{--bs:min(calc(100vw - 28px),calc(100dvh - var(--top) - 250px),780px);--cw:var(--bs)}
+  .stage{justify-content:flex-start}
+  .side{gap:10px;width:var(--bs);height:auto}
+  .side .pad{height:auto}
   .buddy{display:none}
   .pad{grid-template-columns:repeat(var(--n),1fr)!important;gap:6px}
-  .key{aspect-ratio:auto;height:clamp(48px,7vh,76px);font-size:clamp(22px,4.6vw,32px);border-radius:14px}
+  .side .key{aspect-ratio:auto;height:clamp(48px,7vh,76px);font-size:clamp(22px,4.6vw,32px);border-radius:14px}
   .key small{right:4px;bottom:3px;font-size:10px}
 }
 @media (max-width:560px){
@@ -285,7 +291,7 @@ body.shake .stage{animation:stageShake .45s}
   .lives{padding:4px 7px;gap:2px}
   .heart{width:21px;height:21px}
   .clock{min-width:0;font-size:13px;padding:5px 9px}
-  .board-wrap{--bs:min(calc(100vw - 16px),calc(100dvh - var(--top) - 210px))}
+  .play{--bs:min(calc(100vw - 16px),calc(100dvh - var(--top) - 210px))}
   .board{border-radius:14px;padding:3px;gap:2px}
   .tool{font-size:12px;border-radius:14px}
   .tool svg{width:21px;height:21px}
@@ -299,4 +305,10 @@ body.shake .stage{animation:stageShake .45s}
 @media (max-width:380px){
   .chip{display:none}
   .key small{display:none}
+}
+
+/* จอเตี้ย (เช่นโน้ตบุ๊กที่มีแถบเบราว์เซอร์): ซ่อนเพื่อนสัตว์ ให้แป้นตัวเลขมีที่พอ */
+@media (min-width:901px) and (min-aspect-ratio:1/1) and (max-height:600px){
+  .buddy{display:none}
+  .side .pad{height:calc(var(--bs) - 96px)}
 }
