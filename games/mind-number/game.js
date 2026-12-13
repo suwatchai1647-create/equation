@@ -31,6 +31,84 @@
     renderScoreTable($("#ruleScoreTable"));
   }
 
+
+  /* ---------- เสียงเอฟเฟกต์ (สังเคราะห์สด ไม่ต้องโหลดไฟล์) ---------- */
+  const SFX = (() => {
+    let ctx = null, master = null, on = localStorage.getItem("kp-mind-sound") !== "0";
+    function ac() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain(); master.gain.value = .55;
+        const comp = ctx.createDynamicsCompressor();
+        master.connect(comp).connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    function tone(f, o = {}) {
+      if (!on) return; const c = ac(); if (!c) return;
+      const { t = 0, d = .15, type = "sine", v = .25, f2 = null, a = .006 } = o;
+      const s0 = c.currentTime + t, osc = c.createOscillator(), g = c.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(f, s0);
+      if (f2) osc.frequency.exponentialRampToValueAtTime(f2, s0 + d);
+      g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(v, s0 + a);
+      g.gain.exponentialRampToValueAtTime(.0001, s0 + d);
+      osc.connect(g).connect(master); osc.start(s0); osc.stop(s0 + d + .05);
+    }
+    let nbuf = null;
+    function noise(o = {}) {
+      if (!on) return; const c = ac(); if (!c) return;
+      const { t = 0, d = .25, v = .15, f = 900, f2 = null, q = .9 } = o;
+      if (!nbuf) { nbuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const ch = nbuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+      const s0 = c.currentTime + t, src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = nbuf; bp.type = "bandpass"; bp.Q.value = q; bp.frequency.setValueAtTime(f, s0);
+      if (f2) bp.frequency.exponentialRampToValueAtTime(f2, s0 + d);
+      g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(v, s0 + d * .3); g.gain.exponentialRampToValueAtTime(.0001, s0 + d);
+      src.connect(bp).connect(g).connect(master); src.start(s0); src.stop(s0 + d + .05);
+    }
+    const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+    return {
+      get on() { return on; },
+      set on(v) { on = v; localStorage.setItem("kp-mind-sound", v ? "1" : "0"); if (v) ac(); },
+      unlock() { if (on) ac(); },
+      key() { tone(640, { d: .07, type: "triangle", v: .16 }); tone(1280, { d: .03, v: .04 }); },
+      del() { tone(360, { d: .09, type: "triangle", v: .14, f2: 240 }); },
+      tap() { tone(520, { d: .06, type: "sine", v: .12 }); },
+      nav() { noise({ d: .35, v: .07, f: 500, f2: 2400 }); tone(392, { d: .25, v: .07, f2: 523 }); },
+      lock() { tone(1200, { d: .04, type: "square", v: .05 }); tone(220, { t: .05, d: .18, type: "triangle", v: .2, f2: 140 }); noise({ t: .04, d: .12, v: .08, f: 2500 }); },
+      start() { [220, 277.18, 329.63, 415.3].forEach((f, i) => tone(f, { t: i * .09, d: 1.2, type: "sine", v: .09, a: .25 })); noise({ d: 1.1, v: .05, f: 300, f2: 1800 }); },
+      submit() { noise({ d: .28, v: .1, f: 700, f2: 3200 }); },
+      flip(i) { tone(820 + i * 55, { d: .05, type: "triangle", v: .07 }); },
+      exact(i) { const f = NOTES[Math.min(i + 2, NOTES.length - 1)]; tone(f, { d: .5, v: .16 }); tone(f * 2, { d: .35, v: .05 }); },
+      near(i) { tone(NOTES[Math.min(i, NOTES.length - 1)] * .75, { d: .35, type: "triangle", v: .12 }); },
+      none() { tone(150, { d: .3, type: "sine", v: .22, f2: 90 }); noise({ d: .15, v: .05, f: 200 }); },
+      error() { tone(200, { d: .12, type: "square", v: .06 }); tone(180, { t: .12, d: .14, type: "square", v: .06 }); },
+      peek() { tone(980, { d: .12, v: .08, f2: 1400 }); },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, { t: i * .1, d: .7, type: "triangle", v: .15 }));
+        [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, { t: .55 + i * .02, d: 1.4, v: .08, a: .02 }));
+        for (let i = 0; i < 8; i++) tone(1800 + Math.random() * 1600, { t: .6 + i * .07, d: .2, v: .035 });
+        noise({ t: .5, d: .9, v: .05, f: 4000 });
+      },
+      lose() { [392, 349.23, 311.13, 261.63].forEach((f, i) => tone(f, { t: i * .18, d: .55, type: "triangle", v: .13 })); tone(98, { t: .7, d: 1, v: .15 }); },
+      reveal(i) { tone(NOTES[i % NOTES.length], { d: .3, type: "triangle", v: .1 }); },
+      tick() { tone(1500, { d: .025, type: "square", v: .025 }); }
+    };
+  })();
+  const soundBtn = $("#soundBtn");
+  const syncSound = () => { soundBtn.setAttribute("aria-pressed", SFX.on); soundBtn.classList.toggle("muted", !SFX.on); };
+  syncSound();
+  soundBtn.addEventListener("click", () => { SFX.on = !SFX.on; syncSound(); if (SFX.on) SFX.tap(); });
+  addEventListener("pointerdown", () => SFX.unlock(), { once: true });
+  addEventListener("keydown", () => SFX.unlock(), { once: true });
+  // เสียงคลิกเบาๆ ให้ปุ่มทั่วไป (ปุ่มที่มีเสียงเฉพาะจะเล่นเสียงของตัวเอง)
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".btn-soft,.ghost,.seg button,.stepper button");
+    if (b && !b.disabled && b.id !== "peek") SFX.tap();
+  });
+
   /* ---------- สลับหน้าจอ ---------- */
   const screens = { rules: $("#sRules"), setup: $("#sSetup"), secret: $("#sSecret"), play: $("#sPlay") };
   let screen = "rules";
@@ -46,7 +124,7 @@
     if (screen === "play" && game && !game.over && game.guesses.length && !confirm("ออกจากเกมนี้เพื่อไปดูกติกาไหม? เกมที่กำลังเล่นจะหายไป")) return;
     show("rules");
   });
-  $("#goSetup").addEventListener("click", () => show("setup"));
+  $("#goSetup").addEventListener("click", () => { SFX.nav(); show("setup"); });
   $("#backRules").addEventListener("click", () => show("rules"));
   $("#backSetup").addEventListener("click", () => show("setup"));
 
@@ -80,7 +158,7 @@
     el.addEventListener("input", () => { if (el.value !== "") { cfg[k] = +el.value; clampCfg(); renderScoreTable($("#setupScoreTable")); saveCfg(); } });
     el.addEventListener("change", renderSetup);
   });
-  $("#goSecret").addEventListener("click", () => { renderSetup(); openSecret(); });
+  $("#goSecret").addEventListener("click", () => { SFX.nav(); renderSetup(); openSecret(); });
 
   /* ---------- แป้นตัวเลข ---------- */
   function buildPad(el, onKey, okLabel) {
@@ -88,7 +166,19 @@
     el.innerHTML = keys.map(k => k === "del" ? `<button type="button" class="key del" data-k="del" aria-label="ลบ">ลบ</button>`
       : k === "ok" ? `<button type="button" class="key ok" data-k="ok">${okLabel}</button>`
       : `<button type="button" class="key" data-k="${k}">${k}</button>`).join("");
-    el.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { onKey(b.dataset.k); b.blur(); } });
+    el.addEventListener("click", e => {
+      const b = e.target.closest("[data-k]"); if (!b || b.disabled) return;
+      const k = b.dataset.k;
+      if (k === "del") SFX.del(); else if (k !== "ok") SFX.key();
+      ripple(b, e);
+      onKey(k); b.blur();
+    });
+  }
+  function ripple(b, e) {
+    if (b.closest(".quiet")) return; // แป้นรหัสลับ: ไม่แสดงว่ากดปุ่มไหน
+    const r = b.getBoundingClientRect(), x = (e.clientX || r.left + r.width / 2) - r.left, y = (e.clientY || r.top + r.height / 2) - r.top;
+    const w = document.createElement("i"); w.className = "rip"; w.style.left = x + "px"; w.style.top = y + "px";
+    b.appendChild(w); setTimeout(() => w.remove(), 600);
   }
   const boxHTML = (val, cls = "") => `<div class="box ${cls}"><span>${val}</span></div>`;
 
@@ -113,10 +203,11 @@
     if (k === "del") secret = secret.slice(0, -1);
     else if (k === "ok") return startPlay();
     else if (secret.length < cfg.digits) {
-      if (!cfg.repeat && secret.includes(k)) { $("#secretErr").textContent = `ตั้งค่าไว้ว่าไม่ให้มีเลขซ้ำ (ใช้ ${k} ไปแล้ว)`; return; }
+      if (!cfg.repeat && secret.includes(k)) { $("#secretErr").textContent = `ตั้งค่าไว้ว่าไม่ให้มีเลขซ้ำ (ใช้ ${k} ไปแล้ว)`; SFX.error(); return; }
       secret += k;
     }
     renderSecret();
+    if (k !== "del" && k !== "ok") { const bx = $$("#secretBoxes .box")[secret.length - 1]; bx && bx.classList.add("pop"); if (secret.length === cfg.digits) SFX.lock(); }
   }
   buildPad($("#secretPad"), secretKey, "ตกลง");
   $("#clearSecret").addEventListener("click", () => { secret = ""; renderSecret(); });
@@ -128,10 +219,12 @@
       if (cfg.repeat || !secret.includes(d)) secret += d;
     }
     renderSecret();
+    $$("#secretBoxes .box").forEach((bx, i) => { bx.style.animationDelay = i * 60 + "ms"; bx.classList.add("pop"); });
+    SFX.lock();
   });
   // กดค้างเพื่อดูตัวเลข ปล่อยแล้วเบลอกลับ
   const peek = $("#peek"), sBoxes = $("#secretBoxes");
-  const peekOn = e => { e.preventDefault(); sBoxes.classList.add("peeking"); };
+  const peekOn = e => { e.preventDefault(); sBoxes.classList.add("peeking"); SFX.peek(); };
   const peekOff = () => sBoxes.classList.remove("peeking");
   peek.addEventListener("pointerdown", peekOn);
   ["pointerup", "pointerleave", "pointercancel", "blur"].forEach(ev => peek.addEventListener(ev, peekOff));
@@ -148,6 +241,7 @@
     $("#currentRow").hidden = false;
     renderPlay();
     show("play");
+    SFX.start();
   }
 
   // ตรวจคำตอบ: exact = ถูกเลขถูกหลัก, near = ถูกเลขผิดหลัก (นับเลขซ้ำอย่างถูกต้อง)
@@ -174,7 +268,7 @@
       hints = "<i class='dot full sm'></i>".repeat(r.exact) + "<i class='dot hollow sm'></i>".repeat(r.near);
     }
     if (!r.exact && !r.near) hints = '<span class="none-text">ไม่มีเลขที่ถูก</span>';
-    return `<div class="row"><span class="idx">${idx}</span>${boxes}<span class="hints">${hints}</span></div>`;
+    return `<div class="row fresh"><span class="idx">${idx}</span>${boxes}<span class="hints">${hints}</span></div>`;
   }
 
   function renderPlay() {
@@ -218,7 +312,7 @@
     const c = game.cfg;
     if (game.cur.length !== c.digits) {
       $("#guessErr").textContent = `กรอกให้ครบ ${c.digits} หลักก่อนนะ`;
-      $("#currentRow").classList.remove("shake"); void $("#currentRow").offsetWidth; $("#currentRow").classList.add("shake");
+      $("#currentRow").classList.remove("shake"); void $("#currentRow").offsetWidth; $("#currentRow").classList.add("shake"); SFX.error();
       return;
     }
     const g = game.cur;
@@ -227,19 +321,40 @@
     const rows = $("#rows");
     rows.insertAdjacentHTML("beforeend", rowHTML(g, game.guesses.length));
     rows.scrollTop = rows.scrollHeight;
+    const row = rows.lastElementChild;
+    const flipMs = 90, nBox = c.digits;
+    SFX.submit();
+    row.querySelectorAll(".box").forEach((bx, i) => {
+      bx.style.animationDelay = i * flipMs + "ms";
+      setTimeout(() => SFX.flip(i), i * flipMs);
+    });
+    const dots = row.querySelectorAll(".dot"), hintStart = nBox * flipMs + 120;
+    dots.forEach((d, j) => {
+      d.style.animationDelay = hintStart + j * 140 + "ms";
+      setTimeout(() => d.classList.contains("full") ? SFX.exact(j) : SFX.near(j), hintStart + j * 140);
+    });
+    if (!dots.length) setTimeout(SFX.none, hintStart);
+    const settle = hintStart + Math.max(dots.length, 1) * 140 + 200;
+    setTimeout(() => row.classList.remove("fresh"), settle + 400);
     if (g === game.secret) { game.over = true; game.won = true; }
     else if (game.guesses.length >= c.maxGuess) { game.over = true; }
     renderPlay();
+    bump("#sTurn"); bump("#sPts");
     if (game.over) {
-      revealPuzzle();
-      setTimeout(() => showResult(), 650);
+      setTimeout(() => { revealPuzzle(); }, settle);
+      setTimeout(() => showResult(), settle + nBox * 110 + 700);
     } else {
       $("#currentRow").scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
   }
+  function bump(sel) { const el = $(sel); if (!el) return; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 
   function revealPuzzle() {
-    $("#puzzleBoxes").innerHTML = [...game.secret].map(d => boxHTML(d, "hit")).join("");
+    $("#puzzleBoxes").innerHTML = [...game.secret].map((d, i) => `<div class="box hit flipin" style="animation-delay:${i * 110}ms"><span>${d}</span></div>`).join("");
+    [...game.secret].forEach((_, i) => setTimeout(() => SFX.reveal(i + 2), i * 110));
+    const board = $(".board");
+    board.classList.remove("solved", "failed"); void board.offsetWidth;
+    board.classList.add(game.won ? "solved" : "failed");
   }
 
   /* ---------- ผลลัพธ์ ---------- */
@@ -252,10 +367,20 @@
     $("#resTitle").textContent = game.won ? "ไขปริศนาสำเร็จ!" : game.gaveUp ? "เฉลยรหัสลับ" : "ปริศนายังไม่ถูกไข";
     $("#resText").textContent = game.won ? `ทายถูกในครั้งที่ ${n} จากทั้งหมด ${c.maxGuess} ครั้ง` : `ทายไป ${n} ครั้ง · รหัสลับคือ`;
     $("#resBoxes").innerHTML = [...game.secret].map((d, i) => `<div class="box hit" style="animation-delay:${i * 90}ms"><span>${d}</span></div>`).join("");
-    $("#resScore").textContent = pts;
+    countUp($("#resScore"), pts);
     $("#resOf").textContent = `/ ${c.fullScore} คะแนน`;
     result.hidden = false;
-    if (game.won) confetti();
+    if (game.won) { confetti(); SFX.win(); } else SFX.lose();
+  }
+  function countUp(el, to) {
+    const dur = Math.min(1200, 300 + to * 30), t0 = performance.now() + 350;
+    el.textContent = 0;
+    let last = 0;
+    (function step(now) {
+      const k = Math.max(0, Math.min(1, (now - t0) / dur)), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (v !== last) { last = v; el.textContent = v; SFX.tick(); }
+      if (k < 1) requestAnimationFrame(step);
+    })(performance.now());
   }
   $("#again").addEventListener("click", () => { result.hidden = true; openSecret(); });
   $("#newSetup").addEventListener("click", () => { result.hidden = true; show("setup"); });
@@ -345,8 +470,9 @@
     requestAnimationFrame(drift);
   }
 
-  /* ---------- จัดตัวอักษรบนปุ่มให้อยู่กึ่งกลางบน–ล่างพอดี ----------
-     วัดขอบเขต "หมึก" จริงของข้อความแต่ละปุ่ม (รวมสระบน/วรรณยุกต์) แล้วเลื่อนให้กึ่งกลางกล่องปุ่ม */
+  /* ---------- จัดตัวอักษรบนปุ่มให้อยู่กึ่งกลางบน–ล่าง ----------
+     ทุกปุ่มใช้ "เส้นฐานเดียวกัน": วางตัวพยัญชนะไทย (หรือตัวเลข) ให้อยู่กลางปุ่มพอดี
+     ปุ่มที่อยู่ติดกันตัวหนังสือจึงตรงแนวกันเสมอ ไม่ว่าจะมีสระบน/วรรณยุกต์หรือไม่ */
   const inkCtx = document.createElement("canvas").getContext("2d");
   function balanceButtons() {
     document.querySelectorAll(".btn-main,.btn-soft,.ghost,.key").forEach(btn => {
@@ -356,7 +482,8 @@
       const size = parseFloat(cs.fontSize);
       const L = parseFloat(cs.lineHeight) || size;
       inkCtx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
-      const m = inkCtx.measureText(text);
+      const ref = /^[0-9]+$/.test(text) ? "0123456789" : "กนบดอมาท";
+      const m = inkCtx.measureText(ref);
       const baseline = (L - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
       const inkMid = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
       const off = Math.round((L / 2 - inkMid) * 10) / 10; // + = เลื่อนลง

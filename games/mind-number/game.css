@@ -80,7 +80,7 @@ b,strong{font-weight:400}
   font:400 16px var(--serif);color:#2b1a02;background:var(--btn);
   box-shadow:0 0 0 1px rgba(255,230,170,.6),0 12px 30px -8px rgba(242,169,68,.6),0 0 40px -10px rgba(255,207,110,.7),inset 0 2px 1px rgba(255,255,255,.6);
   transition:transform .4s var(--spring),opacity .2s,box-shadow .3s}
-.btn-main svg{width:16px;height:16px;flex:none;position:relative;top:calc(-1 * var(--ink-off,0px));margin-right:-4px;fill:none;stroke:#2b1a02;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.btn-main svg{width:16px;height:16px;flex:none;position:relative;margin-right:-4px;fill:none;stroke:#2b1a02;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .btn-main:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 1px rgba(255,230,170,.8),0 14px 34px -8px rgba(242,169,68,.75),0 0 60px -10px rgba(255,207,110,.9),inset 0 2px 1px rgba(255,255,255,.6)}
 .btn-main:active{transform:scale(.96)}
 .btn-main:disabled{opacity:.35;cursor:not-allowed;transform:none;filter:grayscale(.4)}
@@ -314,3 +314,76 @@ b,strong{font-weight:400}
 /* ปุ่มทุกแบบ: ฟอนต์เดียวกัน และยกตัวอักษรขึ้นเล็กน้อยให้ตัวพยัญชนะอยู่กึ่งกลางพอดี */
 button{font-family:"kp-prompt",sans-serif;font-weight:400}
 .tip b{color:var(--gold);font-weight:400;margin-right:4px}
+
+/* ================= ลูกเล่นและความนุ่มนวล ================= */
+/* ปุ่มเสียง */
+.sound-btn{width:40px;height:40px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,217,138,.1);
+  box-shadow:inset 0 0 0 1px rgba(255,217,138,.25);transition:transform .35s var(--spring),background .2s}
+.sound-btn:hover{transform:scale(1.08);background:rgba(255,217,138,.18)}
+.sound-btn svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s,transform .35s var(--spring)}
+.sound-btn .off,.sound-btn.muted .on{opacity:0;transform:scale(.6)}
+.sound-btn.muted .off{opacity:1;transform:none}
+.sound-btn.muted{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.sound-btn.muted svg{stroke:var(--sub)}
+
+/* การ์ดในแต่ละหน้าค่อยๆ ลอยขึ้นทีละใบ */
+.screen>.card,.screen .rule-grid>.card,.play>*,.side>*{animation:rise .7s var(--ease) backwards}
+.rule-grid>.card:nth-child(1){animation-delay:.08s}.rule-grid>.card:nth-child(2){animation-delay:.16s}
+.rule-grid>.card:nth-child(3){animation-delay:.24s}.rule-grid>.card:nth-child(4){animation-delay:.32s}
+.side>*:nth-child(1){animation-delay:.08s}.side>*:nth-child(2){animation-delay:.16s}.side>*:nth-child(3){animation-delay:.24s}.side>*:nth-child(4){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}}
+.glass{transition:box-shadow .4s var(--ease),transform .4s var(--ease)}
+
+/* ปุ่มหลัก: แสงวิ่งผ่าน + หายใจเบาๆ */
+.btn-main{position:relative;overflow:hidden;isolation:isolate}
+.btn-main::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:sheen 4.5s ease-in-out infinite}
+.btn-main:hover::before{animation-duration:1.4s}
+.btn-main:disabled::before{animation:none}
+@keyframes sheen{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
+/* ระลอกแสงตอนกดแป้น */
+.key{position:relative;overflow:hidden}
+.rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,217,138,.55),rgba(255,217,138,0) 70%);animation:rip .6s ease-out forwards}
+@keyframes rip{to{transform:scale(14);opacity:0}}
+.key{transition:transform .18s var(--spring),background .2s,box-shadow .2s}
+.key:hover{transform:translateY(-1px)}
+
+/* ช่อง ? ของรหัสลับลอยขึ้นลงเบาๆ */
+.puzzle .box.q{animation:qpulse 3s ease-in-out infinite,qfloat 4s ease-in-out infinite}
+.puzzle .box.q:nth-child(2){animation-delay:.4s,.5s}.puzzle .box.q:nth-child(3){animation-delay:.8s,1s}
+.puzzle .box.q:nth-child(4){animation-delay:1.2s,1.5s}.puzzle .box.q:nth-child(5){animation-delay:1.6s,2s}
+.puzzle .box.q:nth-child(6){animation-delay:2s,2.5s}.puzzle .box.q:nth-child(7){animation-delay:2.4s,3s}
+@keyframes qfloat{50%{transform:translateY(-3px)}}
+
+/* พิมพ์ตัวเลข: เด้ง + แสงวาบ */
+.box.pop{animation:boxpop .38s var(--spring) backwards}
+@keyframes boxpop{0%{transform:scale(.7);box-shadow:inset 0 0 0 2px var(--gold),0 0 26px rgba(255,207,110,.8)}60%{transform:scale(1.08)}100%{transform:none}}
+
+/* แถวคำตอบใหม่: พลิกทีละช่อง */
+.rows .row{animation:none}
+.rows .row.fresh{animation:rowIn .35s var(--ease) backwards}
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}}
+.rows .row.fresh .box{animation:flipIn .5s var(--spring) backwards}
+@keyframes flipIn{0%{transform:perspective(300px) rotateX(-90deg);opacity:0;filter:brightness(2)}60%{filter:brightness(1.4)}100%{transform:none;opacity:1}}
+.rows .row.fresh .dot{animation:dotPop .5s var(--spring) backwards}
+@keyframes dotPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.35)}100%{transform:none;opacity:1}}
+.rows .row.fresh .none-text{animation:rowIn .5s var(--ease) .45s backwards}
+
+/* เฉลยรหัสบนกระดาน */
+.box.flipin{animation:flipIn .6s var(--spring) backwards}
+.board.solved{animation:solvedGlow 1.8s ease-out}
+@keyframes solvedGlow{0%{box-shadow:0 0 0 0 rgba(255,207,110,.0)}25%{box-shadow:0 0 0 3px rgba(255,207,110,.55),0 0 60px rgba(255,207,110,.45)}100%{box-shadow:0 24px 50px -20px rgba(0,0,0,.7)}}
+.board.failed .puzzle{animation:shake .5s}
+
+/* ตัวเลขสถิติเด้งเมื่อเปลี่ยน */
+.stat em{display:inline-block}
+.stat em.bump{animation:bump .5s var(--spring)}
+@keyframes bump{40%{transform:scale(1.3);text-shadow:0 0 26px rgba(255,207,110,1)}}
+
+/* ผลลัพธ์ */
+.modal .res-score b{display:inline-block;min-width:2ch}
+.modal h2{animation:rise .6s var(--ease) .15s backwards}
+.modal .actions{animation:rise .6s var(--ease) .5s backwards}
+.actions,.side-actions,.secret-tools{align-items:center}
