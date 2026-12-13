@@ -94,27 +94,89 @@
   /* ---------- ภาพบนการ์ด: เลือกจากชุดภาพที่ครูตั้งไว้ (หลายแบบของภาพเดียวกันใช้แค่แบบเดียวต่อเกม) ---------- */
   const groupsOf = set => window.SYMBOL_GROUPS.filter(g => (window.SYMBOL_SETS[set] || window.SYMBOL_SETS.mix).cats.includes(g.cat));
   function pickSymbols(count, set) {
-    return shuffle([...groupsOf(set)]).slice(0, count).map(g => ({ name: g.name, rot: g.rot, img: `img/${g.v[(Math.random() * g.v.length) | 0]}.webp` }));
+    return shuffle([...groupsOf(set)]).slice(0, count).map(g => ({ name: g.name, rot: g.rot, img: `img/${g.v[(Math.random() * g.v.length) | 0]}.webp` })).map(o => ({ ...o, ar: window.SYMBOL_AR[o.img.slice(4, -5)] || 1 }));
   }
   let SYMS = [];
   function preload(list) { list.forEach(s => { const im = new Image(); im.decoding = "async"; im.src = s.img; }); }
-  function symHTML(id, i, pos) {
+  function symHTML(id, i, p) {
     const s = SYMS[id];
-    const inner = `<img src="${s.img}" alt="" draggable="false">`;
-    return `<button class="sym" type="button" data-id="${id}" aria-label="${s.name}" style="--x:${pos.x}%;--y:${pos.y}%;--s:${pos.s};--r:${pos.r}deg;--i:${i}">${inner}</button>`;
+    return `<button class="sym" type="button" data-id="${id}" aria-label="${s.name}" style="--x:${p.x.toFixed(2)}%;--y:${p.y.toFixed(2)}%;--w:${(p.w / 100).toFixed(4)};--h:${(p.h / 100).toFixed(4)};--m:${(Math.max(p.w, p.h) / 100).toFixed(4)};--r:${p.r.toFixed(1)}deg;--i:${i}"><img src="${s.img}" alt="" draggable="false"></button>`;
   }
-  function layout(k) {
-    const pos = [], ring = k - 1, off = rnd(0, 360), R = rnd(29.5, 30.5);
-    pos.push({ x: 50 + rnd(-1.5, 1.5), y: 50 + rnd(-1.5, 1.5), s: rnd(.27, .33), r: rnd(-180, 180) });
-    for (let i = 0; i < ring; i++) {
-      const a = (off + i * 360 / ring + rnd(-8, 8)) * Math.PI / 180, rr = R + rnd(-1.5, 1.5);
-      pos.push({ x: 50 + rr * Math.cos(a), y: 50 + rr * Math.sin(a), s: ring >= 5 ? rnd(.2, .28) : rnd(.23, .3), r: rnd(-180, 180) });
+
+  /* ---------- จัดวางภาพบนการ์ด ----------
+     ภาพแต่ละชิ้นคือสี่เหลี่ยมเอียงตามสัดส่วนจริงของภาพ
+     ขนาดต่างกันมาก (ใหญ่ กลาง เล็ก) เพื่อหลอกตา และตรวจชนกันจริงไม่ให้ทับกัน */
+  const CARD_R = 45.5, GAP = 1.8;
+  const SIZE_PLAN = {
+    5: [.56, .44, .36, .29, .21],
+    6: [.52, .41, .34, .28, .22, .17]
+  };
+  function corners(q) {
+    const c = Math.cos(q.r * Math.PI / 180), s = Math.sin(q.r * Math.PI / 180), hw = q.w / 2 + GAP / 2, hh = q.h / 2 + GAP / 2;
+    return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([a, b]) => [q.x + a * c - b * s, q.y + a * s + b * c]);
+  }
+  function overlap(A, B) {
+    for (const P of [A, B]) for (let i = 0; i < 4; i++) {
+      const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4], nx = y1 - y2, ny = x2 - x1;
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      for (const [x, y] of A) { const d = x * nx + y * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+      for (const [x, y] of B) { const d = x * nx + y * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+      if (a1 <= b0 || b1 <= a0) return false;
     }
-    return pos;
+    return true;
+  }
+  const inside = C => C.every(([x, y]) => (x - 50) ** 2 + (y - 50) ** 2 <= CARD_R * CARD_R);
+  // ระยะห่างจากภาพอื่นและขอบการ์ด (ค่ามาก = โล่ง)
+  function clearance(q, others) {
+    let g = CARD_R - Math.hypot(q.x - 50, q.y - 50) - Math.max(q.w, q.h) / 2;
+    for (const o of others) g = Math.min(g, Math.hypot(o.x - q.x, o.y - q.y) - (Math.max(o.w, o.h) + Math.max(q.w, q.h)) / 2);
+    return g;
+  }
+  function layout(ids) {
+    const k = ids.length, plan = SIZE_PLAN[k] || SIZE_PLAN[6];
+    // ขนาดสุ่มจากแผน แล้วสลับว่าภาพไหนได้ขนาดไหน ภาพเดียวกันบนการ์ดคนละใบจึงมักมีขนาดต่างกัน
+    const sizes = shuffle(plan.map(v => v * rnd(.92, 1.08)));
+    for (let scale = 1; scale > .4; scale *= .95) {
+      const items = ids.map((id, i) => {
+        const sym = SYMS[id], ar = sym.ar || 1, thin = ar > 2 || ar < .5;
+        // ภาพผอมยาว (เช่น ลบ เท่ากับ) ถ้าเล็กเกินจะมองไม่เห็น จึงกำหนดขนาดขั้นต่ำ
+        const m = Math.max(sizes[i], thin ? .27 : 0) * 100 * scale;
+        return { id, w: ar >= 1 ? m : m * ar, h: ar >= 1 ? m / ar : m, r: sym.rot ? rnd(-sym.rot, sym.rot) : rnd(-180, 180) };
+      });
+      const order = [...items].sort((a, b) => b.w * b.h - a.w * a.h), placed = [];
+      let ok = true;
+      // ขั้นที่ 1: วางให้ชิดกันก่อน (ภาพใหญ่ชิดขอบ ภาพถัดไปแทรกช่องที่เหลือ)
+      for (const it of order) {
+        let best = null, bestScore = Infinity;
+        for (let t = 0; t < 320; t++) {
+          const ang = rnd(0, Math.PI * 2), rad = Math.sqrt(Math.random()) * CARD_R;
+          const q = { ...it, x: 50 + rad * Math.cos(ang), y: 50 + rad * Math.sin(ang) };
+          const C = corners(q);
+          if (!inside(C) || placed.some(o => overlap(C, o.C))) continue;
+          const sc = placed.length ? clearance(q, placed) : -Math.hypot(q.x - 50, q.y - 50);
+          if (sc < bestScore) { best = { ...q, C }; bestScore = sc; }
+        }
+        if (!best) { ok = false; break; }
+        placed.push(best);
+      }
+      if (!ok) continue;
+      // ขั้นที่ 2: ขยับทีละภาพให้ห่างกันขึ้น ภาพจะกระจายสวยทั่วการ์ด
+      for (let it = 0; it < 70 * k; it++) {
+        const i = (Math.random() * k) | 0, p = placed[i], others = placed.filter((_, j) => j !== i);
+        const q = { ...p, x: p.x + rnd(-4, 4), y: p.y + rnd(-4, 4) };
+        q.r = p.r + rnd(-10, 10);
+        if (SYMS[p.id].rot) q.r = Math.max(-SYMS[p.id].rot, Math.min(SYMS[p.id].rot, q.r));
+        const C = corners(q);
+        if (!inside(C) || others.some(o => overlap(C, o.C))) continue;
+        if (clearance(q, others) >= clearance(p, others)) placed[i] = { ...q, C };
+      }
+      return ids.map(id => placed.find(p => p.id === id));
+    }
+    // สำรอง (แทบไม่เกิด): วางเป็นวง
+    return ids.map((id, i) => ({ id, x: 50 + 28 * Math.cos(i * 6.283 / k), y: 50 + 28 * Math.sin(i * 6.283 / k), w: 20, h: 20, r: 0 }));
   }
   function drawCard(el, ids) {
-    const order = shuffle([...ids]), pos = layout(order.length);
-    order.forEach((id, i) => { const lim = SYMS[id].rot; if (lim) pos[i].r = rnd(-lim, lim); });
+    const order = shuffle([...ids]), pos = layout(order);
     el.innerHTML = order.map((id, i) => symHTML(id, i, pos[i])).join("");
   }
 
@@ -151,6 +213,24 @@
   inB.addEventListener("input", () => { cfg.nameB = inB.value; save(); });
 
   // การ์ดตัวอย่างบนหน้าแรก (ภาพที่เหมือนกันเด้งเป็นจังหวะ)
+  /* ---------- ตกแต่งพื้นหลัง: ภาพจางๆ ดาววิบวับ ฟองกลม ---------- */
+  function sprinkle(box, n, opa) {
+    if (!box) return;
+    const pics = shuffle(Object.keys(window.SYMBOL_AR)), cols = ["#ffb3c1", "#9fd3ff", "#ffd36b", "#a3e8c8", "#c9b6ff"];
+    let h = "";
+    // วางแบบตาราง + สุ่มเล็กน้อย ภาพจะกระจายทั่วจอ ไม่กองรวมกัน
+    const cols_ = Math.ceil(Math.sqrt(n * 1.6)), rows = Math.ceil(n / cols_);
+    for (let i = 0; i < n; i++) {
+      const cx = (i % cols_ + rnd(.15, .85)) / cols_ * 100, cy = ((i / cols_ | 0) + rnd(.15, .85)) / rows * 100;
+      const kind = i % 5 === 3 ? "sp" : i % 7 === 5 ? "bub" : "";
+      const st = `--x:${cx.toFixed(1)}%;--y:${cy.toFixed(1)}%;--z:${rnd(46, 96) | 0}px;--o:${opa};--r:${rnd(-30, 30) | 0}deg;--mx:${rnd(-14, 14) | 0}px;--my:${rnd(-18, 18) | 0}px;--d:${rnd(5, 9).toFixed(1)}s;--dl:${-rnd(0, 8).toFixed(1)}s;--c:${cols[i % cols.length]}`;
+      h += kind ? `<i class="${kind}" style="${st}"></i>` : `<i style="${st};background-image:url(img/${pics[i % pics.length]}.webp)"></i>`;
+    }
+    box.innerHTML = h;
+  }
+  sprinkle($("#decoSetup"), 26, .16);
+  sprinkle($("#decoPlay"), 22, .13);
+
   function demo() {
     SYMS = pickSymbols(31, "mix");
     const d = buildDeck(5), a = d[(Math.random() * d.length) | 0];

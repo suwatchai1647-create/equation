@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#ffd84d">
+<meta name="theme-color" content="#fffaf2">
 <title>ตาไวหาภาพเหมือน · คลังสื่อเกมคณิต</title>
 <link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=20261231">
+<link rel="stylesheet" href="game.css?v=20261232">
 </head>
 <body>
 
 <!-- ================= หน้าวิธีเล่นและตั้งค่า ================= -->
+<div class="deco" id="decoSetup" aria-hidden="true"></div>
 <main class="setup" id="sSetup">
   <header class="s-head">
     <a class="round-btn" href="../#games" aria-label="กลับไปหน้ารวมเกม">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
     </a>
-    <h1>ตาไวหาภาพเหมือน</h1>
+    <h1 aria-label="ตาไวหาภาพเหมือน"><span class="c1" style="--k:0">ตาไว</span><span class="c2" style="--k:1">หาภาพ</span><span class="c4" style="--k:2">เหมือน</span></h1>
     <button class="round-btn" id="soundBtn1" type="button" aria-label="เปิด/ปิดเสียง" data-sound>
       <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
       <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
     </button>
   </header>
+  <div class="tagline"><span>เกมการ์ดฝึกสายตา หาภาพที่ซ้ำกันให้ไวที่สุด</span></div>
 
   <section class="hero">
     <div class="hero-cards" aria-hidden="true">
@@ -100,6 +102,7 @@
 <main class="play" id="sPlay" hidden>
   <div class="half half-a" aria-hidden="true"></div>
   <div class="half half-b" aria-hidden="true"></div>
+  <div class="deco" id="decoPlay" aria-hidden="true"></div>
 
   <section class="side side-a" id="sideA">
     <div class="who"><i class="dot"></i><span class="tname" id="tA">ฝ่ายแดง</span></div>
@@ -167,7 +170,7 @@
 
 <div class="fx" id="fx" aria-hidden="true"></div>
 
-<script src="symbols.js?v=20261231"></script>
-<script src="game.js?v=20261231"></script>
+<script src="symbols.js?v=20261232"></script>
+<script src="game.js?v=20261232"></script>
 </body>
 </html>
