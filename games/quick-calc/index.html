@@ -7,13 +7,15 @@
 <title>คณิตคิดเลขเร็ว · คลังสื่อเกมคณิต</title>
 <link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=1">
+<link rel="stylesheet" href="game.css?v=2">
 </head>
 <body>
 
 <!-- ================= ฉากท้องทะเล (ใช้ทั้งหน้าตั้งค่าและหน้าเล่น) ================= -->
 <div class="sea" aria-hidden="true">
   <div class="rays"></div>
+  <div class="caustic"></div><div class="caustic b"></div>
+  <div class="swimmers" id="farFish"></div>
   <svg class="surface" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30 Q75 8 150 30 T300 30 T450 30 T600 30 T750 30 T900 30 T1050 30 T1200 30 V0 H0Z" fill="rgba(255,255,255,.55)"/></svg>
   <div class="swimmers" id="swimmers"></div>
   <div class="bubbles" id="bubbles"></div>
@@ -214,6 +216,6 @@
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="solver.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

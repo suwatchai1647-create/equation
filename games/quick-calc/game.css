@@ -39,6 +39,42 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
   animation:rise var(--d) linear var(--dl) infinite}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}8%{opacity:1}50%{transform:translate(var(--wx),-55vh)}100%{transform:translate(0,-115vh);opacity:.9}}
 .swimmers{position:absolute;inset:0}
+/* ----- ชีวิตใต้ทะเลเพิ่มเติม ----- */
+.caustic{position:absolute;inset:-10% -10% 30% -10%;opacity:.35;mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse 60px 26px at 20% 30%,rgba(255,255,255,.9),transparent 70%),radial-gradient(ellipse 80px 30px at 70% 20%,rgba(255,255,255,.8),transparent 70%),
+    radial-gradient(ellipse 50px 22px at 45% 70%,rgba(255,255,255,.8),transparent 70%),radial-gradient(ellipse 70px 24px at 85% 60%,rgba(255,255,255,.8),transparent 70%);
+  background-size:340px 220px;animation:caus 14s ease-in-out infinite alternate}
+.caustic.b{background-size:260px 180px;animation-duration:10s;animation-direction:alternate-reverse;opacity:.28}
+@keyframes caus{from{background-position:0 0;transform:skewX(-4deg)}to{background-position:180px 60px;transform:skewX(4deg)}}
+.far{position:absolute;left:0;top:var(--y);width:var(--w);opacity:.18;animation:swimR var(--d) linear var(--dl) infinite}
+.far.l{animation-name:swimL}.far.l svg{transform:scaleX(-1)}
+.far svg{width:100%;display:block}
+.school{position:absolute;left:0;top:var(--y);width:var(--w);aspect-ratio:2/1;animation:swimR var(--d) linear var(--dl) infinite}
+.school.l{animation-name:swimL}
+.school.l .fishy{scale:-1 1}
+.fishy{position:absolute;width:30%;left:var(--fx);top:var(--fy);animation:wig 1.6s ease-in-out var(--fd) infinite alternate}
+.fishy svg{width:100%;display:block;filter:drop-shadow(0 3px 3px rgba(10,60,110,.2))}
+@keyframes wig{from{translate:0 -5px;rotate:-4deg}to{translate:6px 5px;rotate:4deg}}
+.plank{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.7);left:var(--x);top:var(--y);
+  animation:drift var(--d) ease-in-out var(--dl) infinite alternate}
+@keyframes drift{from{transform:translate(0,0);opacity:.2}50%{opacity:.9}to{transform:translate(var(--dx),var(--dy));opacity:.3}}
+.crab{position:absolute;bottom:4%;left:0;width:clamp(52px,6vw,78px);animation:crabWalk 26s ease-in-out infinite}
+.crab svg{width:100%;display:block;animation:crabStep .35s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes crabWalk{0%{transform:translateX(6vw)}45%{transform:translateX(30vw)}50%{transform:translateX(30vw)}95%{transform:translateX(6vw)}100%{transform:translateX(6vw)}}
+@keyframes crabStep{from{rotate:-4deg;translate:0 0}to{rotate:4deg;translate:0 -3px}}
+.crab .claw{transform-box:fill-box;transform-origin:50% 100%;animation:snip 1.2s ease-in-out infinite alternate}
+.crab .claw.r{animation-delay:-.6s}
+@keyframes snip{from{rotate:-10deg}to{rotate:12deg}}
+.deco{position:absolute;bottom:var(--b);left:var(--x);width:var(--w)}
+.deco svg{width:100%;display:block}
+.deco.tw svg{animation:tw 3.5s ease-in-out var(--dl) infinite alternate}
+@keyframes tw{from{rotate:-8deg;scale:1}to{rotate:8deg;scale:1.08}}
+.spark{position:absolute;width:10px;height:10px;left:var(--x);bottom:var(--b);animation:spk 2.6s ease-in-out var(--dl) infinite}
+.spark::before,.spark::after{content:"";position:absolute;inset:4px 0;background:#fff;border-radius:2px}
+.spark::after{inset:0 4px}
+@keyframes spk{0%,60%,100%{opacity:0;scale:.3}75%{opacity:1;scale:1}}
+.stream .bub{bottom:12%}
+
 .swim{position:absolute;left:0;top:var(--y);width:var(--w);animation:swimR var(--d) linear var(--dl) infinite}
 .swim.l{animation-name:swimL}
 .swim img{width:100%;display:block;animation:bob 3s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px rgba(10,60,110,.25))}
@@ -153,8 +189,8 @@ span.muted{color:#86a2bd;font-size:13px}
 .target{position:absolute;inset:9%;border-radius:50%;display:grid;place-items:center;align-content:center;line-height:1;text-align:center;
   background:radial-gradient(circle at 34% 28%,#fff 0 14%,#e6fbff 30%,#b6ecfb 70%,#8fdcf5);border:4px solid var(--ink);
   box-shadow:0 7px 0 var(--ink),inset 0 -10px 24px rgba(29,143,207,.25)}
-.target::before{content:"";position:absolute;left:18%;top:12%;width:26%;height:16%;border-radius:50%;background:rgba(255,255,255,.85);rotate:-25deg}
-.target small{font-size:clamp(13px,1.8vh,17px);color:var(--sub);margin-bottom:4px}
+.target::before{content:"";position:absolute;left:18%;top:12%;width:26%;height:16%;border-radius:50%;background:rgba(255,255,255,.7);rotate:-25deg}
+.target small{font-size:clamp(13px,1.8vh,17px);color:var(--sub);margin-bottom:4px;position:relative;z-index:1}
 .target b{font:600 calc(var(--tw) * var(--fs,.34))/1 "num",sans-serif;color:var(--ink);letter-spacing:.01em;position:relative}
 .target-wrap.roll .target b{animation:roll .09s linear infinite}
 @keyframes roll{50%{translate:0 -4px;opacity:.7}}
@@ -296,6 +332,4 @@ span.muted{color:#86a2bd;font-size:13px}
   .target-wrap{--tw:clamp(120px,46vh,220px)}
   .num{--s:clamp(48px,16vh,80px)}
 }
-@media (prefers-reduced-motion:reduce){
-  .rays,.surface,.weed,.bub,.swim,.swim img,.jelly,.num,.s-head h1{animation:none!important}
-}
+
