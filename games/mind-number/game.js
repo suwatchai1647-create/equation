@@ -218,13 +218,25 @@
   }
   buildPad($("#secretPad"), secretKey, "ตกลง");
   $("#clearSecret").addEventListener("click", () => { secret = ""; renderSecret(); });
-  $("#randomSecret").addEventListener("click", () => {
-    const pool = "0123456789".split("");
-    secret = "";
-    while (secret.length < cfg.digits) {
-      const d = pool[(Math.random() * pool.length) | 0];
-      if (cfg.repeat || !secret.includes(d)) secret += d;
+  // สุ่มรหัสตามการตั้งค่า (จำนวนหลัก, ซ้ำได้หรือไม่)
+  function randomCode() {
+    let c = "";
+    while (c.length < cfg.digits) {
+      const d = String((Math.random() * 10) | 0);
+      if (cfg.repeat || !c.includes(d)) c += d;
     }
+    return c;
+  }
+  // เล่นเดี่ยว: สุ่มรหัสแล้วเริ่มทันที ผู้เล่นไม่เห็นรหัส
+  function soloStart() {
+    renderSetup();
+    secret = randomCode();
+    document.documentElement.style.setProperty("--n", cfg.digits);
+    startPlay(true);
+  }
+  $("#soloRandom").addEventListener("click", soloStart);
+  $("#randomSecret").addEventListener("click", () => {
+    secret = randomCode();
     renderSecret();
     $$("#secretBoxes .box").forEach((bx, i) => { bx.style.animationDelay = i * 60 + "ms"; bx.classList.add("pop"); });
     SFX.lock();
@@ -235,13 +247,13 @@
   const peekOff = () => sBoxes.classList.remove("peeking");
   peek.addEventListener("pointerdown", peekOn);
   ["pointerup", "pointerleave", "pointercancel", "blur"].forEach(ev => peek.addEventListener(ev, peekOff));
-  $("#startPlay").addEventListener("click", startPlay);
+  $("#startPlay").addEventListener("click", () => startPlay());
 
   /* ---------- เกม ---------- */
   let game = null;
-  function startPlay() {
+  function startPlay(solo) {
     if (secret.length !== cfg.digits) return;
-    game = { secret, cfg: { ...cfg }, guesses: [], cur: "", over: false, won: false };
+    game = { secret, cfg: { ...cfg }, guesses: [], cur: "", over: false, won: false, solo: solo === true };
     $("#rows").innerHTML = "";
     $("#puzzleBoxes").innerHTML = Array.from({ length: cfg.digits }, () => boxHTML("?", "q")).join("");
     $("#hintModeChip").textContent = `${cfg.digits} หลัก · คำใบ้${cfg.hint === "summary" ? "รวมท้ายแถว" : "ใต้แต่ละหลัก"}`;
@@ -389,7 +401,7 @@
       if (k < 1) requestAnimationFrame(step);
     })(performance.now());
   }
-  $("#again").addEventListener("click", () => { result.hidden = true; openSecret(); });
+  $("#again").addEventListener("click", () => { result.hidden = true; if (game && game.solo) soloStart(); else openSecret(); });
   $("#newSetup").addEventListener("click", () => { result.hidden = true; show("setup"); });
   $("#viewBoard").addEventListener("click", () => { result.hidden = true; });
   $("#restart").addEventListener("click", () => {
