@@ -94,8 +94,9 @@
       h += `<i class="bub" style="left:${rnd(2, 98).toFixed(1)}%;width:${z | 0}px;height:${z | 0}px;--d:${rnd(7, 15).toFixed(1)}s;--dl:${-rnd(0, 15).toFixed(1)}s;--wx:${rnd(-30, 30) | 0}px"></i>`;
     }
     B.innerHTML = h;
-    const S = $("#swimmers"), pics = ["whale", "dolphin", "turtle", "clownfish"];
-    h = pics.map((p, i) => `<div class="swim ${i % 2 ? "l" : ""}" style="--y:${(18 + i * 15 + rnd(-4, 4)).toFixed(1)}%;--w:${p === "whale" ? 150 : 90}px;--d:${rnd(28, 46).toFixed(0)}s;--dl:${-rnd(0, 40).toFixed(0)}s"><img src="../quick-eye/img/${p}.webp" alt=""></div>`).join("");
+    // ทิศที่รูปหันหน้าอยู่เดิม: r = หันขวา, l = หันซ้าย (กลับรูปเฉพาะเมื่อว่ายสวนทางกับทิศหน้า)
+    const S = $("#swimmers"), pics = ["whale", "dolphin", "turtle", "clownfish"], face = { whale: "r", dolphin: "l", turtle: "r", clownfish: "l" };
+    h = pics.map((p, i) => `<div class="swim ${i % 2 ? "l" : ""} ${(i % 2 ? "l" : "r") !== face[p] ? "flip" : ""}" style="--y:${(18 + i * 15 + rnd(-4, 4)).toFixed(1)}%;--w:${p === "whale" ? 150 : 90}px;--d:${rnd(28, 46).toFixed(0)}s;--dl:${-rnd(0, 40).toFixed(0)}s"><img src="../quick-eye/img/${p}.webp" alt=""></div>`).join("");
     h += `<div class="jelly" style="--x:6%;--y:30%;--w:70px;--dl:-2s"><img src="../quick-eye/img/jellyfish.webp" alt=""></div>`;
     h += `<div class="jelly" style="--x:86%;--y:52%;--w:56px;--dl:-5s"><img src="../quick-eye/img/jellyfish.webp" alt=""></div>`;
     // ฝูงปลาเล็กหลากสี
@@ -203,7 +204,7 @@
 
   function start() {
     G = { i: 0, total: cfg.qs, list: [], phase: "idle", left: 0, used: 0, last: 0, paused: false, lastSec: -1, ops: opsOf() };
-    sSetup.hidden = true; sPlay.hidden = false; scrollTo(0, 0);
+    sSetup.hidden = true; sPlay.hidden = false; scrollTo(0, 0); document.body.classList.add("playing");
     $("#qAll").textContent = G.total ? `/ ${G.total}` : "";
     $("#opsRow").innerHTML = `<em>ใช้ได้</em><span>+</span><span>−</span><span>×</span><span>÷</span><span>( )</span>`
       + (G.ops["^"] ? `<span>a<sup>n</sup></span>` : "") + (G.ops.r ? `<span>√</span>` : "") + (G.ops["!"] ? `<span>n!</span>` : "");
@@ -380,7 +381,7 @@
   function toSetup() {
     cancelAnimationFrame(raf); G = null;
     $("#vignette").classList.remove("on"); closeGuide();
-    sPlay.hidden = true; sSetup.hidden = false; scrollTo(0, 0); check();
+    sPlay.hidden = true; sSetup.hidden = false; scrollTo(0, 0); document.body.classList.remove("playing"); check();
   }
   // คีย์ลัด: เว้นวรรค = ตอบได้แล้ว, Enter = ข้อต่อไป, H = เฉลย, P = หยุด, Esc = ปิดหน้าต่าง
   document.addEventListener("keydown", e => {

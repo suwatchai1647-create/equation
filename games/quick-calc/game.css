@@ -78,7 +78,7 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
 .swim{position:absolute;left:0;top:var(--y);width:var(--w);animation:swimR var(--d) linear var(--dl) infinite}
 .swim.l{animation-name:swimL}
 .swim img{width:100%;display:block;animation:bob 3s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px rgba(10,60,110,.25))}
-.swim.l img{transform:scaleX(-1)}
+.swim.flip img{transform:scaleX(-1)}
 @keyframes swimR{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
 @keyframes swimL{from{transform:translateX(130vw)}to{transform:translateX(-30vw)}}
 @keyframes bob{from{translate:0 -8px;rotate:-3deg}to{translate:0 8px;rotate:3deg}}
@@ -194,7 +194,7 @@ span.muted{color:#86a2bd;font-size:13px}
 .target b{font:600 calc(var(--tw) * var(--fs,.34))/1 "num",sans-serif;color:var(--ink);letter-spacing:.01em;position:relative}
 .target-wrap.roll .target b{animation:roll .09s linear infinite}
 @keyframes roll{50%{translate:0 -4px;opacity:.7}}
-.state-badge{position:absolute;left:50%;bottom:-6%;translate:-50% 0;z-index:3;white-space:nowrap;border:var(--line);border-radius:999px;padding:5px 18px;font-size:clamp(16px,2.4vh,22px);box-shadow:0 4px 0 var(--ink);
+.state-badge{position:absolute;left:50%;top:-7%;translate:-50% 0;z-index:3;white-space:nowrap;border:var(--line);border-radius:999px;padding:5px 18px;font-size:clamp(16px,2.4vh,22px);box-shadow:0 4px 0 var(--ink);
   animation:badgeIn .5s var(--spring) both}
 .state-badge.ok{background:#b8f2de}.state-badge.to{background:#ffd2cb}
 @keyframes badgeIn{from{transform:scale(0) rotate(-12deg)}}
@@ -237,7 +237,7 @@ span.muted{color:#86a2bd;font-size:13px}
 .paused small{opacity:.9}
 @keyframes fade{from{opacity:0}}
 
-.actions{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap;padding-top:8px}
+.actions{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:nowrap;justify-self:center;width:max-content;max-width:100%;margin-top:8px;padding:10px 14px 14px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:var(--line);border-radius:30px;box-shadow:0 5px 0 var(--ink);position:relative;z-index:2}
 .act{border:var(--line);border-radius:999px;height:clamp(50px,7vh,60px);padding:0 22px;font-size:clamp(16px,2.2vh,20px);line-height:1;box-shadow:0 5px 0 var(--ink);white-space:nowrap;
   display:flex;align-items:center;gap:8px;transition:transform .2s var(--spring),box-shadow .12s,opacity .2s}
 .act:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
@@ -248,10 +248,10 @@ span.muted{color:#86a2bd;font-size:13px}
 .actions .act:disabled{background:#dfeaf2;color:#8aa3b8;text-shadow:none;cursor:not-allowed;transform:none;box-shadow:0 3px 0 #7d9bb4;border-color:#7d9bb4;animation:none}
 .act.glow{animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{transform:translateY(-3px) scale(1.04)}}
-.ic{width:18px;height:18px;position:relative;display:inline-block}
+.ic{width:18px;height:18px;flex:none;position:relative;display:inline-block}
 .ic.pause::before,.ic.pause::after{content:"";position:absolute;top:1px;bottom:1px;width:5px;border-radius:2px;background:var(--ink)}
 .ic.pause::before{left:2px}.ic.pause::after{right:2px}
-.ic.play{width:0;height:0;border-left:15px solid var(--ink);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.ic.play{background:var(--ink);clip-path:polygon(12% 0,100% 50%,12% 100%);border-radius:2px}
 
 /* ================= หน้าต่าง ================= */
 .modal-wrap{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,50,90,.45);animation:fade .25s both}
@@ -318,7 +318,7 @@ span.muted{color:#86a2bd;font-size:13px}
   .seg button{font-size:15px;padding:8px 4px}
 }
 @media (max-width:520px){
-  .actions{gap:6px;flex-wrap:wrap}
+  .actions{gap:8px;flex-wrap:wrap;width:100%;padding:8px 8px 12px;border-radius:24px}
   .act{padding:0 14px;font-size:15px;height:48px}
   .act.main{padding:0 20px;font-size:17px;order:-1;flex-basis:100%;justify-content:center}
   .act.ghost #pauseTxt{display:none}
@@ -328,8 +328,26 @@ span.muted{color:#86a2bd;font-size:13px}
 @media (max-height:560px) and (orientation:landscape){
   .play{grid-template-columns:1fr auto;grid-template-rows:auto 1fr}
   .topbar{grid-column:1/3}
-  .actions{flex-direction:column;justify-content:center;padding:0 0 0 8px}
-  .target-wrap{--tw:clamp(120px,46vh,220px)}
-  .num{--s:clamp(48px,16vh,80px)}
+  .actions{flex-direction:column;justify-content:center;align-self:center;margin:0 0 0 8px;padding:10px}
+  .target-wrap{--tw:clamp(110px,40vh,210px)}
+  .num{--s:clamp(44px,14vh,76px)}
+  .nums-label{display:none}
+  .stage{gap:6px}
 }
 
+
+/* ระหว่างเล่น ให้ฉากหลังเคลื่อนที่ช้าลง ไม่แย่งสายตา */
+body.playing .swim,body.playing .far,body.playing .school{animation-duration:calc(var(--d) * 2.2)}
+body.playing .bub{animation-duration:calc(var(--d) * 2)}
+body.playing .plank{animation-duration:calc(var(--d) * 2)}
+body.playing .weed{animation-duration:9s}
+body.playing .fishy{animation-duration:3.2s}
+body.playing .swim img{animation-duration:6s}
+body.playing .jelly{animation-duration:14s}
+body.playing .crab{animation-duration:60s}
+body.playing .crab svg{animation-duration:.7s}
+body.playing .crab .claw{animation-duration:2.4s}
+body.playing .caustic{animation-duration:28s}
+body.playing .rays{animation-duration:24s}
+body.playing .surface{animation-duration:18s}
+body.playing .deco.tw svg{animation-duration:7s}
