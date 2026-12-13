@@ -359,6 +359,7 @@
     else if (game.guesses.length >= c.maxGuess) { game.over = true; }
     renderPlay();
     bump("#sTurn"); bump("#sPts");
+    if (game.won) setTimeout(() => celebrate(row), settle);
     if (game.over) {
       setTimeout(() => { revealPuzzle(); }, settle);
       setTimeout(() => showResult(), settle + nBox * 110 + 700);
@@ -389,7 +390,7 @@
     countUp($("#resScore"), pts);
     $("#resOf").textContent = `/ ${c.fullScore} คะแนน`;
     result.hidden = false;
-    if (game.won) { confetti(); SFX.win(); } else SFX.lose();
+    if (game.won) confetti(); else SFX.lose();
   }
   function countUp(el, to) {
     const dur = Math.min(1200, 300 + to * 30), t0 = performance.now() + 350;
@@ -434,6 +435,52 @@
     if (screen === "secret") { e.preventDefault(); secretKey(k); }
     else if (screen === "play") { e.preventDefault(); guessKey(k); }
   });
+
+  /* ---------- ฉลองทันทีที่ทายถูก: แถวเป็นสีทอง ป้าย "ถูกต้อง!" วงแสง และพลุกระดาษจากสองมุม ---------- */
+  function celebrate(row) {
+    SFX.win();
+    row.classList.add("win");
+    row.querySelectorAll(".box").forEach((bx, i) => {
+      bx.classList.add("hit");
+      bx.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-14px) scale(1.12)" }, { transform: "translateY(0) scale(1)" }],
+        { duration: 520, delay: i * 90, easing: "cubic-bezier(.3,1.6,.5,1)" });
+    });
+    const fx = $("#fx"), r = row.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    // วงแสงขยายออกจากแถวที่ทายถูก
+    for (let k = 0; k < 3; k++) {
+      const ring = document.createElement("i");
+      ring.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(255,217,138,.9);box-shadow:0 0 30px rgba(255,207,110,.7)`;
+      fx.appendChild(ring);
+      ring.animate([{ transform: "scale(.2)", opacity: 1 }, { transform: "scale(5)", opacity: 0 }], { duration: 1100, delay: k * 180, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }).onfinish = () => ring.remove();
+    }
+    // ประกายดาวรอบแถว
+    for (let k = 0; k < 16; k++) {
+      const st = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 160, z = 8 + Math.random() * 12;
+      st.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${z}px;height:${z}px;margin:${-z / 2}px 0 0 ${-z / 2}px;background:#ffe8b0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 6px #ffcf6e)`;
+      fx.appendChild(st);
+      st.animate([{ transform: "translate(0,0) scale(.3) rotate(0)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(1) rotate(180deg)`, opacity: 1, offset: .6 },
+        { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d * 1.2 + 30}px) scale(.4) rotate(260deg)`, opacity: 0 }], { duration: 1200, easing: "ease-out" }).onfinish = () => st.remove();
+    }
+    // ป้าย "ถูกต้อง!"
+    const b = document.createElement("div");
+    b.textContent = "ถูกต้อง!";
+    b.style.cssText = `position:fixed;left:50%;top:${Math.max(70, Math.min(innerHeight - 80, cy - 90))}px;translate:-50% 0;font-size:clamp(40px,8vw,76px);line-height:1.2;color:#ffe8b0;white-space:nowrap;`
+      + `text-shadow:0 0 24px rgba(255,207,110,.9),0 4px 0 #8a5a12;-webkit-text-stroke:1.5px #8a5a12;padding:0 .2em`;
+    fx.appendChild(b);
+    b.animate([{ transform: "scale(0) rotate(-10deg)", opacity: 0 }, { transform: "scale(1.2) rotate(3deg)", opacity: 1, offset: .25 }, { transform: "scale(1) rotate(-2deg)", offset: .4 },
+      { transform: "scale(1) rotate(-2deg)", opacity: 1, offset: .82 }, { transform: "scale(.9) translateY(-30px)", opacity: 0 }], { duration: 1700, easing: "ease-out" }).onfinish = () => b.remove();
+    // พลุกระดาษยิงจากมุมล่างซ้ายและขวา
+    const C = ["#ffd98a", "#f5b04a", "#5ee7ff", "#a68bff", "#ffffff", "#ff8fb8"];
+    for (let i = 0; i < 80; i++) {
+      const el = document.createElement("i"), left = i % 2 === 0, x0 = left ? -10 : innerWidth + 10, y0 = innerHeight * .9;
+      el.style.cssText = `position:fixed;left:${x0}px;top:${y0}px;width:${7 + Math.random() * 5}px;height:${10 + Math.random() * 6}px;border-radius:2px;background:${C[i % C.length]}`;
+      fx.appendChild(el);
+      const vx = (left ? 1 : -1) * (innerWidth * (.15 + Math.random() * .4)), up = innerHeight * (.45 + Math.random() * .4), rot = Math.random() * 900;
+      el.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${vx * .7}px,${-up}px) rotate(${rot / 2}deg)`, opacity: 1, offset: .45 },
+        { transform: `translate(${vx}px,${-up * .3 + innerHeight * .3}px) rotate(${rot}deg)`, opacity: 0 }],
+        { duration: 1800 + Math.random() * 900, delay: Math.random() * 250, easing: "cubic-bezier(.2,.7,.4,1)", fill: "backwards" }).onfinish = () => el.remove();
+    }
+  }
 
   /* ---------- คอนเฟตตีเมื่อทายถูก ---------- */
   function confetti() {
