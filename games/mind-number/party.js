@@ -113,7 +113,8 @@
     return { mark, exact: mark.filter(m => m === 2).length, near: mark.filter(m => m === 1).length };
   }
   function buildPad(el, onKey, okLabel) {
-    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"];
+    const keys = okLabel ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"]
+      : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"];
     el.innerHTML = keys.map(k => k === "del" ? `<button type="button" class="key del" data-k="del" aria-label="ลบ">ลบ</button>`
       : k === "ok" ? `<button type="button" class="key ok" data-k="ok">${okLabel}</button>`
       : `<button type="button" class="key" data-k="${k}">${k}</button>`).join("");

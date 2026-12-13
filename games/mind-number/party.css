@@ -171,7 +171,7 @@
   .lobby,.live{grid-template-columns:1fr}
   .live-top{gap:14px}
   .live-top #endBtn{margin-left:0;width:100%}
-  .keypad.kp-mini{grid-template-columns:repeat(5,1fr)}
+  .keypad.kp-mini{grid-template-columns:repeat(6,1fr)}
   .podium{height:48vh}
 }
 @media (max-width:520px){
