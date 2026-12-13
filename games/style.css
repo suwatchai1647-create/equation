@@ -419,3 +419,11 @@ button.pill:active{transform:scale(.95)}
 .gpv-dots{display:flex;justify-content:center;gap:6px;padding-bottom:2px}
 .gpv-dots i{width:6px;height:6px;border-radius:99px;background:rgba(143,125,255,.3);transition:width .3s,background .3s}
 .gpv-dots i.on{width:18px;background:linear-gradient(90deg,#8f7dff,#ff8cc2)}
+
+/* มาสคอต: เผื่อพื้นที่รอบตัว (viewBox -28 -28 188 188) ไม่ให้ป้าย π โดนตัดขอบตอนกระโดดบนมือถือ
+   แล้วขยายกลับด้วย scale ให้ขนาดบนจอเท่าเดิม (188/132) */
+.mascot,.hero-mascot,.empty-mascot,.logo-icon{scale:1.4242}
+.mascot{filter:drop-shadow(0 11px 14px rgba(130,100,220,.3))}
+.hero-mascot{filter:drop-shadow(0 7px 11px rgba(130,100,220,.25))}
+.empty-mascot{filter:drop-shadow(0 8px 13px rgba(130,100,220,.25))}
+.logo-icon{filter:drop-shadow(0 3px 6px rgba(130,100,220,.25))}
