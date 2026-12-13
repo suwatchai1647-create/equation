@@ -13,7 +13,7 @@
   let cfg = { ...DEF };
   try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("kp-qe-cfg") || "{}") }; } catch (e) { /* ใช้ค่าเริ่มต้น */ }
   const save = () => { try { localStorage.setItem("kp-qe-cfg", JSON.stringify(cfg)); } catch (e) { /* ข้าม */ } };
-  const defName = (t) => cfg.mode === "duo" ? (t === "a" ? "ผู้เล่นแดง" : "ผู้เล่นฟ้า") : (t === "a" ? "ทีมแดง" : "ทีมฟ้า");
+  const defName = (t) => t === "a" ? "Team Red" : "Team Blue";
   const nameOf = t => (t === "a" ? cfg.nameA : cfg.nameB).trim() || defName(t);
 
   /* ---------- เสียงน่ารัก (สังเคราะห์สด ถ้าเล่นไม่ได้ก็เงียบไป ไม่กระทบเกม) ---------- */
@@ -229,6 +229,22 @@
     box.innerHTML = h;
   }
   sprinkle($("#decoSetup"), 26, .16);
+  // ธงราวสีพาสเทลด้านบนหน้าเล่น (2 ช่วง ห้อยโค้งลง)
+  function bunting() {
+    const box = $("#bunting"); if (!box) return;
+    const W = Math.max(box.clientWidth, 300), half = W / 2, cols = ["#ffb3c1", "#ffe38f", "#a3e8c8", "#9fd3ff", "#c9b6ff"];
+    const seg = (x0, k) => {
+      const n = Math.max(4, Math.round(half / 64));
+      let f = "";
+      for (let i = 0; i < n; i++) {
+        const t = (i + .5) / n, x = x0 + t * half, y = 5 + 28 * 4 * t * (1 - t);
+        f += `<path class="flag" style="animation-delay:${(-i * .3).toFixed(1)}s" d="M${(x - 16).toFixed(1)} ${y.toFixed(1)} L${(x + 16).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y + 30).toFixed(1)} Z" fill="${cols[(i + k * 2) % cols.length]}" stroke="#3b3858" stroke-width="2.5" stroke-linejoin="round"/>`;
+      }
+      return `<path d="M${x0} 3 Q${x0 + half / 2} ${3 + 56} ${x0 + half} 3" fill="none" stroke="#3b3858" stroke-width="2.5"/>` + f;
+    };
+    box.innerHTML = `<svg width="${W}" height="70" viewBox="0 0 ${W} 70" style="left:0">${seg(0, 0)}${seg(half, 1)}</svg>`;
+  }
+  addEventListener("resize", () => { if (!sPlay.hidden) bunting(); });
   sprinkle($("#decoPlay"), 22, .13);
 
   function demo() {
@@ -251,6 +267,7 @@
     preload(SYMS);
     const use = cfg.cards ? Math.min(cfg.cards, deck.length) : deck.length;
     G = { deck: deck.slice(0, use), a: null, b: null, ageA: 0, ageB: 0, cnt: { a: 0, b: 0 }, frozen: { a: 0, b: 0 }, busy: false, over: false, turn: 0 };
+    requestAnimationFrame(bunting);
     G.a = G.deck.shift(); G.b = G.deck.shift(); G.ageA = 0; G.ageB = 1;
     sPlay.classList.toggle("duo", cfg.mode === "duo");
     $("#tA").textContent = $("#barNameA").textContent = nameOf("a");
@@ -306,7 +323,13 @@
     $("#cardA").classList.add("dim"); $("#cardB").classList.add("dim");
     SFX.correct();
     burst(sym, team);
+    shock(sym, team);
+    hearts(sym, team);
     floatText(sym, "เจอแล้ว!");
+    flashHalf(team);
+    // คอมโบ: ฝ่ายเดิมได้การ์ดติดกัน
+    G.streak = G.streak && G.streak.t === team ? { t: team, n: G.streak.n + 1 } : { t: team, n: 1 };
+    if (G.streak.n >= 2) setTimeout(() => combo(team, G.streak.n), 250);
     msg(team, "เก่งมาก! ได้การ์ด 1 ใบ");
     msg(team === "a" ? "b" : "a", "อีกนิดเดียว สู้ต่อ!");
     // คืนสถานะหยุดของทั้งสองฝ่ายเมื่อขึ้นรอบใหม่
@@ -314,12 +337,15 @@
       // การ์ดที่อยู่บนโต๊ะนานกว่าจะถูกเก็บไป
       const take = G.ageA <= G.ageB ? "a" : "b";
       flyTo(take, team);
+      plusOne(take, team);
       G.cnt[team]++;
       SFX.whoosh();
       setTimeout(() => {
         updateBar();
         const pile = $(team === "a" ? "#pileA" : "#pileB"), tb = $(team === "a" ? "#barA" : "#barB");
         [pile, tb].forEach(el => { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); });
+        const sd = $(team === "a" ? "#sideA" : "#sideB"); sd.classList.remove("cheer"); void sd.offsetWidth; sd.classList.add("cheer");
+        burst(pile, team, 10);
         if (!G.deck.length) return finish();
         G.turn++;
         if (take === "a") { G.a = G.deck.shift(); G.ageA = G.turn + 1; } else { G.b = G.deck.shift(); G.ageB = G.turn + 1; }
@@ -348,6 +374,13 @@
     clone.animate([{ transform: "none" }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) rotate(${team === "a" ? -90 : 90}deg) scale(${(1 + sc) / 2})`, offset: .55 },
       { transform: `translate(${dx}px,${dy}px) rotate(${team === "a" ? -200 : 200}deg) scale(${sc})`, opacity: .2 }],
       { duration: 520, easing: "cubic-bezier(.5,0,.4,1)" }).onfinish = () => clone.remove();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, C = TEAM_C[team];
+    for (let i = 1; i <= 9; i++) setTimeout(() => {
+      const t = i / 10, x = cx + dx * t, y = cy + dy * t - 160 * t * (1 - t);
+      const s = document.createElement("i"); s.className = "trail"; s.style.left = x + "px"; s.style.top = y + "px"; s.style.background = C[i % C.length];
+      document.body.appendChild(s);
+      s.animate([{ transform: "scale(1.6) rotate(0)", opacity: 1 }, { transform: `scale(0) rotate(180deg) translateY(${rnd(10, 30)}px)`, opacity: 0 }], { duration: 600, easing: "ease-out" }).onfinish = () => s.remove();
+    }, i * 48);
   }
 
   /* ---------- จบเกม ---------- */
@@ -377,10 +410,11 @@
   $("#startBtn").addEventListener("click", () => { cfg.nameA = inA.value; cfg.nameB = inB.value; save(); start(); });
 
   /* ---------- เอฟเฟกต์ ---------- */
-  function burst(el, team) {
+  const TEAM_C = { a: ["#ff8fa3", "#ffd36b", "#ffb3c1", "#c9b6ff"], b: ["#7cc0ff", "#ffd36b", "#a3e8c8", "#c9b6ff"] };
+  function burst(el, team, n = 16) {
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const C = team === "a" ? ["#ff6b6b", "#ffd84d", "#ff9fb2"] : ["#3fa7f5", "#ffd84d", "#5fd3a5"];
-    for (let i = 0; i < 14; i++) {
+    const C = TEAM_C[team];
+    for (let i = 0; i < n; i++) {
       const s = document.createElement("i"); s.className = "star"; s.textContent = "★"; s.style.color = C[i % C.length];
       s.style.left = cx + "px"; s.style.top = cy + "px"; s.style.webkitTextStroke = "1.5px #2d3047";
       document.body.appendChild(s);
@@ -388,6 +422,51 @@
       s.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * dist}px),calc(-50% + ${Math.sin(a) * dist}px)) scale(1.2) rotate(${rnd(-180, 180)}deg)`, opacity: 0 }],
         { duration: rnd(600, 900), easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => s.remove();
     }
+  }
+  // วงคลื่นกระจายออกจากภาพที่แตะถูก
+  function shock(el, team) {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    [0, 140].forEach((dl, k) => {
+      const s = document.createElement("i"); s.className = "shock";
+      s.style.cssText = `left:${cx}px;top:${cy}px;width:40px;height:40px;--c:${TEAM_C[team][k]}`;
+      document.body.appendChild(s);
+      s.animate([{ width: "40px", height: "40px", opacity: 1, borderWidth: "8px" }, { width: "300px", height: "300px", opacity: 0, borderWidth: "1px" }],
+        { duration: 750, delay: dl, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }).onfinish = () => s.remove();
+    });
+  }
+  // หัวใจลอยขึ้น
+  function hearts(el, team) {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 6; i++) {
+      const h = document.createElement("i"); h.className = "heart";
+      h.style.cssText = `left:${cx + rnd(-40, 40)}px;top:${cy}px;--c:${TEAM_C[team][i % 2 ? 0 : 3]}`;
+      document.body.appendChild(h);
+      h.animate([{ transform: "scale(0)", opacity: 1 }, { transform: `translate(${rnd(-30, 30)}px,-40px) scale(1.3)`, opacity: 1, offset: .35 }, { transform: `translate(${rnd(-50, 50)}px,-${rnd(110, 170)}px) scale(.9) rotate(${rnd(-30, 30)}deg)`, opacity: 0 }],
+        { duration: rnd(1000, 1400), delay: i * 60, easing: "ease-out", fill: "backwards" }).onfinish = () => h.remove();
+    }
+  }
+  // ครึ่งจอของฝ่ายที่ได้ สว่างวาบ
+  function flashHalf(team) {
+    const h = $(team === "a" ? ".half-a" : ".half-b"); h.classList.remove("flash"); void h.offsetWidth; h.classList.add("flash");
+  }
+  // +1 ลอยตามการ์ดไปที่กอง
+  function plusOne(slot, team) {
+    const s = $(slot === "a" ? "#cardA" : "#cardB").getBoundingClientRect(), d = $(team === "a" ? "#pileA" : "#pileB").getBoundingClientRect();
+    const t = document.createElement("div"); t.className = "plus1"; t.textContent = "+1"; t.style.setProperty("--c", TEAM_C[team][0]);
+    const x0 = s.left + s.width / 2, y0 = s.top + s.height / 2, x1 = d.left + d.width / 2, y1 = d.top - 10;
+    t.style.left = x0 + "px"; t.style.top = y0 + "px"; document.body.appendChild(t);
+    t.animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.5)", opacity: 1, offset: .25 },
+      { transform: `translate(${x1 - x0}px,${y1 - y0}px) scale(1.1)`, opacity: 1, offset: .8 }, { transform: `translate(${x1 - x0}px,${y1 - y0 - 30}px) scale(.8)`, opacity: 0 }],
+      { duration: 1000, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = () => t.remove();
+  }
+  // ป้ายคอมโบ
+  function combo(team, n) {
+    const d = $(team === "a" ? "#cardA" : "#cardB").getBoundingClientRect(), t = document.createElement("div");
+    t.className = "combo"; t.textContent = `ติดกัน ${n} ใบ!`;
+    t.style.left = Math.min(Math.max(d.left + d.width / 2, 140), innerWidth - 140) + "px"; t.style.top = Math.max(d.top + 10, 40) + "px";
+    document.body.appendChild(t); SFX.pick();
+    t.animate([{ transform: "scale(0) rotate(-20deg)" }, { transform: "scale(1.2) rotate(6deg)", offset: .3 }, { transform: "scale(1) rotate(-3deg)", offset: .5 }, { transform: "scale(1) rotate(-3deg)", opacity: 1, offset: .85 }, { transform: "scale(.8) translateY(-20px)", opacity: 0 }],
+      { duration: 1500, easing: "ease-out" }).onfinish = () => t.remove();
   }
   function floatText(el, text) {
     const r = el.getBoundingClientRect(), t = document.createElement("div");

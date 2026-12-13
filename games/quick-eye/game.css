@@ -256,7 +256,7 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
 /* ================= ตกแต่ง: ภาพจางๆ ลอยเบาๆ บนพื้นหลัง ================= */
 .deco{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .play .deco{position:absolute;z-index:0}
-.play>*:not(.half):not(.deco){z-index:1}
+.play>.side,.play>.table,.play>.bar{z-index:1}
 .play .half{z-index:-1}
 .deco i{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);opacity:var(--o);
   background:center/contain no-repeat;filter:saturate(.75);rotate:var(--r);animation:drift var(--d) ease-in-out var(--dl) infinite alternate}
@@ -304,3 +304,75 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
 @keyframes sway{50%{rotate:1.2deg;translate:0 -3px}}
 .duo .slot-b{animation:none}
 @media (prefers-reduced-motion:reduce){.deco i,.slot,.s-head h1 span{animation:none!important}}
+
+/* ================= ฟอนต์หัวเกม/ชื่อทีม (Fredoka, OFL) ================= */
+@font-face{font-family:"fun";src:url(../../fonts/fredoka-latin-600-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+.s-head h1,.who .tname,.tally .tn,.tally b,.deck b,.pile b,.sc span,.sc b,.float-txt,.combo{font-family:"fun","qe",sans-serif}
+.s-head h1{font-size:clamp(40px,8vw,64px);letter-spacing:.02em;-webkit-text-stroke:7px var(--ink);line-height:1.1}
+.s-head h1 .c3{color:#ffe38f}
+.s-head h1 span{transform-origin:50% 100%}
+@keyframes hop{0%,60%,100%{translate:0 0;scale:1}68%{translate:0 -9px;scale:1.04 .96}76%{translate:0 0;scale:1.06 .92}84%{scale:1}}
+
+/* แถบล่าง: ตัวเลขและคำว่า ใบ วางบนเส้นฐานเดียวกัน ไม่ตก */
+.tally{height:auto;min-height:42px;align-items:baseline;padding:0 14px}
+.tally .dot{align-self:center}
+.tally .tn,.tally b,.tally small{line-height:42px}
+.tally b{font-size:24px}
+.deck{align-items:baseline}
+.deck .deck-ico{align-self:center}
+.deck b{font-size:22px}
+
+/* ================= พื้นหลังหน้าเล่น ================= */
+/* แสงรัศมีหมุนช้าๆ หลังการ์ด */
+.slot::before{content:"";position:absolute;inset:-24%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,var(--ray) 0 9deg,transparent 9deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 36%,transparent 70%);mask:radial-gradient(circle,#000 36%,transparent 70%);
+  animation:raySpin 60s linear infinite}
+.slot::after{content:"";position:absolute;inset:-8%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 70%)}
+.slot-a{--ray:rgba(255,143,163,.28)}.slot-b{--ray:rgba(124,192,255,.3)}
+.slot-b::before{animation-direction:reverse}
+@keyframes raySpin{to{rotate:360deg}}
+/* เส้นแบ่งกลางเป็นลอนคลื่น */
+.divider{position:absolute;z-index:0;pointer-events:none;top:0;bottom:0;left:50%;width:26px;translate:-50% 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='40'%3E%3Cpath d='M13 0 Q25 10 13 20 T13 40' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='30' r='2.4' fill='%23c9b6ff'/%3E%3Ccircle cx='22' cy='10' r='2.4' fill='%23ffd36b'/%3E%3C/svg%3E") 0 0/26px 40px repeat-y;
+  animation:waveMove 3s linear infinite}
+@keyframes waveMove{to{background-position:0 40px}}
+/* ธงราวด้านบน */
+.bunting{position:absolute;z-index:0;left:0;right:0;top:0;height:70px;pointer-events:none}
+.bunting svg{position:absolute;top:0;height:100%;overflow:visible}
+.bunting .flag{transform-box:fill-box;transform-origin:50% 0;animation:flagSwing 2.6s ease-in-out infinite alternate}
+@keyframes flagSwing{from{rotate:-5deg}to{rotate:5deg}}
+/* เมฆนุ่มๆ มุมจอ */
+.cloud{position:absolute;z-index:0;pointer-events:none;width:180px;height:70px;border-radius:999px;background:rgba(255,255,255,.75);
+  filter:drop-shadow(0 4px 0 rgba(185,163,255,.18));animation:cloudFloat 14s ease-in-out infinite alternate}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud::before{width:80px;height:80px;left:26px;top:-38px}.cloud::after{width:60px;height:60px;left:88px;top:-26px}
+.cloud.c1{left:-30px;bottom:18%}.cloud.c2{right:-40px;top:22%;scale:.8;animation-delay:-7s}
+@keyframes cloudFloat{to{translate:40px 0}}
+
+@media (orientation:portrait){
+  .divider{top:50%;left:0;right:0;bottom:auto;width:auto;height:26px;translate:0 -50%;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='26'%3E%3Cpath d='M0 13 Q10 1 20 13 T40 13' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='22' r='2.4' fill='%23c9b6ff'/%3E%3Ccircle cx='10' cy='4' r='2.4' fill='%23ffd36b'/%3E%3C/svg%3E") 0 0/40px 26px repeat-x;
+    animation-name:waveMoveX}
+  .bunting{display:none}
+  .cloud{width:120px;height:46px}.cloud::before{width:54px;height:54px;left:18px;top:-26px}.cloud::after{width:40px;height:40px;left:58px;top:-18px}
+}
+@keyframes waveMoveX{to{background-position:40px 0}}
+
+/* ================= เอฟเฟกต์ตอนได้การ์ด ================= */
+.shock{position:fixed;z-index:44;pointer-events:none;border-radius:50%;border:6px solid var(--c);translate:-50% -50%}
+.side.cheer .pile{animation:cheer .8s var(--spring)}
+@keyframes cheer{30%{transform:scale(1.25) rotate(-8deg)}60%{transform:scale(.95) rotate(4deg)}}
+.half.flash::before{content:"";position:absolute;inset:0;background:#fff;animation:halfFlash .7s ease-out forwards}
+@keyframes halfFlash{from{opacity:.75}to{opacity:0}}
+.plus1{position:fixed;z-index:47;pointer-events:none;font-family:"fun","qe",sans-serif;font-size:42px;line-height:1;color:var(--c);
+  -webkit-text-stroke:6px var(--ink);paint-order:stroke fill;translate:-50% -50%}
+.combo{position:fixed;z-index:47;pointer-events:none;font-size:clamp(24px,3.4vw,38px);line-height:1.2;color:#fff;padding:6px 18px;border-radius:999px;
+  background:linear-gradient(90deg,#ffb3c1,#c9b6ff,#9fd3ff);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);translate:-50% -50%;white-space:nowrap;
+  text-shadow:0 2px 0 rgba(59,56,88,.35)}
+.trail{position:fixed;z-index:39;pointer-events:none;width:12px;height:12px;translate:-50% -50%;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.heart{position:fixed;z-index:45;pointer-events:none;width:18px;height:18px;translate:-50% -50%}
+.heart::before{content:"";position:absolute;inset:0;background:var(--c);
+  clip-path:path("M9 16.5C3 12.4 0 9.2 0 5.6 0 2.6 2.3.5 5 .5c1.7 0 3.1.9 4 2.2C9.9 1.4 11.3.5 13 .5c2.7 0 5 2.1 5 5.1 0 3.6-3 6.8-9 10.9Z")}
