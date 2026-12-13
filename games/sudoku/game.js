@@ -212,7 +212,7 @@
     $("#pauseCover").hidden = true; boardEl.classList.remove("win-glow"); boardEl.style.visibility = "";
     $(".side").classList.remove("revealed"); $("#afterBox").hidden = true;
     ["#winBox", "#loseBox", "#confirmBox"].forEach(s => { $(s).hidden = true; });
-    say(pick(["แตะช่องว่าง แล้วเลือกตัวเลข", "เริ่มจากแถวที่มีตัวเลขเยอะ ๆ ก่อนนะ", "ลองหาเลขที่ขาดไปในแต่ละกล่องดู"]));
+    say(pick(["แตะช่องว่าง\nแล้วเลือกตัวเลข", "เริ่มจากแถว\nที่มีเลขเยอะก่อนนะ", "ลองหาเลขที่ขาด\nในแต่ละกล่องดู"]));
     // เลือกช่องว่างช่องแรกไว้ให้เลย
     select(G.val.findIndex(v => !v));
     sSetup.hidden = true; sPlay.hidden = false; document.body.classList.add("playing");
@@ -297,7 +297,7 @@
     if (!G || G.over || G.paused) return;
     const i = G.sel;
     if (i < 0) { say("แตะเลือกช่องก่อนนะ"); return; }
-    if (G.val[i]) { say(G.puzzle[i] ? "ช่องนี้เป็นโจทย์ เปลี่ยนไม่ได้" : "ช่องนี้ใส่ถูกแล้ว"); SFX.tap(); return; }
+    if (G.val[i]) { say(G.puzzle[i] ? "ช่องนี้เป็นโจทย์\nเปลี่ยนไม่ได้" : "ช่องนี้ใส่ถูกแล้ว"); SFX.tap(); return; }
     if (G.noteMode) {
       G.hist.push({ i, val: 0, notes: G.notes[i], peers: [] });
       G.notes[i] ^= 1 << d; drawCell(i); paint(); SFX.note();
@@ -331,7 +331,7 @@
       });
       setTimeout(SFX.group, 120);
       const name = { row: "แถว", col: "คอลัมน์", box: "กล่อง" };
-      say(`ครบ${done.map(x => name[x[0]]).join(" และ ")}แล้ว เยี่ยมมาก!`);
+      say(done.length === 3 ? "ครบทั้งแถว คอลัมน์\nและกล่องเลย! เก่งมาก" : `ครบ${done.map(x => name[x[0]]).join("และ")}แล้ว\nเยี่ยมมาก!`);
       buddy("happy");
     } else if (!hint && Math.random() < .22) {
       say(pick(["ถูกต้อง!", "เก่งจัง!", "แม่นมาก!", "ใช่เลย!", "ไปต่อเลย!"])); buddy("happy");
@@ -363,7 +363,7 @@
     }
     buddy("oops");
     const left = 3 - G.mistakes;
-    say(left > 0 ? `อุ๊ย! เลข ${d} ไม่ใช่ เหลือโอกาสอีก ${left} ครั้ง` : "โอ๊ะ! หมดโอกาสแล้ว");
+    say(left > 0 ? `อุ๊ย! เลข ${d} ไม่ใช่\nเหลืออีก ${left} โอกาส` : "โอ๊ะ!\nหมดโอกาสแล้ว");
     if (G.mistakes >= 3) { G.over = true; const g = G; setTimeout(() => { if (G === g && !sPlay.hidden) lose(); }, 1100); }
   }
   function renderLives() {
@@ -377,11 +377,11 @@
     $("#noteSw").textContent = v ? "เปิด" : "ปิด";
     padEl.classList.toggle("notes-on", v);
   }
-  $("#noteBtn").addEventListener("click", () => { if (!G || G.over) return; setNoteMode(!G.noteMode); SFX.tap(); say(G.noteMode ? "โหมดจดโน้ต จดเลขที่อาจเป็นไปได้" : "ปิดจดโน้ตแล้ว ใส่คำตอบได้เลย"); });
+  $("#noteBtn").addEventListener("click", () => { if (!G || G.over) return; setNoteMode(!G.noteMode); SFX.tap(); say(G.noteMode ? "เปิดจดโน้ตแล้ว\nจดเลขที่น่าจะใช่" : "ปิดจดโน้ตแล้ว\nใส่คำตอบได้เลย"); });
   $("#undoBtn").addEventListener("click", () => {
     if (!G || G.over || G.paused) return;
     const h = G.hist.pop();
-    if (!h) { say("ยังไม่มีอะไรให้ย้อนกลับ"); return; }
+    if (!h) { say("ยังไม่มีอะไร\nให้ย้อนกลับ"); return; }
     G.val[h.i] = h.val; G.notes[h.i] = h.notes;
     h.peers.forEach(([p, m]) => { G.notes[p] = m; drawCell(p); });
     drawCell(h.i); select(h.i); updatePad(); SFX.tap();
@@ -389,7 +389,7 @@
   $("#eraseBtn").addEventListener("click", () => {
     if (!G || G.over || G.paused || G.sel < 0) return;
     const i = G.sel;
-    if (G.val[i]) { say(G.puzzle[i] ? "ช่องนี้เป็นโจทย์ ลบไม่ได้" : "ช่องนี้ใส่ถูกแล้ว ไม่ต้องลบ"); return; }
+    if (G.val[i]) { say(G.puzzle[i] ? "ช่องนี้เป็นโจทย์\nลบไม่ได้" : "ช่องนี้ใส่ถูกแล้ว\nไม่ต้องลบ"); return; }
     if (!G.notes[i]) return;
     G.hist.push({ i, val: 0, notes: G.notes[i], peers: [] });
     G.notes[i] = 0; drawCell(i); paint(); SFX.tap();
@@ -400,13 +400,13 @@
     let i = G.sel;
     if (i < 0 || G.val[i]) { const empty = G.val.map((v, k) => v ? -1 : k).filter(k => k >= 0); i = pick(empty); }
     G.hints--; updateHint(); select(i);
-    say(`ตัวช่วยบอกว่าช่องนี้คือเลข ${G.sol[i]}`); buddy("happy");
+    say(`ตัวช่วยบอกว่า\nช่องนี้คือเลข ${G.sol[i]}`); buddy("happy");
     place(i, G.sol[i], true);
   });
 
   /* ----- พักเกม ----- */
   function sleepyArt() {
-    return `<svg viewBox="0 0 120 100"><g transform="translate(10 6)">${ANIMALS[LV_ANI[G.lvl]]().replace(/<g class="face-ok">[\s\S]*?<\/g>/, `<g fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"><path d="M31 58 q5 4 10 0"/><path d="M59 58 q5 4 10 0"/></g>`)}</g>
+    return `<svg viewBox="0 0 120 112"><g transform="translate(10 8)">${ANIMALS[LV_ANI[G.lvl]]().replace(/<g class="face-ok">[\s\S]*?<\/g>/, `<g fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"><path d="M31 58 q5 4 10 0"/><path d="M59 58 q5 4 10 0"/></g>`)}</g>
       <text class="zz" x="92" y="30" font-size="18">z</text><text class="zz b" x="102" y="16" font-size="13">z</text></svg>`;
   }
   function setPause(v) {
@@ -438,7 +438,8 @@
   /* ----- เพื่อนสัตว์ ----- */
   let sayT = 0;
   function say(t) {
-    const b = $("#bubble"); b.textContent = t;
+    // ข้อความแบ่งบรรทัดเองตามวลี (\n) ไม่ปล่อยให้คำหล่นไปบรรทัดใหม่แบบขาด ๆ
+    const b = $("#bubble"); b.innerHTML = String(t).split("\n").map(l => `<span>${l}</span>`).join("");
     b.classList.remove("say"); void b.offsetWidth; b.classList.add("say");
     clearTimeout(sayT);
   }
@@ -496,7 +497,7 @@
     const { geo } = G;
     cells.forEach((c, i) => { c.style.setProperty("--wd", (geo.row[i] + geo.col[i]) * 55 + "ms"); c.style.setProperty("--hue", 80 + ((geo.row[i] * 23 + geo.col[i] * 37) % 120)); c.style.setProperty("--rt", rnd(-8, 8).toFixed(0) + "deg"); });
     boardEl.classList.add("win-glow");
-    buddy("party"); say("ครบทุกช่องแล้ว! สุดยอดไปเลย");
+    buddy("party"); say("ครบทุกช่องแล้ว!\nสุดยอดไปเลย");
     SFX.win(); confetti(110); jumpers();
     setTimeout(() => confetti(60), 900);
     const key = G.n + "-" + G.lvl, isBest = !best[key] || G.time < best[key];
@@ -525,7 +526,7 @@
     $("#loseBox").hidden = true;
     G.val.forEach((v, i) => { if (!v) { G.val[i] = G.sol[i]; G.notes[i] = 0; drawCell(i); cells[i].classList.add("reveal"); } });
     G.sel = -1; paint(); updatePad();
-    say("นี่คือเฉลย ตัวเลขสีน้ำตาลคือช่องที่ยังไม่ได้ใส่");
+    say("นี่คือเฉลย\nเลขสีน้ำตาลคือคำตอบ");
     $("#buddyAni").classList.remove("oops");
     $(".side").classList.add("revealed"); $("#afterBox").hidden = false;
   });

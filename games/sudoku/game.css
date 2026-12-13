@@ -186,7 +186,8 @@ body.playing .forest::after{content:"";position:absolute;inset:0;background:rgba
 .side .key{aspect-ratio:auto;height:100%}
 .buddy{display:flex;align-items:center;gap:10px;min-height:92px}
 .bubble{flex:1;position:relative;background:#fff;border:var(--line);border-radius:18px;padding:10px 14px;font-size:16px;line-height:1.45;box-shadow:0 4px 0 var(--ink);
-  min-height:64px;display:flex;align-items:center}
+  min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.bubble span{display:block;text-wrap:balance}
 .bubble::after{content:"";position:absolute;right:-17px;top:50%;translate:0 -50%;border:9px solid transparent;border-left:12px solid var(--ink)}
 .bubble.say{animation:say .45s var(--spring)}
 @keyframes say{from{transform:scale(.7);opacity:.4}}
