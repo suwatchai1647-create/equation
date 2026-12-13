@@ -44,6 +44,26 @@ window.LEVELS = {
 
 window.GAMES = [
   {
+    id: "quick-calc",
+    title: "คณิตคิดเลขเร็ว",
+    desc: "ใช้ตัวเลขทุกตัว ตัวละครั้ง บวก ลบ คูณ หาร ยกกำลัง ถอดราก หรือแฟคทอเรียล ให้ได้ผลลัพธ์ก่อนหมดเวลา เลือกจำนวนหลัก จำนวนตัวเลข และเวลาได้ มีเฉลยเป็นขั้นตอน",
+    icon: "quick-calc/cover.webp?v=1",
+    preview: [
+      { img: "quick-calc/preview/1-intro.jpg", cap: "ใช้ตัวเลขทุกตัว ตัวละ 1 ครั้ง ให้ได้ผลลัพธ์" },
+      { img: "quick-calc/preview/2-setup.jpg", cap: "เลือกผลลัพธ์ จำนวนหลัก จำนวนตัวเลข เครื่องหมาย และเวลา" },
+      { img: "quick-calc/preview/3-play.jpg",  cap: "ผลลัพธ์อยู่ในฟองใหญ่ วงแหวนรอบฟองคือเวลา" },
+      { img: "quick-calc/preview/4-hurry.jpg", cap: "ใกล้หมดเวลา วงแหวนเปลี่ยนสีและนับถอยหลัง" },
+      { img: "quick-calc/preview/5-guide.jpg", cap: "ดูเฉลยเป็นขั้นตอน มีให้เลือกหลายวิธี" }
+    ],
+    color: ["#bdeefc", "#cdf5e6"],
+    modes: ["solo", "group", "class"],
+    topic: "number",
+    levels: ["p-high", "m-low", "m-high"],
+    players: "1 คน – ทั้งห้อง",
+    time: "5–20 นาที",
+    isNew: true
+  },
+  {
     id: "mind-number",
     title: "ตัวเลขในใจคืออะไร",
     desc: "ครูหรือตัวแทนคิดตัวเลข 3–7 หลัก ผู้เล่นทายโดยใช้คำใบ้วงกลมทึบและวงกลมกลวง ทายถูกเร็วได้คะแนนมาก",
