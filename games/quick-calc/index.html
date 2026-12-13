@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7fd3f2">
+<title>คณิตคิดเลขเร็ว · คลังสื่อเกมคณิต</title>
+<link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=1">
+</head>
+<body>
+
+<!-- ================= ฉากท้องทะเล (ใช้ทั้งหน้าตั้งค่าและหน้าเล่น) ================= -->
+<div class="sea" aria-hidden="true">
+  <div class="rays"></div>
+  <svg class="surface" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30 Q75 8 150 30 T300 30 T450 30 T600 30 T750 30 T900 30 T1050 30 T1200 30 V0 H0Z" fill="rgba(255,255,255,.55)"/></svg>
+  <div class="swimmers" id="swimmers"></div>
+  <div class="bubbles" id="bubbles"></div>
+  <svg class="seabed" viewBox="0 0 1200 160" preserveAspectRatio="none">
+    <path d="M0 90 Q150 50 320 82 T640 76 T960 84 T1200 70 V160 H0Z" fill="#ffe3a8"/>
+    <path d="M0 118 Q200 92 420 116 T820 110 T1200 104 V160 H0Z" fill="#ffd486"/>
+  </svg>
+  <div class="weeds" id="weeds"></div>
+</div>
+<div class="vignette" id="vignette" aria-hidden="true"></div>
+
+<!-- ================= หน้าวิธีเล่นและตั้งค่า ================= -->
+<main class="setup" id="sSetup">
+  <header class="s-head">
+    <a class="round-btn" href="../#games" aria-label="กลับไปหน้ารวมเกม">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </a>
+    <h1>คณิตคิดเลขเร็ว</h1>
+    <button class="round-btn" type="button" aria-label="เปิด/ปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </header>
+  <div class="tagline"><span>ดำดิ่งสู่ทะเลตัวเลข ใช้ตัวเลขทุกตัวให้ได้ผลลัพธ์</span></div>
+
+  <section class="hero glass">
+    <div class="demo" aria-hidden="true">
+      <div class="demo-target"><small>ผลลัพธ์</small><b>24</b></div>
+      <div class="demo-nums"><i>8</i><i>3</i><i>2</i><i>1</i></div>
+      <div class="demo-sol" id="demoSol">8 × 3 × (2 − 1) = 24</div>
+    </div>
+    <div class="hero-text">
+      <h2>ใช้ตัวเลข<b>ทุกตัว ตัวละ 1 ครั้ง</b> ให้ได้ผลลัพธ์</h2>
+      <p>บวก ลบ คูณ หาร ใส่วงเล็บ ยกกำลัง ถอดราก หรือแฟคทอเรียลก็ได้ ใครคิดได้ก่อนเวลาหมดชนะ</p>
+    </div>
+  </section>
+
+  <section class="panel glass how">
+    <h3>วิธีเล่น</h3>
+    <ol>
+      <li><span class="n">1</span><div><b>ดูผลลัพธ์และตัวเลข</b>ในวงกลมใหญ่คือผลลัพธ์ ด้านล่างคือตัวเลขสำหรับคิด</div></li>
+      <li><span class="n">2</span><div><b>คิดให้ทันเวลา</b>ใช้ตัวเลขทุกตัว ตัวละ 1 ครั้ง ใช้เครื่องหมายที่กำหนด</div></li>
+      <li><span class="n">3</span><div><b>คิดได้แล้วกด "ตอบได้แล้ว"</b>เวลาจะหยุด แล้วให้ผู้เล่นอธิบายวิธีคิด</div></li>
+      <li><span class="n">4</span><div><b>ดูเฉลยเป็นแนวทาง</b>มีขั้นตอนทีละบรรทัด คิดวิธีอื่นที่ถูกต้องก็ได้คะแนน</div></li>
+    </ol>
+  </section>
+
+  <section class="panel glass">
+    <h3>ตั้งค่าเกม</h3>
+
+    <div class="field">
+      <label>ผลลัพธ์</label>
+      <div class="seg" id="targetSeg" role="radiogroup">
+        <button type="button" role="radio" data-v="random">สุ่มให้<small>เกมสุ่มผลลัพธ์ทุกข้อ</small></button>
+        <button type="button" role="radio" data-v="custom">กำหนดเอง<small>ครูระบุผลลัพธ์</small></button>
+      </div>
+    </div>
+    <div class="field" id="digitField">
+      <label>จำนวนหลักของผลลัพธ์</label>
+      <div class="seg" id="digitSeg" role="radiogroup">
+        <button type="button" role="radio" data-v="2">2 หลัก<small>10–99</small></button>
+        <button type="button" role="radio" data-v="3">3 หลัก<small>100–999</small></button>
+        <button type="button" role="radio" data-v="4">4 หลัก<small>1,000–9,999</small></button>
+        <button type="button" role="radio" data-v="5">5 หลัก<small>10,000 ขึ้นไป</small></button>
+      </div>
+    </div>
+    <div class="field" id="customField" hidden>
+      <label for="customTarget">ผลลัพธ์ที่ต้องการ (1–99999)</label>
+      <input class="txt" id="customTarget" inputmode="numeric" maxlength="5" placeholder="เช่น 24">
+    </div>
+
+    <div class="field">
+      <label>จำนวนตัวเลขสำหรับคิด</label>
+      <div class="seg" id="countSeg" role="radiogroup">
+        <button type="button" role="radio" data-v="2">2 ตัว</button>
+        <button type="button" role="radio" data-v="3">3 ตัว</button>
+        <button type="button" role="radio" data-v="4">4 ตัว</button>
+        <button type="button" role="radio" data-v="5">5 ตัว</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>เครื่องหมายที่ใช้ได้ <span class="muted">(บวก ลบ คูณ หาร ใช้ได้เสมอ)</span></label>
+      <div class="seg toggles" id="opSeg">
+        <button type="button" aria-pressed="true" disabled class="fixed"><span class="opk">+ − × ÷</span><small>พื้นฐาน</small></button>
+        <button type="button" data-op="^"><span class="opk">a<sup>n</sup></span><small>ยกกำลัง</small></button>
+        <button type="button" data-op="r"><span class="opk">√</span><small>ถอดราก</small></button>
+        <button type="button" data-op="!"><span class="opk">n!</span><small>แฟคทอเรียล</small></button>
+      </div>
+    </div>
+
+    <div class="field two">
+      <div>
+        <label>เวลาต่อข้อ</label>
+        <div class="seg" id="timeSeg" role="radiogroup">
+          <button type="button" role="radio" data-v="30">30 วิ</button>
+          <button type="button" role="radio" data-v="60">1 นาที</button>
+          <button type="button" role="radio" data-v="120">2 นาที</button>
+          <button type="button" role="radio" data-v="180">3 นาที</button>
+          <button type="button" role="radio" data-v="0">ไม่จับเวลา</button>
+        </div>
+      </div>
+      <div>
+        <label>จำนวนข้อ</label>
+        <div class="seg" id="qSeg" role="radiogroup">
+          <button type="button" role="radio" data-v="5">5 ข้อ</button>
+          <button type="button" role="radio" data-v="10">10 ข้อ</button>
+          <button type="button" role="radio" data-v="20">20 ข้อ</button>
+          <button type="button" role="radio" data-v="0">ไม่จำกัด</button>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="setNote" hidden></p>
+  </section>
+
+  <div class="start-wrap"><button class="big-btn" id="startBtn" type="button">เริ่มดำน้ำ</button></div>
+</main>
+
+<!-- ================= หน้าเล่น ================= -->
+<main class="play" id="sPlay" hidden>
+  <header class="topbar">
+    <button class="round-btn sm" id="backSetup" type="button" aria-label="กลับไปตั้งค่า">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </button>
+    <div class="qno"><span>ข้อ</span><b id="qNow">1</b><small id="qAll">/ 10</small></div>
+    <div class="tally"><span class="ok"><i></i><b id="cntOk">0</b></span><span class="to"><i></i><b id="cntTo">0</b></span></div>
+    <button class="round-btn sm" type="button" aria-label="เปิด/ปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </header>
+
+  <section class="stage">
+    <div class="target-wrap" id="targetWrap">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="ring-bg" cx="60" cy="60" r="54"/>
+        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="54" pathLength="100"/>
+      </svg>
+      <div class="target" id="target">
+        <small>ผลลัพธ์</small>
+        <b id="targetNum">0</b>
+      </div>
+      <div class="state-badge" id="stateBadge" hidden></div>
+    </div>
+    <div class="clock" id="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><b id="clockTxt">1:00</b></div>
+
+    <div class="nums-label">ตัวเลขสำหรับคิด <small>ใช้ทุกตัว ตัวละ 1 ครั้ง</small></div>
+    <div class="nums" id="nums"></div>
+    <div class="ops" id="opsRow"></div>
+    <div class="paused" id="paused" hidden><b>หยุดพักหายใจ</b><small>กด "เล่นต่อ" เพื่อจับเวลาต่อ</small></div>
+  </section>
+
+  <nav class="actions">
+    <button class="act ghost" id="pauseBtn" type="button"><span class="ic" id="pauseIc"></span><span id="pauseTxt">หยุดชั่วคราว</span></button>
+    <button class="act main" id="gotBtn" type="button">ตอบได้แล้ว!</button>
+    <button class="act soft" id="guideBtn" type="button">ดูเฉลย</button>
+    <button class="act next" id="nextBtn" type="button">ข้อต่อไป</button>
+  </nav>
+</main>
+
+<!-- เฉลย -->
+<div class="modal-wrap" id="guide" hidden>
+  <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <button class="x" id="gClose" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <h2 id="gTitle">แนวคิด</h2>
+    <div class="g-tabs" id="gTabs"></div>
+    <div class="g-expr" id="gExpr"></div>
+    <ol class="g-steps" id="gSteps"></ol>
+    <p class="g-note">นี่เป็นเพียงแนวทาง ถ้าผู้เล่นคิดวิธีอื่นที่ใช้ตัวเลขครบทุกตัวและได้ผลลัพธ์ถูกต้อง ถือว่าถูก</p>
+  </div>
+</div>
+
+<!-- สรุปผล -->
+<div class="modal-wrap" id="summary" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
+    <div class="medal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6 39.6 22.6 57.7 24.6 44.2 36.8 48 54.6 32 45.6 16 54.6 19.8 36.8 6.3 24.6 24.4 22.6Z" fill="#ffb86b" stroke="#12406a" stroke-width="3.5" stroke-linejoin="round"/><g fill="#fff"><circle cx="32" cy="20" r="2.2"/><circle cx="24" cy="32" r="2"/><circle cx="40" cy="32" r="2"/><circle cx="32" cy="36" r="2.4"/></g></svg></div>
+    <h2 id="sumTitle">ขึ้นสู่ผิวน้ำแล้ว!</h2>
+    <div class="sum-row"><div class="sc ok"><span>ตอบได้</span><b id="sumOk">0</b><small>ข้อ</small></div><div class="sc to"><span>หมดเวลา/ดูเฉลย</span><b id="sumTo">0</b><small>ข้อ</small></div></div>
+    <ol class="sum-list" id="sumList"></ol>
+    <div class="row-btns">
+      <button class="soft-btn" id="toSetup" type="button">ตั้งค่าใหม่</button>
+      <button class="big-btn sm" id="again" type="button">เล่นอีกรอบ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="confirm" hidden>
+  <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <h2 id="cfTitle">ออกจากเกมนี้ไหม?</h2>
+    <p>ผลของข้อที่เล่นไปแล้วจะหายไป</p>
+    <div class="row-btns">
+      <button class="soft-btn" id="cfNo" type="button">เล่นต่อ</button>
+      <button class="big-btn sm" id="cfYes" type="button">ออก</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script src="solver.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
