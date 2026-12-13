@@ -69,6 +69,13 @@ window.GAMES = [
     title: "Spot Match!",
     desc: "ตาไวหาภาพเหมือน การ์ด 2 ใบมีภาพเหมือนกันอยู่ภาพเดียว แข่งกัน 2 ฝ่าย ใครแตะถูกก่อนเก็บการ์ดไป เก็บได้มากที่สุดชนะ",
     icon: "quick-eye/cover.svg?v=1",
+    preview: [
+      { img: "quick-eye/preview/1-rules.jpg", cap: "การ์ด 2 ใบ มีภาพเหมือนกันอยู่ภาพเดียวเสมอ" },
+      { img: "quick-eye/preview/2-setup.jpg", cap: "เลือกโหมด จำนวนภาพต่อการ์ด และชุดภาพ" },
+      { img: "quick-eye/preview/3-play.jpg",  cap: "สองทีมแข่งกันหาภาพที่ซ้ำ แตะบนการ์ดฝั่งตัวเอง" },
+      { img: "quick-eye/preview/4-match.jpg", cap: "แตะถูกก่อนเก็บการ์ดไป ได้ติดกันมีคอมโบ" },
+      { img: "quick-eye/preview/5-win.jpg",   cap: "เก็บการ์ดได้มากที่สุดชนะ" }
+    ],
     color: ["#ffd6cf", "#cfe8ff"],
     modes: ["duo", "class"],
     topic: "logic",
