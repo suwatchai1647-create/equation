@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ffd84d">
+<title>ตาไวหาภาพเหมือน · คลังสื่อเกมคณิต</title>
+<link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=20261231">
+</head>
+<body>
+
+<!-- ================= หน้าวิธีเล่นและตั้งค่า ================= -->
+<main class="setup" id="sSetup">
+  <header class="s-head">
+    <a class="round-btn" href="../#games" aria-label="กลับไปหน้ารวมเกม">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </a>
+    <h1>ตาไวหาภาพเหมือน</h1>
+    <button class="round-btn" id="soundBtn1" type="button" aria-label="เปิด/ปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-cards" aria-hidden="true">
+      <div class="mini-card c1" id="demoA"></div>
+      <div class="mini-card c2" id="demoB"></div>
+    </div>
+    <div class="hero-text">
+      <h2>การ์ด 2 ใบ มีภาพที่<b>เหมือนกัน</b>อยู่ภาพเดียวเสมอ</h2>
+      <p>ใครหาเจอแล้วแตะก่อน เก็บการ์ดไปเลย เก็บได้มากที่สุดชนะ</p>
+    </div>
+  </section>
+
+  <section class="panel how">
+    <h3>วิธีเล่น</h3>
+    <ol>
+      <li><span class="n">1</span><div><b>แบ่งเป็น 2 ฝ่าย</b>ฝ่ายแดงอยู่ด้านซ้าย ฝ่ายฟ้าอยู่ด้านขวา (จอแนวตั้ง แดงอยู่ล่าง ฟ้าอยู่บน)</div></li>
+      <li><span class="n">2</span><div><b>หาภาพที่เหมือนกัน</b>ระหว่างการ์ดสองใบตรงกลาง ภาพอาจหมุนหรือขนาดไม่เท่ากัน</div></li>
+      <li><span class="n">3</span><div><b>แตะภาพนั้นบนการ์ดฝั่งตัวเอง</b>ใครแตะถูกก่อนได้การ์ดไป 1 ใบ</div></li>
+      <li><span class="n">4</span><div><b>แตะผิดจะโดนหยุด</b>ชั่วครู่ อีกฝ่ายจึงมีโอกาสแซง</div></li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h3>ตั้งค่าเกม</h3>
+    <div class="field">
+      <label>รูปแบบการเล่น</label>
+      <div class="seg" id="modeSeg" role="radiogroup">
+        <button type="button" role="radio" data-v="duo">เล่น 2 คน<small>แท็บเล็ตวางกลาง หันหน้าเข้าหากัน</small></button>
+        <button type="button" role="radio" data-v="class">ทั้งห้อง<small>ขึ้นจอหน้าห้อง แบ่ง 2 ทีม</small></button>
+      </div>
+    </div>
+    <div class="field two">
+      <div><label for="nameA">ชื่อฝ่ายแดง</label><input class="txt red" id="nameA" maxlength="16"></div>
+      <div><label for="nameB">ชื่อฝ่ายฟ้า</label><input class="txt blue" id="nameB" maxlength="16"></div>
+    </div>
+    <div class="field two">
+      <div>
+        <label>จำนวนภาพต่อการ์ด</label>
+        <div class="seg" id="symSeg" role="radiogroup">
+          <button type="button" role="radio" data-v="5">5 ภาพ<small>21 ใบ</small></button>
+          <button type="button" role="radio" data-v="6">6 ภาพ<small>31 ใบ</small></button>
+        </div>
+      </div>
+      <div>
+        <label>จำนวนการ์ดที่ใช้</label>
+        <div class="seg" id="roundSeg" role="radiogroup">
+          <button type="button" role="radio" data-v="11">10 รอบ</button>
+          <button type="button" role="radio" data-v="21">20 รอบ</button>
+          <button type="button" role="radio" data-v="0">ทั้งหมด</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>ชุดภาพบนการ์ด</label>
+      <div class="seg" id="setSeg" role="radiogroup">
+        <button type="button" role="radio" data-v="mix">คละทุกแบบ<small>ภาพน่ารัก สัญลักษณ์ ตัวเลข รูปทรง</small></button>
+        <button type="button" role="radio" data-v="math">คณิตศาสตร์ล้วน<small>สัญลักษณ์ ตัวเลข รูปทรง</small></button>
+        <button type="button" role="radio" data-v="geo">รูปเรขาคณิต + ตัวเลข<small>2 มิติ 3 มิติ และตัวเลข</small></button>
+      </div>
+      <p class="note" id="setNote" hidden>ชุดนี้มีภาพ 27 ชนิด ใช้ได้กับการ์ดใบละ 5 ภาพ</p>
+    </div>
+    <div class="field">
+      <label>แตะผิดโดนหยุด</label>
+      <div class="seg" id="penSeg" role="radiogroup">
+        <button type="button" role="radio" data-v="1">1 วินาที</button>
+        <button type="button" role="radio" data-v="2">2 วินาที</button>
+        <button type="button" role="radio" data-v="3">3 วินาที</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="start-wrap"><button class="big-btn" id="startBtn" type="button">เริ่มเล่น</button></div>
+</main>
+
+<!-- ================= หน้าเล่น (จอเดียว ไม่ต้องเลื่อน) ================= -->
+<main class="play" id="sPlay" hidden>
+  <div class="half half-a" aria-hidden="true"></div>
+  <div class="half half-b" aria-hidden="true"></div>
+
+  <section class="side side-a" id="sideA">
+    <div class="who"><i class="dot"></i><span class="tname" id="tA">ฝ่ายแดง</span></div>
+    <div class="pile" id="pileA"><b id="cntA">0</b><small>ใบ</small></div>
+    <div class="msg" id="msgA">แตะภาพที่ซ้ำกัน
+บนการ์ดฝั่งนี้</div>
+  </section>
+
+  <section class="table" id="table">
+    <div class="slot slot-a"><div class="card" id="cardA"></div><div class="freeze" id="frzA"><span>หยุดก่อน!</span><i id="frzBarA"></i></div></div>
+    <div class="vs" aria-hidden="true">?</div>
+    <div class="slot slot-b"><div class="card" id="cardB"></div><div class="freeze" id="frzB"><span>หยุดก่อน!</span><i id="frzBarB"></i></div></div>
+  </section>
+
+  <section class="side side-b" id="sideB">
+    <div class="who"><i class="dot"></i><span class="tname" id="tB">ฝ่ายฟ้า</span></div>
+    <div class="pile" id="pileB"><b id="cntB">0</b><small>ใบ</small></div>
+    <div class="msg" id="msgB">แตะภาพที่ซ้ำกัน
+บนการ์ดฝั่งนี้</div>
+  </section>
+
+  <!-- แถบด้านล่าง -->
+  <nav class="bar">
+    <button class="round-btn sm" id="backSetup" type="button" aria-label="กลับไปตั้งค่า">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </button>
+    <div class="tally a"><i class="dot"></i><span class="tn" id="barNameA">ฝ่ายแดง</span><b id="barA">0</b><small>ใบ</small></div>
+    <div class="deck"><span class="deck-ico" aria-hidden="true"></span><span class="dl">เหลือ</span><b id="left">0</b><span class="dl">ใบ</span></div>
+    <div class="tally b"><i class="dot"></i><span class="tn" id="barNameB">ฝ่ายฟ้า</span><b id="barB">0</b><small>ใบ</small></div>
+    <button class="round-btn sm" id="soundBtn2" type="button" aria-label="เปิด/ปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+    <button class="end-btn" id="endBtn" type="button">จบเกม</button>
+  </nav>
+</main>
+
+<!-- ยืนยันจบเกม -->
+<div class="modal-wrap" id="confirm" hidden>
+  <div class="modal small">
+    <h2>จบเกมตอนนี้เลยไหม</h2>
+    <p>นับการ์ดที่แต่ละฝ่ายเก็บได้ แล้วประกาศผู้ชนะ</p>
+    <div class="row-btns">
+      <button class="soft-btn" id="cfNo" type="button">เล่นต่อ</button>
+      <button class="big-btn sm" id="cfYes" type="button">จบเกม</button>
+    </div>
+  </div>
+</div>
+
+<!-- ผลการแข่ง -->
+<div class="modal-wrap" id="result" hidden>
+  <div class="modal">
+    <div class="crown" id="crown" aria-hidden="true"></div>
+    <h2 id="resTitle">ฝ่ายแดงชนะ!</h2>
+    <div class="score-row">
+      <div class="sc a"><span id="resNameA">ฝ่ายแดง</span><b id="resA">0</b><small>ใบ</small></div>
+      <div class="sc b"><span id="resNameB">ฝ่ายฟ้า</span><b id="resB">0</b><small>ใบ</small></div>
+    </div>
+    <div class="row-btns">
+      <button class="soft-btn" id="toSetup" type="button">ตั้งค่าใหม่</button>
+      <button class="big-btn sm" id="again" type="button">เล่นอีกรอบ</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script src="symbols.js?v=20261231"></script>
+<script src="game.js?v=20261231"></script>
+</body>
+</html>
