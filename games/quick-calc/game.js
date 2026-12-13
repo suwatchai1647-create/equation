@@ -98,7 +98,47 @@
     h = pics.map((p, i) => `<div class="swim ${i % 2 ? "l" : ""}" style="--y:${(18 + i * 15 + rnd(-4, 4)).toFixed(1)}%;--w:${p === "whale" ? 150 : 90}px;--d:${rnd(28, 46).toFixed(0)}s;--dl:${-rnd(0, 40).toFixed(0)}s"><img src="../quick-eye/img/${p}.webp" alt=""></div>`).join("");
     h += `<div class="jelly" style="--x:6%;--y:30%;--w:70px;--dl:-2s"><img src="../quick-eye/img/jellyfish.webp" alt=""></div>`;
     h += `<div class="jelly" style="--x:86%;--y:52%;--w:56px;--dl:-5s"><img src="../quick-eye/img/jellyfish.webp" alt=""></div>`;
+    // ฝูงปลาเล็กหลากสี
+    const fish = (a, b) => `<svg viewBox="0 0 60 36"><path d="M14 18 3 7 5 18 3 29Z" fill="${b}" stroke="#12406a" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 18Q24 3 42 7Q55 11 57 18Q55 25 42 29Q24 33 12 18Z" fill="${a}" stroke="#12406a" stroke-width="2.5"/><path d="M30 9Q35 18 30 27" stroke="${b}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="46" cy="15" r="3.2" fill="#12406a"/><circle cx="47" cy="14" r="1.1" fill="#fff"/><circle cx="44" cy="21" r="2" fill="#ff9fb2" opacity=".7"/></svg>`;
+    const pal = [["#ffd66b", "#ff9f43"], ["#ff9fb2", "#e0708a"], ["#a8ecd6", "#3cc79e"], ["#c9b6ff", "#8f74e8"], ["#9fdcff", "#3aa9df"]];
+    const nS = innerWidth < 640 ? 2 : 4;
+    for (let i = 0; i < nS; i++) {
+      const [a, b] = pal[i % pal.length], k = 4 + (i % 3);
+      let f = "";
+      for (let j = 0; j < k; j++) f += `<div class="fishy" style="--fx:${(rnd(0, 70)).toFixed(0)}%;--fy:${(rnd(0, 70)).toFixed(0)}%;--fd:${-rnd(0, 1.6).toFixed(2)}s">${fish(a, b)}</div>`;
+      h += `<div class="school ${i % 2 ? "" : "l"}" style="--y:${(10 + i * 17 + rnd(-3, 3)).toFixed(1)}%;--w:${innerWidth < 640 ? 110 : 150}px;--d:${rnd(22, 34).toFixed(0)}s;--dl:${-rnd(0, 30).toFixed(0)}s">${f}</div>`;
+    }
+    // แพลงก์ตอนลอยไปมา
+    for (let i = 0; i < 26; i++) {
+      h += `<i class="plank" style="--s:${rnd(3, 6).toFixed(1)}px;--x:${rnd(0, 100).toFixed(1)}%;--y:${rnd(5, 80).toFixed(1)}%;--d:${rnd(5, 10).toFixed(1)}s;--dl:${-rnd(0, 10).toFixed(1)}s;--dx:${rnd(-40, 40) | 0}px;--dy:${rnd(-30, 30) | 0}px"></i>`;
+    }
     S.innerHTML = h;
+    // เงาปลาไกลๆ ให้ดูมีความลึก
+    $("#farFish").innerHTML = Array.from({ length: 5 }, (_, i) => `<div class="far ${i % 2 ? "l" : ""}" style="--y:${(15 + i * 13).toFixed(0)}%;--w:${(rnd(36, 70)) | 0}px;--d:${rnd(40, 60).toFixed(0)}s;--dl:${-rnd(0, 55).toFixed(0)}s">${fish("#0f4f80", "#0f4f80")}</div>`).join("");
+    // สายฟองอากาศพุ่งจากพื้นทราย
+    let st = "";
+    [12, 48, 83].forEach(x => {
+      for (let j = 0; j < 6; j++) {
+        const z = rnd(6, 14);
+        st += `<i class="bub" style="left:calc(${x}% + ${rnd(-10, 10) | 0}px);bottom:10%;width:${z | 0}px;height:${z | 0}px;--d:${rnd(5, 8).toFixed(1)}s;--dl:${-(j * 1.1 + rnd(0, .5)).toFixed(1)}s;--wx:${rnd(-14, 14) | 0}px"></i>`;
+      }
+    });
+    B.insertAdjacentHTML("beforeend", st);
+    // พื้นทราย: ปู ดาวทะเล เปลือกหอย ประกายแสง
+    const star = c => `<svg viewBox="0 0 64 64"><path d="M32 6 39.6 22.6 57.7 24.6 44.2 36.8 48 54.6 32 45.6 16 54.6 19.8 36.8 6.3 24.6 24.4 22.6Z" fill="${c}" stroke="#12406a" stroke-width="3.5" stroke-linejoin="round"/><circle cx="27" cy="28" r="2.2" fill="#12406a"/><circle cx="37" cy="28" r="2.2" fill="#12406a"/><path d="M28 35q4 3 8 0" stroke="#12406a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+    const shell = c => `<svg viewBox="0 0 60 48"><path d="M30 44 4 22Q10 4 30 4T56 22Z" fill="${c}" stroke="#12406a" stroke-width="3" stroke-linejoin="round"/><path d="M30 44 16 10M30 44V6M30 44 44 10M30 44 8 20M30 44 52 20" stroke="#12406a" stroke-width="2" opacity=".5"/></svg>`;
+    const crab = `<svg viewBox="0 0 90 60"><g stroke="#12406a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M24 40 12 50M26 44 18 56M64 44 72 56M66 40 78 50"/><path d="M34 22 32 12M56 22 58 12"/></g>
+      <path class="claw" d="M20 34Q8 30 6 18Q14 10 22 16Q16 20 20 24Q26 22 26 30Z" fill="#ff7b6b" stroke="#12406a" stroke-width="3" stroke-linejoin="round"/>
+      <path class="claw r" d="M70 34Q82 30 84 18Q76 10 68 16Q74 20 70 24Q64 22 64 30Z" fill="#ff7b6b" stroke="#12406a" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="45" cy="36" rx="24" ry="16" fill="#ff8a7a" stroke="#12406a" stroke-width="3"/><circle cx="32" cy="10" r="5" fill="#fff" stroke="#12406a" stroke-width="2.5"/><circle cx="58" cy="10" r="5" fill="#fff" stroke="#12406a" stroke-width="2.5"/><circle cx="33" cy="10" r="2.2" fill="#12406a"/><circle cx="57" cy="10" r="2.2" fill="#12406a"/><circle cx="34" cy="38" r="3" fill="#ffb3c0"/><circle cx="56" cy="38" r="3" fill="#ffb3c0"/><path d="M40 40q5 4 10 0" stroke="#12406a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+    let fl = `<div class="crab">${crab}</div>`;
+    fl += `<div class="deco tw" style="--x:22%;--b:3%;--w:46px;--dl:-1s">${star("#ffb86b")}</div>`;
+    fl += `<div class="deco tw" style="--x:71%;--b:6%;--w:38px;--dl:-2.4s">${star("#ff9fb2")}</div>`;
+    fl += `<div class="deco" style="--x:58%;--b:2%;--w:40px">${shell("#ffe0ec")}</div>`;
+    fl += `<div class="deco" style="--x:91%;--b:4%;--w:34px">${shell("#e2dcff")}</div>`;
+    fl += `<div class="deco" style="--x:4%;--b:2%;--w:30px">${shell("#fff1c9")}</div>`;
+    for (let i = 0; i < 8; i++) fl += `<i class="spark" style="--x:${rnd(2, 97).toFixed(1)}%;--b:${rnd(1, 9).toFixed(1)}%;--dl:${-rnd(0, 2.6).toFixed(1)}s"></i>`;
+    W.insertAdjacentHTML("beforeend", fl);
   })();
 
   /* ---------- หน้าตั้งค่า ---------- */
