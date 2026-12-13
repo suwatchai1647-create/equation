@@ -134,7 +134,7 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
 /* ภาพบนการ์ด */
 .sym{position:absolute;left:var(--x);top:var(--y);width:calc(var(--w) * 100cqw);height:calc(var(--h) * 100cqw);margin:0;padding:0;border:0;background:none;
   transform:translate(-50%,-50%) rotate(var(--r));display:grid;place-items:center;
-  line-height:1;transition:transform .25s var(--spring),filter .2s;touch-action:manipulation}
+  line-height:1;transition:transform .25s var(--spring),opacity .2s;touch-action:manipulation}
 .sym img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .sym>span{pointer-events:none;filter:drop-shadow(0 2px 0 rgba(45,48,71,.18))}
 @media (hover:hover){.play .sym:hover{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.12)}}
@@ -145,7 +145,9 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
 .sym.match::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--m) * 112cqw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:4px solid var(--mint);background:rgba(95,211,165,.2);animation:ring 1s ease-out infinite}
 @keyframes matchPop{30%{transform:translate(-50%,-50%) rotate(0) scale(1.45)}100%{transform:translate(-50%,-50%) rotate(0) scale(1.25)}}
 @keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
-.card.dim .sym:not(.match){filter:grayscale(.6) opacity(.35);transition:filter .3s}
+/* Safari บน iPad/iPhone วาด filter บนภาพที่หมุนอยู่ในการ์ดวงกลมแล้วภาพขาดหาย จึงใช้ opacity ที่ตัวปุ่ม และใส่ grayscale ที่ตัวรูปแทน */
+.card.dim .sym:not(.match){opacity:.4;transition:opacity .3s}
+.card.dim .sym:not(.match) img{filter:grayscale(.6)}
 /* แตะผิด */
 .sym.wrong{animation:wrongShake .45s}
 @keyframes wrongShake{20%,60%{transform:translate(-62%,-50%) rotate(var(--r))}40%,80%{transform:translate(-38%,-50%) rotate(var(--r))}}
