@@ -1,5 +1,5 @@
 /* เกม “ตัวเลขในใจคืออะไร” โหมดปาร์ตี้
-   - จอครู (ไม่มี ?room=): เปิดห้องด้วย PeerJS แสดง QR ตั้งค่า/รหัสลับ เริ่มเกม ตรวจคำตอบ จัดอันดับ แท่นรางวัล
+   - จอครู (ไม่มี ?room=): เปิดห้องผ่าน Supabase Realtime แสดง QR ตั้งค่า/รหัสลับ เริ่มเกม ตรวจคำตอบ จัดอันดับ แท่นรางวัล
    - จอนักเรียน (?room=รหัส): ใส่ชื่อ เชื่อมกับจอครู แล้วทายตัวเลข
    รหัสลับอยู่ที่จอครูเท่านั้น นักเรียนส่งคำทายไป จอครูตรวจแล้วส่งคำใบ้กลับ */
 (() => {
@@ -7,16 +7,82 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return s < 60 ? `${s} วิ` : `${Math.floor(s / 60)} นาที ${s % 60} วิ`; };
   const fmtT = ms => (ms / 1000).toFixed(1) + " วิ";
 
   const params = new URLSearchParams(location.search);
   const ROOM = (params.get("room") || "").replace(/\D/g, "").slice(0, 6);
   const IS_HOST = !ROOM;
-  const PREFIX = "kp-mindnum-party-";
-  // ใช้เซิร์ฟเวอร์จับคู่ฟรีของ PeerJS; ใส่ ?peerhost=&peerport= ได้สำหรับทดสอบกับเซิร์ฟเวอร์ของตัวเอง
-  const PEER_OPTS = { debug: 0 };
-  if (params.get("peerhost")) Object.assign(PEER_OPTS, { host: params.get("peerhost"), port: +params.get("peerport") || 9000, path: "/", secure: location.protocol === "https:" });
+  const PREFIX = "kpmn-";
+
+  /* ---------- ช่องส่งข้อความสด (Supabase Realtime Broadcast) ----------
+     ทุกเครื่องต่อกับเซิร์ฟเวอร์ที่สิงคโปร์ผ่าน HTTPS/WebSocket จึงใช้ได้ทุกเครือข่าย
+     รับ: WebSocket เข้าช่อง (topic)  ส่ง: POST แบบรวมหลายข้อความในครั้งเดียว
+     ห้อง R มีช่อง R-up (นักเรียน→ครู), R-all (ครู→ทุกคน), R-u-<cid> (ครู→นักเรียนคนเดียว) */
+  const RT = (() => {
+    const REF = "ndjiosuhuwptwllqanvk", KEY = "sb_publishable_qwa0LljE-VbBEd_-xGL4gA_AOZ7UNvP";
+    const WS_URL = `wss://${REF}.supabase.co/realtime/v1/websocket?apikey=${KEY}&vsn=1.0.0`;
+    const API = `https://${REF}.supabase.co/realtime/v1/api/broadcast`;
+    const subs = new Map(), joinRefs = new Map(), joined = new Set();
+    let ws = null, ref = 0, hbT = 0, backoff = 800, ready = false, onState = () => {}, queue = [], flushT = 0, retryT = 0;
+    const push = (topic, event, payload) => {
+      const r = String(++ref);
+      try { ws && ws.readyState === 1 && ws.send(JSON.stringify({ topic, event, payload, ref: r })); } catch (e) { /* ข้าม */ }
+      return r;
+    };
+    const setReady = v => { if (v !== ready) { ready = v; onState(v); } };
+    const checkReady = () => setReady(!!subs.size && [...subs.keys()].every(t => joined.has(t)));
+    function join(t) {
+      joinRefs.set(push("realtime:" + t, "phx_join", { config: { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false } }), t);
+    }
+    function connect() {
+      clearTimeout(retryT);
+      if (ws && ws.readyState <= 1) return;
+      try { ws = new WebSocket(WS_URL); } catch (e) { retry(); return; }
+      ws.onopen = () => {
+        backoff = 800; joined.clear(); subs.forEach((h, t) => join(t));
+        clearInterval(hbT); hbT = setInterval(() => push("phoenix", "heartbeat", {}), 20000);
+      };
+      ws.onmessage = e => {
+        let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+        const t = String(m.topic || "").replace(/^realtime:/, "");
+        if (m.event === "phx_reply" && joinRefs.has(m.ref)) {
+          joinRefs.delete(m.ref);
+          if (m.payload && m.payload.status === "ok") { joined.add(t); checkReady(); } else setTimeout(() => subs.has(t) && join(t), 1500);
+        } else if (m.event === "broadcast") {
+          const h = subs.get(t), pl = m.payload && m.payload.payload;
+          if (h && pl) try { h(pl); } catch (x) { /* ข้ามข้อความที่ผิดรูปแบบ */ }
+        } else if ((m.event === "phx_error" || m.event === "phx_close") && subs.has(t)) {
+          joined.delete(t); checkReady(); setTimeout(() => subs.has(t) && join(t), 1000);
+        }
+      };
+      ws.onclose = () => { clearInterval(hbT); joined.clear(); setReady(false); retry(); };
+      ws.onerror = () => { try { ws.close(); } catch (e) { /* ข้าม */ } };
+    }
+    function retry() { clearTimeout(retryT); retryT = setTimeout(connect, backoff); backoff = Math.min(backoff * 1.6, 8000); }
+    // มือถือที่พักหน้าจอจะตัด WebSocket: กลับมาเมื่อไหร่ให้ต่อใหม่ทันที
+    addEventListener("visibilitychange", () => { if (!document.hidden && subs.size && (!ws || ws.readyState > 1)) { backoff = 800; connect(); } });
+    addEventListener("online", () => { if (subs.size) { backoff = 800; connect(); } });
+    async function flush(tries = 0) {
+      flushT = 0;
+      const batch = queue.splice(0, 100);
+      if (!batch.length) return;
+      try {
+        const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY },
+          body: JSON.stringify({ messages: batch.map(([topic, payload]) => ({ topic, event: "m", payload, private: false })) }) });
+        if (!r.ok && r.status !== 400) throw new Error(r.status);
+      } catch (e) {
+        if (tries < 4) { await new Promise(ok => setTimeout(ok, 600 * (tries + 1))); queue.unshift(...batch); return flush(tries + 1); }
+      }
+      if (queue.length) flush();
+    }
+    return {
+      listen(topic, h) { subs.set(topic, h); if (ws && ws.readyState === 1) join(topic); else connect(); },
+      send(topic, payload) { queue.push([topic, payload]); if (!flushT) flushT = setTimeout(flush, 30); },
+      onState(f) { onState = f; },
+      get ready() { return ready; },
+    };
+  })();
 
   const SFX = (() => {
     let ctx = null, master = null, on = true;
@@ -166,30 +232,28 @@
     try { cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("kp-mind-cfg") || "{}") }; } catch (e) { /* ใช้ค่าเริ่มต้น */ }
     const saveCfg = () => { try { localStorage.setItem("kp-mind-cfg", JSON.stringify(cfg)); } catch (e) { /* ข้าม */ } };
 
-    const players = new Map(); // cid -> {cid,name,conn,online,guesses:[],solvedAt,out,last}
-    let phase = "lobby", secret = "", startAt = 0, ranking = [], clockT = 0, peer = null, code = "";
+    const players = new Map(); // cid -> {cid,name,seen,online,guesses:[],solvedAt,out,last}
+    let phase = "lobby", secret = "", startAt = 0, ranking = [], clockT = 0, code = "", roundId = 0;
 
     show("hLobby");
 
     /* ----- เปิดห้อง ----- */
-    function openRoom(tries = 0) {
+    let opened = false;
+    function openRoom() {
       code = String(100000 + Math.floor(Math.random() * 900000));
       $("#roomCode").textContent = code;
-      try { peer = new Peer(PREFIX + code, PEER_OPTS); } catch (e) { $("#hostErr").textContent = "เบราว์เซอร์นี้ใช้โหมดปาร์ตี้ไม่ได้ ลองใช้ Chrome หรือ Safari รุ่นใหม่"; return; }
-      peer.on("open", () => { renderJoin(); setNet(true, "ห้องเปิดแล้ว"); $("#hostErr").textContent = ""; });
-      peer.on("connection", onConn);
-      peer.on("disconnected", () => { setNet(false, "กำลังเชื่อมใหม่…"); setTimeout(() => { try { peer.reconnect(); } catch (e) { /* ข้าม */ } }, 1500); });
-      peer.on("error", err => {
-        if (err.type === "unavailable-id" && tries < 5) { peer.destroy(); openRoom(tries + 1); return; }
-        if (err.type === "peer-unavailable") return;
-        setNet(false, "เชื่อมต่อไม่ได้");
-        $("#hostErr").textContent = "เปิดห้องไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้านี้";
+      if (!("WebSocket" in window) || !window.fetch) { $("#hostErr").textContent = "เบราว์เซอร์นี้ใช้โหมดปาร์ตี้ไม่ได้ ลองใช้ Chrome หรือ Safari รุ่นใหม่"; return; }
+      setNet(false, "กำลังเปิดห้อง…");
+      const slow = setTimeout(() => { if (!opened) $("#hostErr").textContent = "เชื่อมต่อช้ากว่าปกติ ตรวจสอบอินเทอร์เน็ตของเครื่องนี้"; }, 10000);
+      RT.onState(ok => {
+        if (ok) { clearTimeout(slow); $("#hostErr").textContent = ""; setNet(true, "ห้องเปิดแล้ว"); if (!opened) { opened = true; renderJoin(); } }
+        else setNet(false, "กำลังเชื่อมใหม่…");
       });
+      RT.listen(PREFIX + code + "-up", m => handle(m));
     }
     function joinURL() {
       const u = new URL(location.href); u.search = ""; u.hash = "";
       u.searchParams.set("room", code);
-      if (params.get("peerhost")) { u.searchParams.set("peerhost", params.get("peerhost")); u.searchParams.set("peerport", params.get("peerport") || "9000"); }
       return u.toString();
     }
     function renderJoin() {
@@ -206,37 +270,55 @@
     });
 
     /* ----- การเชื่อมต่อของนักเรียน ----- */
-    function onConn(conn) {
-      conn.on("data", msg => { try { handle(conn, msg); } catch (e) { /* ข้ามข้อความที่ผิดรูปแบบ */ } });
-      conn.on("close", () => {
-        for (const p of players.values()) if (p.conn === conn) { p.online = false; p.conn = null; renderPlayers(); renderProg(); }
-      });
-    }
-    const send = (p, m) => { try { p.conn && p.conn.open && p.conn.send(m); } catch (e) { /* ข้าม */ } };
-    const broadcast = m => players.forEach(p => send(p, m));
+    const toCid = (cid, m) => RT.send(PREFIX + code + "-u-" + cid, m);
+    const send = (p, m) => toCid(p.cid, m);
+    const broadcast = m => RT.send(PREFIX + code + "-all", m);
+    let countT = 0;
+    const sendCount = () => { if (!countT) countT = setTimeout(() => { countT = 0; broadcast({ t: "count", count: players.size }); }, 700); };
+    // ใครเงียบเกิน 25 วินาทีถือว่าหลุด (นักเรียนส่งสัญญาณทุก 8 วินาที)
+    setInterval(() => {
+      let ch = false;
+      players.forEach(p => { const on = Date.now() - p.seen < 25000; if (on !== p.online) { p.online = on; ch = true; } });
+      if (ch) { renderPlayers(); if (phase === "play") renderProg(); }
+    }, 4000);
     const pubCfg = () => ({ digits: cfg.digits, maxGuess: cfg.maxGuess, hint: cfg.hint, repeat: cfg.repeat });
 
-    function handle(conn, m) {
+    function handle(m) {
       if (!m || typeof m !== "object") return;
+      const cid = String(m.cid || "").replace(/[^\w-]/g, "").slice(0, 40);
+      if (!cid) return;
       if (m.t === "hello") {
-        const cid = String(m.cid || "").slice(0, 40), name = String(m.name || "").trim().replace(/\s+/g, " ").slice(0, 16);
-        if (!cid || !name) return;
+        const name = String(m.name || "").trim().replace(/\s+/g, " ").slice(0, 16);
+        if (!name) return;
         let p = players.get(cid);
         if (!p) {
-          if ([...players.values()].some(x => x.name.toLowerCase() === name.toLowerCase())) { conn.send({ t: "deny", why: "ชื่อนี้มีคนใช้แล้ว ลองเปลี่ยนชื่อนะ" }); return; }
-          if (phase !== "lobby") { conn.send({ t: "deny", why: "เกมเริ่มไปแล้ว รอรอบถัดไปนะ" }); return; }
-          p = { cid, name, conn, online: true, guesses: [], solvedAt: 0, out: false, last: null };
+          if ([...players.values()].some(x => x.name.toLowerCase() === name.toLowerCase())) { toCid(cid, { t: "deny", why: "ชื่อนี้มีคนใช้แล้ว ลองเปลี่ยนชื่อนะ" }); return; }
+          if (phase !== "lobby") { toCid(cid, { t: "deny", why: "เกมเริ่มไปแล้ว รอรอบถัดไปนะ" }); return; }
+          p = { cid, name, seen: Date.now(), online: true, guesses: [], solvedAt: 0, out: false, last: null };
           players.set(cid, p);
           SFX.join();
-        } else { p.conn = conn; p.online = true; }
-        send(p, { t: "welcome", name: p.name, phase, cfg: pubCfg(), count: players.size, state: stuState(p) });
+        }
+        p.seen = Date.now(); p.online = true;
+        send(p, { t: "welcome", name: p.name, phase, round: roundId, cfg: pubCfg(), count: players.size, state: stuState(p), end: phase === "podium" ? endMsg(p) : null });
         renderPlayers(); renderProg();
-        broadcast({ t: "count", count: players.size });
+        sendCount();
         return;
       }
-      const p = [...players.values()].find(x => x.conn === conn);
-      if (!p) return;
-      if (m.t === "guess") onGuess(p, String(m.g || ""));
+      const p = players.get(cid);
+      if (!p) { if (m.t === "ping") toCid(cid, { t: "kick", gone: 1 }); return; }
+      const wasOff = !p.online;
+      p.seen = Date.now(); p.online = true;
+      if (wasOff) { renderPlayers(); if (phase === "play") renderProg(); }
+      if (m.t === "guess") onGuess(p, String(m.g || ""), +m.n || 0);
+      else if (m.t === "ping") sync(p, m);
+    }
+    // ข้อความอาจหายระหว่างทาง: นักเรียนบอกสถานะตัวเองมากับสัญญาณทุกครั้ง ถ้าไม่ตรงกับจอครูก็ส่งให้ใหม่
+    function sync(p, m) {
+      const ph = m.ph, round = +m.round || 0;
+      if (phase === "lobby" && (ph !== "wait" || round !== roundId)) send(p, { t: "reset", round: roundId, count: players.size, cfg: pubCfg() });
+      else if (phase === "play" && (ph === "wait" || round !== roundId)) send(p, { t: "start", round: roundId, cfg: pubCfg(), state: stuState(p) });
+      else if (phase === "play" && ph === "play" && (+m.n || 0) < p.guesses.length) send(p, { t: "state", state: stuState(p) });
+      else if (phase === "podium" && ph !== "end") send(p, endMsg(p));
     }
     function stuState(p) {
       return { guesses: p.guesses.map(g => ({ g, ...judge(g, secret || "0".repeat(cfg.digits)) })), solved: !!p.solvedAt, out: p.out,
@@ -255,8 +337,8 @@
     $("#pList").addEventListener("click", e => {
       const b = e.target.closest("[data-kick]"); if (!b) return;
       const p = players.get(b.dataset.kick); if (!p) return;
-      send(p, { t: "kick" }); setTimeout(() => { try { p.conn && p.conn.close(); } catch (e) { /* ข้าม */ } }, 200);
-      players.delete(p.cid); renderPlayers(); broadcast({ t: "count", count: players.size });
+      send(p, { t: "kick" });
+      players.delete(p.cid); renderPlayers(); sendCount();
     });
 
     /* ----- ตั้งค่า ----- */
@@ -315,9 +397,9 @@
     /* ----- เริ่มเกม ----- */
     $("#startBtn").addEventListener("click", () => {
       if ($("#startBtn").disabled) return;
-      phase = "play"; startAt = Date.now(); ranking = [];
+      phase = "play"; startAt = Date.now(); ranking = []; roundId++;
       players.forEach(p => { p.guesses = []; p.solvedAt = 0; p.out = false; p.last = null; });
-      broadcast({ t: "start", cfg: pubCfg() });
+      broadcast({ t: "start", round: roundId, cfg: pubCfg() });
       $("#liveSecret").innerHTML = Array.from({ length: cfg.digits }, () => boxHTML("?", "q")).join("");
       renderRace(); renderProg();
       show("hLive"); SFX.start();
@@ -326,8 +408,16 @@
     });
     addEventListener("beforeunload", e => { if (phase === "play" || players.size) { e.preventDefault(); e.returnValue = ""; } });
 
-    function onGuess(p, g) {
-      if (phase !== "play" || p.solvedAt || p.out) return;
+    const resMsg = (p, i) => {
+      const g = p.guesses[i], r = judge(g, secret), last = i === p.guesses.length - 1;
+      const solved = last && !!p.solvedAt, out = last && p.out;
+      return { t: "res", g, mark: r.mark, exact: r.exact, near: r.near, n: i + 1, solved, out, rank: solved ? ranking.indexOf(p.cid) + 1 : 0, time: solved ? p.solvedAt - startAt : 0 };
+    };
+    function onGuess(p, g, n) {
+      if (phase !== "play") return;
+      // ส่งซ้ำ (คำตอบก่อนหน้าหายระหว่างทาง): ตอบผลเดิมกลับไป ไม่นับเพิ่ม
+      if (n && n <= p.guesses.length) { if (p.guesses[n - 1] === g) send(p, resMsg(p, n - 1)); return; }
+      if (p.solvedAt || p.out) return;
       if (!new RegExp(`^\\d{${cfg.digits}}$`).test(g)) { send(p, { t: "bad", why: `ใส่ตัวเลขให้ครบ ${cfg.digits} หลัก` }); return; }
       p.guesses.push(g);
       const r = judge(g, secret);
@@ -335,7 +425,7 @@
       if (g === secret) { p.solvedAt = Date.now(); ranking.push(p.cid); }
       else if (p.guesses.length >= cfg.maxGuess) p.out = true;
       const rank = p.solvedAt ? ranking.length : 0;
-      send(p, { t: "res", g, mark: r.mark, exact: r.exact, near: r.near, n: p.guesses.length, solved: !!p.solvedAt, out: p.out, rank, time: p.solvedAt ? p.solvedAt - startAt : 0 });
+      send(p, resMsg(p, p.guesses.length - 1));
       if (p.solvedAt) { renderRace(true); SFX.place(Math.min(rank, 3) || 3); }
       renderProg(p.cid);
       const active = [...players.values()].filter(x => !x.solvedAt && !x.out);
@@ -365,11 +455,14 @@
 
     /* ----- จบเกมและแท่นรางวัล ----- */
     $("#endBtn").addEventListener("click", () => endGame());
+    let lastTop = [];
+    const endMsg = p => ({ t: "end", round: roundId, podium: lastTop, secret, rank: p.solvedAt ? ranking.indexOf(p.cid) + 1 : 0 });
     function endGame() {
       if (phase !== "play") return;
       phase = "podium"; clearInterval(clockT);
       const top = ranking.slice(0, 3).map(cid => { const p = players.get(cid); return { name: p.name, time: p.solvedAt - startAt, n: p.guesses.length }; });
-      players.forEach(p => send(p, { t: "end", podium: top, secret, rank: p.solvedAt ? ranking.indexOf(p.cid) + 1 : 0 }));
+      lastTop = top;
+      players.forEach(p => send(p, endMsg(p)));
       podium(top);
     }
     function podium(top) {
@@ -405,11 +498,11 @@
     });
     $("#closeAll").addEventListener("click", () => { $("#allRes").hidden = true; });
     $("#againBtn").addEventListener("click", () => {
-      phase = "lobby"; secret = ""; ranking = [];
+      phase = "lobby"; secret = ""; ranking = []; roundId++;
       players.forEach(p => { p.guesses = []; p.solvedAt = 0; p.out = false; p.last = null; });
       // ลบคนที่หลุดไปแล้วออกจากรายชื่อ
       for (const [cid, p] of players) if (!p.online) players.delete(cid);
-      broadcast({ t: "reset", count: players.size });
+      broadcast({ t: "reset", round: roundId, count: players.size, cfg: pubCfg() });
       renderSecret(); renderPlayers(); show("hLobby");
     });
 
@@ -429,41 +522,50 @@
     try { savedName = localStorage.getItem("kp-party-name") || ""; } catch (e) { /* ข้าม */ }
     $("#nameIn").value = savedName;
 
-    let peer = null, conn = null, myName = "", cfg = null, cur = "", used = 0, startLocal = 0, clockT = 0, joined = false, retry = 0, done = false;
+    let myName = "", cfg = null, cur = "", used = 0, startLocal = 0, clockT = 0, joined = false, done = false;
+    let ph = "join", round = 0, helloT = 0, hello = false, helloTries = 0, pending = null, pendT = 0, listening = false;
+    const UP = PREFIX + ROOM + "-up";
+    const up = m => RT.send(UP, { ...m, cid });
     show("sJoin");
 
-    function connect() {
-      if (!peer || peer.destroyed) {
-        peer = new Peer(PEER_OPTS);
-        peer.on("open", openConn);
-        peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) { /* ข้าม */ } });
-        peer.on("error", err => {
-          if (err.type === "peer-unavailable") { fail("ไม่พบห้องนี้ ห้องอาจปิดไปแล้ว ตรวจสอบรหัสห้องกับครู"); return; }
-          fail("เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");
-        });
-      } else if (peer.open) openConn();
-    }
-    function openConn() {
-      conn = peer.connect(PREFIX + ROOM, { reliable: true });
-      conn.on("open", () => { retry = 0; setNet(true, "เชื่อมต่อแล้ว"); conn.send({ t: "hello", name: myName, cid }); });
-      conn.on("data", m => { try { onMsg(m); } catch (e) { /* ข้าม */ } });
-      conn.on("close", () => {
-        if (done === "kicked") return;
-        setNet(false, "หลุดการเชื่อมต่อ…");
-        if (joined && retry < 20) { retry++; setTimeout(() => { if (!conn || !conn.open) connect(); }, 2000); }
+    function listen() {
+      if (listening) return;
+      listening = true;
+      RT.onState(ok => {
+        if (ok) { if (joined) { setNet(true, "เชื่อมต่อแล้ว"); ping(); } if (hello) sayHello(); }
+        else setNet(false, joined ? "กำลังเชื่อมใหม่…" : "กำลังเชื่อมต่อ…");
       });
+      const h = m => onMsg(m);
+      RT.listen(PREFIX + ROOM + "-u-" + cid, h);
+      RT.listen(PREFIX + ROOM + "-all", h);
+      // สัญญาณ "ยังอยู่" ทุก 8 วินาที พร้อมสถานะ ให้จอครูส่งสิ่งที่ตกหล่นมาให้
+      setInterval(() => { if (joined && !document.hidden) ping(); }, 8000);
+      addEventListener("visibilitychange", () => { if (joined && !document.hidden) setTimeout(ping, 600); });
+    }
+    const ping = () => RT.ready && up({ t: "ping", ph, round, n: used });
+    // ทักครู: ส่งซ้ำทุก 3 วินาทีจนกว่าจะได้คำตอบ
+    function sayHello() {
+      clearTimeout(helloT);
+      if (joined) { hello = false; return; }
+      if (helloTries >= 6) {
+        hello = false;
+        fail(RT.ready ? "ไม่พบห้องนี้ ห้องอาจปิดไปแล้ว ตรวจสอบรหัสห้องกับครู" : "เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");
+        return;
+      }
+      helloTries++;
+      if (RT.ready) up({ t: "hello", name: myName });
+      helloT = setTimeout(sayHello, 3000);
     }
     function fail(msg) {
       $("#joinErr").textContent = msg; $("#joinBtn").disabled = false; $("#joinBtn").textContent = "เข้าร่วม";
       setNet(false, "ไม่ได้เชื่อมต่อ");
-      if (joined && retry < 20) { retry++; setTimeout(connect, 2500); }
     }
     function join() {
       const n = $("#nameIn").value.trim().replace(/\s+/g, " ").slice(0, 16);
       if (!n) { $("#joinErr").textContent = "ใส่ชื่อก่อนนะ"; SFX.error(); return; }
       myName = n; try { localStorage.setItem("kp-party-name", n); } catch (e) { /* ข้าม */ }
       $("#joinErr").textContent = ""; $("#joinBtn").disabled = true; $("#joinBtn").textContent = "กำลังเชื่อมต่อ…";
-      SFX.tap(); connect();
+      SFX.tap(); listen(); helloTries = 0; hello = true; sayHello();
     }
     $("#joinBtn").addEventListener("click", join);
     // รีเฟรชหน้าโดยไม่ตั้งใจ: เข้าห้องเดิมให้อัตโนมัติ
@@ -472,27 +574,51 @@
     if (autoRoom === ROOM && savedName) setTimeout(join, 100);
     $("#nameIn").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
 
+    const toWait = count => { ph = "wait"; done = false; clearInterval(clockT); stopPending(); $("#waitCount").textContent = `ในห้องมี ${count} คน`; show("sWait"); };
     function onMsg(m) {
-      if (m.t === "deny") { fail(m.why); try { conn.close(); } catch (e) { /* ข้าม */ } joined = false; return; }
+      if (!m || typeof m !== "object") return;
+      if (m.t === "deny") { if (!joined) { clearTimeout(helloT); hello = false; fail(m.why); } return; }
       if (m.t === "welcome") {
-        joined = true; myName = m.name; cfg = m.cfg;
+        if (joined) return;
+        joined = true; clearTimeout(helloT); hello = false; myName = m.name; cfg = m.cfg; round = m.round || 0;
+        setNet(true, "เชื่อมต่อแล้ว");
+        $("#joinBtn").disabled = false; $("#joinBtn").textContent = "เข้าร่วม";
         try { sessionStorage.setItem("kp-party-room", ROOM); } catch (e) { /* ข้าม */ }
         $("#meBadge").textContent = [...myName][0] || "?";
         $("#waitHi").textContent = `สวัสดี ${myName}`;
         $("#waitCount").textContent = `ในห้องมี ${m.count} คน`;
-        if (m.phase === "play") { resume(m.state); }
-        else if (m.phase === "podium") { show("sDone"); }
-        else { show("sWait"); SFX.join(); }
+        if (m.phase === "play") { ph = "play"; resume(m.state); }
+        else if (m.phase === "podium" && m.end) { onEnd(m.end); }
+        else { toWait(m.count); SFX.join(); }
         return;
       }
+      if (!joined) return;
       if (m.t === "count") { $("#waitCount").textContent = `ในห้องมี ${m.count} คน`; return; }
-      if (m.t === "start") { cfg = m.cfg; startPlay(0, []); SFX.start(); return; }
+      if (m.t === "start") {
+        if (ph === "play" && m.round === round) return;
+        cfg = m.cfg; round = m.round; ph = "play";
+        if (m.state) resume(m.state); else startPlay(0, []);
+        SFX.start(); return;
+      }
+      if (m.t === "state") { if (ph === "play" && m.state.guesses.length > used) resume(m.state); return; }
       if (m.t === "res") { onRes(m); return; }
-      if (m.t === "bad") { $("#spErr").textContent = m.why; SFX.error(); setPadBusy(false); return; }
-      if (m.t === "end") { onEnd(m); return; }
-      if (m.t === "reset") { done = false; clearInterval(clockT); $("#waitCount").textContent = `ในห้องมี ${m.count} คน`; show("sWait"); return; }
-      if (m.t === "kick") { try { sessionStorage.removeItem("kp-party-room"); } catch (e) { /* ข้าม */ } done = "kicked"; joined = false; clearInterval(clockT); show("sJoin"); fail("ครูนำคุณออกจากห้อง"); return; }
+      if (m.t === "bad") { stopPending(); $("#spErr").textContent = m.why; SFX.error(); setPadBusy(false); return; }
+      if (m.t === "end") { if (ph !== "end" && m.round === round) onEnd(m); return; }
+      if (m.t === "reset") { if (m.cfg) cfg = m.cfg; round = m.round; toWait(m.count); return; }
+      if (m.t === "kick") {
+        try { sessionStorage.removeItem("kp-party-room"); } catch (e) { /* ข้าม */ }
+        joined = false; ph = "join"; clearInterval(clockT); stopPending(); show("sJoin");
+        fail(m.gone ? "หลุดออกจากห้อง กด “เข้าร่วม” อีกครั้งได้เลย" : "ครูนำคุณออกจากห้อง");
+        return;
+      }
     }
+    // ส่งคำตอบ: ถ้ายังไม่ได้ผลใน 4 วินาทีให้ส่งซ้ำ (จอครูไม่นับซ้ำ)
+    function sendGuess(g) {
+      pending = { g, n: used + 1 };
+      const go = () => { if (!pending) return; up({ t: "guess", g: pending.g, n: pending.n }); pendT = setTimeout(go, 4000); };
+      go();
+    }
+    function stopPending() { pending = null; clearTimeout(pendT); }
 
     /* ----- ทาย ----- */
     buildPad($("#spPad"), key, "ทาย");
@@ -511,6 +637,7 @@
       clockT = setInterval(() => { $("#spClock").textContent = fmt(Date.now() - startLocal); }, 250);
     }
     function resume(st) {
+      stopPending();
       if (st.solved || st.out) { clearInterval(clockT); showDone(st.solved, st.rank, st.time); return; }
       startPlay(st.elapsed || 0, st.guesses || []);
     }
@@ -527,8 +654,8 @@
       if (k === "del") cur = cur.slice(0, -1);
       else if (k === "ok") {
         if (cur.length !== cfg.digits) { $("#spErr").textContent = `ใส่ให้ครบ ${cfg.digits} หลักก่อนนะ`; SFX.error(); return; }
-        if (!conn || !conn.open) { $("#spErr").textContent = "ยังไม่ได้เชื่อมต่อ รอสักครู่…"; SFX.error(); return; }
-        conn.send({ t: "guess", g: cur }); setPadBusy(true); SFX.submit(); $("#spErr").textContent = "";
+        if (!RT.ready) { $("#spErr").textContent = "กำลังเชื่อมต่อใหม่ รอสักครู่แล้วกดอีกครั้ง"; SFX.error(); return; }
+        sendGuess(cur); setPadBusy(true); SFX.submit(); $("#spErr").textContent = "";
         return;
       } else if (cur.length < cfg.digits) {
         cur += k; renderCur();
@@ -551,6 +678,9 @@
       h.scrollTop = h.scrollHeight;
     }
     function onRes(m) {
+      if (m.n <= used) return; // ผลซ้ำจากการส่งซ้ำ
+      if (m.n > used + 1) { ping(); return; } // ตกหล่น: ให้จอครูส่งสถานะทั้งหมดมา
+      stopPending();
       used = m.n; $("#spUsed").textContent = used;
       addRow(m.g, m, m.n, true);
       cur = ""; renderCur(); setPadBusy(false);
@@ -569,12 +699,12 @@
       show("sDone");
     }
     function onEnd(m) {
-      clearInterval(clockT); done = true;
+      clearInterval(clockT); done = true; ph = "end"; stopPending();
       const b = $("#doneBadge"), r = m.rank;
       b.classList.toggle("lose", !r);
       b.textContent = r ? (r <= 3 ? r : "✓") : "?";
       $("#doneTitle").textContent = r && r <= 3 ? `คุณได้อันดับที่ ${r}!` : r ? "ไขรหัสได้!" : "จบเกมแล้ว";
-      $("#doneText").innerHTML = m.podium.length ? m.podium.map((w, i) => `อันดับ ${i + 1}: <b>${esc(w.name)}</b> (${fmtT(w.time)})`).join("<br>") : "รอบนี้ยังไม่มีใครไขรหัสได้";
+      $("#doneText").innerHTML = m.podium.length ? m.podium.map((w, i) => `อันดับ ${i + 1} <b>${esc(w.name)}</b> (${fmtT(w.time)})`).join("<br>") : "รอบนี้ยังไม่มีใครไขรหัสได้";
       $("#doneSecret").innerHTML = [...m.secret].map(d => boxHTML(d, "hit")).join("");
       $("#doneSecret").hidden = false;
       $("#doneWait").hidden = true;
