@@ -272,6 +272,7 @@
     sPlay.classList.toggle("duo", cfg.mode === "duo");
     $("#tA").textContent = $("#barNameA").textContent = nameOf("a");
     $("#tB").textContent = $("#barNameB").textContent = nameOf("b");
+    relayoutNames();
     sSetup.hidden = true; sPlay.hidden = false;
     deal("a"); deal("b");
     updateBar(); SFX.start();
@@ -281,6 +282,14 @@
     const el = slot === "a" ? $("#cardA") : $("#cardB");
     drawCard(el, slot === "a" ? G.a : G.b);
     el.classList.remove("enter", "dim"); void el.offsetWidth; el.classList.add("enter");
+  }
+  // Safari บน iPhone บางครั้งวัดความกว้างชื่อก่อนฟอนต์ Fredoka โหลดเสร็จ ตัวท้ายจึงโดนตัด
+  // เมื่อฟอนต์พร้อมแล้ว ใส่ชื่อซ้ำอีกครั้งเพื่อให้วัดความกว้างใหม่
+  function relayoutNames() {
+    if (!document.fonts || !document.fonts.load) return;
+    document.fonts.load('16px "fun"', "Team Red Blue").then(() => {
+      ["#tA", "#tB", "#barNameA", "#barNameB", "#resNameA", "#resNameB"].forEach(sel => { const el = $(sel); if (el) { const t = el.textContent; el.textContent = ""; void el.offsetWidth; el.textContent = t; } });
+    }).catch(() => {});
   }
   function updateBar() {
     $("#cntA").textContent = $("#barA").textContent = G.cnt.a;

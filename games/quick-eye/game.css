@@ -376,3 +376,7 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.25}
 .heart{position:fixed;z-index:45;pointer-events:none;width:18px;height:18px;translate:-50% -50%}
 .heart::before{content:"";position:absolute;inset:0;background:var(--c);
   clip-path:path("M9 16.5C3 12.4 0 9.2 0 5.6 0 2.6 2.3.5 5 .5c1.7 0 3.1.9 4 2.2C9.9 1.4 11.3.5 13 .5c2.7 0 5 2.1 5 5.1 0 3.6-3 6.8-9 10.9Z")}
+
+/* ชื่อทีม: เผื่อที่ท้ายคำ ไม่ให้ตัวอักษรตัวท้ายโดนตัด (Safari บน iPhone) */
+.who .tname,.tally .tn,.sc span{padding:0 .14em 0 .04em;overflow-wrap:normal}
+.who{flex:none;max-width:calc(100% - 4px)}
