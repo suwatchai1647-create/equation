@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<!-- คาถาศัพท์คณิต โหมดปาร์ตี้
+     ไม่มี ?room= ในลิงก์ = จอครู (เปิดห้อง แสดง QR ดำเนินเกม ดูอันดับ)
+     มี ?room=รหัสห้อง = จอนักเรียน (ใส่ชื่อ แล้วทายคำ)
+     ส่งข้อความผ่าน Supabase Realtime คำตอบอยู่ที่จอครูเท่านั้น มือถือได้แค่โครงช่องและความหมาย -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1442">
+<title>ปาร์ตี้คาถาศัพท์คณิต · คลังสื่อเกมคณิต</title>
+<link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=3">
+<link rel="stylesheet" href="party.css?v=1">
+</head>
+<body class="party in-play">
+
+<div class="sky" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+  <div class="candles" id="candles"></div>
+  <svg class="castle" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice">
+    <path class="c-far" d="M0 260V190l60-10 40 14 50-22 70 18 60-26 60 16V260Z M760 260V200l50-18 60 12 70-24 60 20 80-14 120 16V260Z"/>
+    <g class="c-main">
+      <path d="M330 260V150h30v-30l-15-40-15 40v30h-10v-40l-18-50-18 50v40h-12v110z"/>
+      <path d="M400 260V130h24V96l-26-70-26 70v34h-6v130z"/>
+      <path d="M420 260V170h300V260Z"/>
+      <path d="M470 170V110h20V80l-32-90-32 90v30h-8v60z" transform="translate(70 0)"/>
+      <path d="M600 170V60h22V30l-36-100-36 100v30h-6v110z" transform="translate(30 0)"/>
+      <path d="M720 260V120h26V90l-28-76-28 76v30h-4v140z" transform="translate(30 0)"/>
+      <path d="M780 260V160h18v-24l-20-56-20 56v24h-8v100z" transform="translate(40 0)"/>
+    </g>
+    <g class="c-win">
+      <rect x="388" y="150" width="8" height="14" rx="4"/><rect x="530" y="190" width="10" height="18" rx="5"/>
+      <rect x="575" y="190" width="10" height="18" rx="5"/><rect x="620" y="190" width="10" height="18" rx="5"/>
+      <rect x="652" y="100" width="10" height="18" rx="5"/><rect x="742" y="140" width="8" height="16" rx="4"/>
+      <rect x="333" y="170" width="7" height="12" rx="3.5"/><rect x="814" y="180" width="7" height="12" rx="3.5"/>
+      <path d="M560 260v-34a16 16 0 0 1 32 0v34z"/>
+    </g>
+  </svg>
+  <div class="fx" id="fx"></div>
+</div>
+
+
+<header class="ptop">
+  <a class="round-btn" id="backLink" href="./" aria-label="กลับ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg></a>
+  <h1><span class="t-hat" aria-hidden="true"></span><span id="pTitle">ปาร์ตี้คาถาศัพท์คณิต</span></h1>
+  <span class="net" id="net" hidden><i></i><span id="netTxt">เชื่อมต่อแล้ว</span></span>
+  <button class="round-btn" type="button" aria-label="เปิดหรือปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+</header>
+
+<!-- ======================= จอครู ======================= -->
+<main class="screen host" id="hLobby" hidden>
+  <div class="lobby">
+    <section class="panel join-card">
+      <p class="eyebrow">สแกนเพื่อเข้าร่วม</p>
+      <div class="qr-wrap"><div class="qr" id="qr"><span class="qr-wait">กำลังเปิดห้อง</span></div></div>
+      <div class="room-code"><span>รหัสห้อง</span><b id="roomCode">······</b></div>
+      <div class="link-row"><code id="joinLink">กำลังเปิดห้อง</code><button class="ghost-btn sm" id="copyLink" type="button">คัดลอกลิงก์</button></div>
+      <p class="err" id="hostErr" role="alert"></p>
+    </section>
+    <section class="panel players-card">
+      <div class="pc-head"><h2>ผู้เล่น <b class="count" id="pCount">0</b></h2><span class="small" id="pHint">รอนักเรียนสแกนเข้าห้อง</span></div>
+      <ul class="plist" id="pList"></ul>
+    </section>
+    <section class="panel hset">
+      <h2>การตั้งค่า</h2>
+      <ul class="cfg-list" id="cfgList"></ul>
+      <a class="link-btn" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>เปลี่ยนการตั้งค่าหรือคำของครู</a>
+      <button class="start-btn" id="startBtn" type="button" disabled>เริ่มเกม</button>
+      <p class="small center" id="startNote">รอผู้เล่นเข้าห้องอย่างน้อย 1 คน</p>
+    </section>
+  </div>
+</main>
+
+<main class="screen host" id="hQ" hidden>
+  <div class="hq-top panel">
+    <div class="hq-stat"><span>ข้อ</span><b><i id="hqNo">1</i>/<i id="hqTotal">5</i></b></div>
+    <div class="clock big" id="hqClock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg><span id="hqClockTxt">0 วิ</span></div>
+    <div class="hq-stat"><span>ทายถูกแล้ว</span><b><i id="hqSolved">0</i>/<i id="hqPlayers">0</i></b></div>
+    <span class="grow"></span>
+    <button class="ghost-btn" id="endQBtn" type="button">เฉลยข้อนี้</button>
+  </div>
+  <div class="hq-main">
+    <section class="panel hq-word">
+      <div class="clue-top"><span class="chip" id="hqLevel">ป.1–3</span><span class="chip ghost" id="hqLen">5 ตัวอักษร</span></div>
+      <p class="hq-mean" id="hqMean"></p>
+      <div class="hq-shape" id="hqShape"></div>
+      <p class="small center soft" id="hqHelp">ตัวสีทองคือพยัญชนะที่ใบ้ไว้ให้</p>
+    </section>
+    <section class="panel hq-side">
+      <h2>คะแนนรวม</h2>
+      <ol class="lb" id="hqLb"></ol>
+      <h2 class="mt">ทุกคนในข้อนี้</h2>
+      <ul class="prog" id="hqProg"></ul>
+    </section>
+  </div>
+</main>
+
+<main class="screen host" id="hRev" hidden>
+  <section class="panel rev-card">
+    <p class="eyebrow" id="revNo">เฉลยข้อ 1</p>
+    <div class="rev-word" id="revWord"></div>
+    <div class="rev-shape" id="revShape"></div>
+    <p class="hq-mean" id="revMean"></p>
+    <div class="rev-cols">
+      <div><h2>ทายถูกข้อนี้</h2><ol class="lb" id="revFast"></ol></div>
+      <div><h2>คะแนนรวม</h2><ol class="lb" id="revLb"></ol></div>
+    </div>
+    <button class="start-btn" id="nextQBtn" type="button">ข้อต่อไป</button>
+  </section>
+</main>
+
+<main class="screen host podium-screen" id="hPodium" hidden>
+  <h2 class="pod-title" id="podTitle">และผู้ชนะคือ</h2>
+  <div class="podium" id="podium">
+    <div class="pod p2" data-place="2"><div class="who"><span class="medal">2</span><b class="nm"></b><small class="tm"></small></div><div class="stand"><span>2</span></div></div>
+    <div class="pod p1" data-place="1"><div class="crown" aria-hidden="true"><svg viewBox="0 0 64 40"><path d="M6 34 2 8l16 12L32 2l14 18 16-12-4 26Z"/></svg></div><div class="who"><span class="medal">1</span><b class="nm"></b><small class="tm"></small></div><div class="stand"><span>1</span></div></div>
+    <div class="pod p3" data-place="3"><div class="who"><span class="medal">3</span><b class="nm"></b><small class="tm"></small></div><div class="stand"><span>3</span></div></div>
+  </div>
+  <div class="pod-foot" id="podFoot" hidden>
+    <button class="ghost-btn" id="toResults" type="button">ดูคะแนนทุกคน</button>
+    <button class="start-btn sm" id="againBtn" type="button">เล่นอีกรอบ (คนเดิม)</button>
+  </div>
+</main>
+
+<!-- ======================= จอนักเรียน ======================= -->
+<main class="screen stu" id="sJoin" hidden>
+  <section class="panel stu-card">
+    <div class="stu-owl" id="joinOwl"></div>
+    <div class="room-code small-code"><span>รหัสห้อง</span><b id="sRoom">······</b></div>
+    <label class="name-label" for="nameIn">ชื่อของคุณ</label>
+    <input class="name-in" id="nameIn" maxlength="16" autocomplete="nickname" placeholder="เช่น น้องมิว">
+    <p class="err" id="joinErr" role="alert"></p>
+    <button class="start-btn wide" id="joinBtn" type="button">เข้าร่วม</button>
+  </section>
+</main>
+
+<main class="screen stu" id="sWait" hidden>
+  <section class="panel stu-card">
+    <div class="stu-owl" id="waitOwl"></div>
+    <h2 id="waitHi">สวัสดี</h2>
+    <p class="small">เข้าห้องแล้ว รอครูกดเริ่ม<span class="wdots"><i>.</i><i>.</i><i>.</i></span></p>
+    <p class="small soft" id="waitCount"></p>
+  </section>
+</main>
+
+<main class="play stu" id="sPlay" hidden>
+  <header class="bar">
+    <div class="b-q"><span class="b-lbl">ข้อ</span><b id="spNo">1</b><span class="b-of">/<span id="spTotal">5</span></span></div>
+    <div class="b-stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><b id="spScore">0</b></div>
+    <div class="clock" id="spClock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg><span id="spClockTxt">0 วิ</span></div>
+    <span class="grow"></span>
+    <div class="b-q"><span class="b-lbl">ทาย</span><b id="spUsed">0</b><span class="b-of">/<span id="spMax">6</span></span></div>
+  </header>
+  <div class="stage">
+    <section class="left">
+      <div class="clue panel">
+        <div class="clue-top"><span class="chip" id="spLevel">ป.1–3</span><span class="chip ghost" id="spLen">5 ตัวอักษร</span></div>
+        <p class="clue-txt" id="spMean"></p>
+      </div>
+      <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+    </section>
+    <section class="right">
+      <div class="kb" id="kb"></div>
+    </section>
+  </div>
+  <div class="stu-over" id="spOver" hidden>
+    <div class="panel so-card">
+      <div class="stu-owl" id="overOwl"></div>
+      <h2 id="overTitle">ถูกต้อง</h2>
+      <p id="overText"></p>
+      <p class="small soft">รอครูเฉลย<span class="wdots"><i>.</i><i>.</i><i>.</i></span></p>
+    </div>
+  </div>
+</main>
+
+<main class="screen stu" id="sRev" hidden>
+  <section class="panel stu-card">
+    <p class="eyebrow" id="srNo">เฉลยข้อ 1</p>
+    <div class="rev-word" id="srWord"></div>
+    <div class="rev-shape" id="srShape"></div>
+    <p class="small" id="srMean"></p>
+    <div class="sr-pts" id="srPts"></div>
+    <p class="small soft" id="srRank"></p>
+    <p class="small soft">รอข้อต่อไป<span class="wdots"><i>.</i><i>.</i><i>.</i></span></p>
+  </section>
+</main>
+
+<main class="screen stu" id="sEnd" hidden>
+  <section class="panel stu-card">
+    <div class="me-badge" id="endBadge">1</div>
+    <h2 id="endTitle">จบเกมแล้ว</h2>
+    <p class="small" id="endText"></p>
+  </section>
+</main>
+
+<div class="modal" id="allRes" hidden>
+  <div class="m-card panel wide" role="dialog" aria-modal="true" aria-labelledby="allTitle">
+    <h2 id="allTitle">คะแนนทุกคน</h2>
+    <ol class="all-list" id="allList"></ol>
+    <button class="start-btn sm" id="closeAll" type="button">ปิด</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="../mind-number/vendor/qrcode.js?v=2.0.4"></script>
+<script src="words.js?v=2"></script>
+<script src="core.js?v=2"></script>
+<script src="party.js?v=1"></script>
+</body>
+</html>

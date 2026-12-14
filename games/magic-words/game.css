@@ -77,7 +77,13 @@ svg{display:block}
 /* ตัวอักษรในช่อง */
 .tile{--sz:var(--cs,52px);width:var(--sz);height:var(--sz);flex:none;display:grid;place-items:center;font-style:normal;line-height:1;
   font-size:calc(var(--sz) * .56);border-radius:calc(var(--sz) * .22);background:rgba(20,12,56,.55);border:2px solid rgba(201,189,240,.22);color:var(--ink);position:relative}
-.tile .cm{color:inherit}
+.cm{display:block;height:.62em;width:auto;aspect-ratio:48/30;overflow:hidden;fill:currentColor}
+.cm text{font-family:"mw",sans-serif;font-size:100px}
+.cm.low{aspect-ratio:48/26;height:.54em}
+.key .cm{height:1em}
+.key .cm.low{height:.9em}
+.tile.mk-t .cm{height:1.05em}
+.tile.mk-t .cm.low{height:.92em}
 .tile.sm{--sz:40px}
 .tile.cur{border-color:rgba(201,189,240,.45);background:rgba(60,40,130,.55)}
 .tile.cur.filled{border-color:#c8a8ff;background:rgba(98,66,190,.7);box-shadow:0 0 14px rgba(180,140,255,.35)}
@@ -108,12 +114,12 @@ svg{display:block}
 .rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rules li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);font-size:.95rem;line-height:1.35}
 .r-ic{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.2)}
-.split-demo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:.94rem}
-.sd-row{display:flex;gap:6px}
-.sd-row .tile{--sz:38px}
+.split-demo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--soft);font-size:.94rem;line-height:1.5}
+.sd-row{--cs:36px;--ms:22px;display:block}
+.sd-lbl span{display:block}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;padding:clamp(16px,3vw,26px) clamp(16px,3vw,30px)}
 .opt{display:flex;flex-direction:column;gap:8px;min-width:0}
-.opt:first-child,.opt:nth-child(2){grid-column:1/-1}
+.opt:first-child,.opt:nth-child(2),.opt:nth-child(3){grid-column:1/-1}
 .o-lbl{font-size:.98rem;color:var(--soft)}
 .seg{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06)}
 .seg.wrap{flex-wrap:wrap}
@@ -127,7 +133,13 @@ svg{display:block}
 .opt-note{grid-column:1/-1;margin:-4px 0 0;text-align:center;color:var(--soft);min-height:0}
 .opt-note:empty{display:none}
 .opt-note.warn{color:var(--rose)}
-.opts .start-btn{grid-column:1/-1;justify-self:center;margin-top:4px}
+.go-row{grid-column:1/-1;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:4px}
+.party-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;font-size:1.12rem;color:var(--gold);text-decoration:none;
+  border:2px solid rgba(255,212,92,.65);background:rgba(255,212,92,.08);transition:background .2s,transform .15s}
+.party-btn:hover{background:rgba(255,212,92,.16);transform:translateY(-2px)}
+.party-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.party-btn.off{opacity:.45;pointer-events:none}
+.go-note{grid-column:1/-1;margin:-6px 0 0;text-align:center;color:var(--mute);font-size:.9rem;text-wrap:balance}
 
 /* ---------- หน้าเล่น ---------- */
 .play{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;gap:12px;
@@ -169,15 +181,15 @@ svg{display:block}
 .board-wrap{position:relative;flex:1;min-height:0;overflow:auto;padding:4px;scrollbar-width:thin;scrollbar-color:rgba(201,189,240,.3) transparent}
 .board{--cs:48px;--side:110px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:100%;justify-content:center;transition:opacity .4s,filter .4s}
 .board.dim{opacity:.45;filter:grayscale(.5)}
-.row{display:flex;align-items:flex-start;gap:6px}
-.row .idx{width:22px;flex:none;height:var(--cs);display:grid;place-items:center;font-family:"num","mw",sans-serif;color:var(--mute);font-size:.85rem}
+.row{display:flex;align-items:center;gap:6px}
+.row .idx{width:22px;flex:none;display:grid;place-items:center;font-family:"num","mw",sans-serif;color:var(--mute);font-size:.85rem}
 .row.now .idx{color:var(--gold)}
 .cells{display:flex;gap:5px}
 .cell{display:flex;flex-direction:column;align-items:center;gap:3px}
 .mk{height:10px;display:flex;align-items:center}
 .mk .dot{width:10px;height:10px}
 .mk .dot.hollow{border-width:2.2px}
-.side{width:var(--side);height:var(--cs);display:flex;flex-direction:column;justify-content:center;gap:3px;padding-left:6px;min-width:0}
+.side{width:var(--side);display:flex;flex-direction:column;justify-content:center;gap:3px;padding-left:6px;min-width:0}
 .side .word{font-size:clamp(.85rem,calc(var(--cs) * .34),1.15rem);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side .dots{display:flex;flex-wrap:wrap;gap:3px}
 .none-txt{font-size:.78rem;color:var(--mute)}
@@ -185,11 +197,23 @@ svg{display:block}
 .row.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .row.win .tile{animation:winHop .6s ease both}
-.row.win .cell:nth-child(2) .tile{animation-delay:.07s}.row.win .cell:nth-child(3) .tile{animation-delay:.14s}.row.win .cell:nth-child(4) .tile{animation-delay:.21s}
-.row.win .cell:nth-child(5) .tile{animation-delay:.28s}.row.win .cell:nth-child(6) .tile{animation-delay:.35s}.row.win .cell:nth-child(7) .tile{animation-delay:.42s}
-.row.win .cell:nth-child(8) .tile{animation-delay:.49s}.row.win .cell:nth-child(9) .tile{animation-delay:.56s}.row.win .cell:nth-child(10) .tile{animation-delay:.63s}
-.row.win .cell:nth-child(11) .tile{animation-delay:.7s}.row.win .cell:nth-child(12) .tile{animation-delay:.77s}
 @keyframes winHop{40%{transform:translateY(-14px) scale(1.1);box-shadow:0 0 30px rgba(255,220,100,.9)}}
+
+/* คำแบบช่องซ้อน */
+.wgrid{display:grid;gap:3px 5px;justify-items:center;align-items:center}
+.tile.mk-t{width:calc(var(--cs) * .78);height:var(--ms);font-size:calc(var(--ms) * .62);border-radius:calc(var(--ms) * .32)}
+.tile.mk-t.u1{align-self:end}
+.tile.mk-t.l{align-self:start}
+.tile .bd{position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #1b1240}
+.tile .bd.exact{background:radial-gradient(circle at 35% 30%,#fff6c8,var(--gold) 45%,var(--gold2))}
+.tile .bd.near{background:#1b1240;border:2.6px solid var(--teal)}
+.tile.mk-t .bd{width:9px;height:9px;right:-3px;bottom:-3px}
+.tile.lock{background:linear-gradient(180deg,#ffe07a,#f7b52c);border-color:#fff0b0;color:#3a1f00;box-shadow:0 0 12px rgba(255,200,70,.45)}
+.tile.lock.rev{background:linear-gradient(180deg,#d7c2ff,#9f7cf5);border-color:#efe6ff;color:#1d0f4a}
+.tile.ghost .ph{opacity:.32}
+.tile.cur{cursor:pointer}
+.kb[data-need="up"] .key[data-k]:not([data-k="up"]),.kb[data-need="low"] .key[data-k]:not([data-k="low"]),.kb[data-need="base"] .key[data-k]:not([data-k="base"]){opacity:.38}
+.kb[data-need="up"] .key[data-k="up"],.kb[data-need="low"] .key[data-k="low"]{box-shadow:0 0 0 2px var(--gold),0 3px 0 rgba(20,10,60,.6)}
 
 /* นกฮูกและคำพูด */
 .owl{width:100%;height:auto;overflow:visible}
@@ -251,8 +275,7 @@ svg{display:block}
 .r-stars .st:nth-child(2),.f-stars .st:nth-child(2){width:56px;height:56px;margin-top:-10px}
 @keyframes stIn{to{transform:scale(1)}}
 .r-word{font-size:2.2rem;line-height:1.3;background:linear-gradient(180deg,#fff7d1,#ffd45c);-webkit-background-clip:text;background-clip:text;color:transparent}
-.r-split{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
-.r-split .tile{--sz:34px}
+.r-split{--cs:36px;--ms:22px;display:flex;justify-content:center}
 .r-mean{margin:4px 0 0;color:var(--ink);line-height:1.5;text-wrap:balance}
 .r-info{margin:0;color:var(--soft);font-size:.94rem;text-wrap:balance}
 .m-card .start-btn{margin-top:8px}
