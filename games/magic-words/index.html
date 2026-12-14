@@ -7,7 +7,7 @@
 <title>คาถาศัพท์คณิต · คลังสื่อเกมคณิต</title>
 <link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=1">
+<link rel="stylesheet" href="game.css?v=3">
 </head>
 <body>
 
@@ -61,8 +61,8 @@
         <li><span class="r-ic"><i class="dot none"></i></span><span>ไม่มีตัวนี้ในคำ</span></li>
       </ul>
       <div class="split-demo">
-        <span class="sd-lbl">แยกช่องละ 1 ตัว ทั้งพยัญชนะ สระ วรรณยุกต์</span>
         <span class="sd-row" id="splitDemo"></span>
+        <span class="sd-lbl"><span>ช่องละ 1 ตัวอักษร</span><span>สระบน วรรณยุกต์ อยู่ช่องเหนือพยัญชนะ</span><span>สระล่างอยู่ช่องใต้พยัญชนะ</span></span>
       </div>
     </div>
   </section>
@@ -94,6 +94,15 @@
       </div>
     </div>
     <div class="opt">
+      <div class="o-lbl">ใบ้พยัญชนะไว้ในช่อง</div>
+      <div class="seg" id="segGive" role="radiogroup" aria-label="จำนวนพยัญชนะที่ใบ้">
+        <button type="button" data-v="0">ไม่ใบ้</button>
+        <button type="button" data-v="1">1 ตัว</button>
+        <button type="button" data-v="2">2 ตัว</button>
+        <button type="button" data-v="3">3 ตัว</button>
+      </div>
+    </div>
+    <div class="opt">
       <div class="o-lbl">จำนวนข้อ</div>
       <div class="seg" id="segQ" role="radiogroup" aria-label="จำนวนข้อ">
         <button type="button" data-v="3">3 ข้อ</button>
@@ -111,9 +120,9 @@
       </div>
     </div>
     <div class="opt">
-      <div class="o-lbl">แสดงคำใบ้</div>
+      <div class="o-lbl">คำใบ้ ● ○</div>
       <div class="seg" id="segHint" role="radiogroup" aria-label="รูปแบบคำใบ้">
-        <button type="button" data-v="position">ใต้แต่ละช่อง</button>
+        <button type="button" data-v="position">บอกทุกช่อง</button>
         <button type="button" data-v="summary">รวมท้ายแถว</button>
       </div>
     </div>
@@ -125,10 +134,17 @@
       </div>
     </div>
     <p class="opt-note" id="optNote"></p>
-    <button class="start-btn" type="button" id="btnStart">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11"/><path d="m15 9 2-2"/><path d="M18 3v3M16.5 4.5h3M20 9.5v2M19 10.5h2M11 3.5v2M10 4.5h2"/></svg>
-      เริ่มร่ายคาถา
-    </button>
+    <div class="go-row">
+      <button class="start-btn" type="button" id="btnStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11"/><path d="m15 9 2-2"/><path d="M18 3v3M16.5 4.5h3M20 9.5v2M19 10.5h2M11 3.5v2M10 4.5h2"/></svg>
+        เล่นเดี่ยว
+      </button>
+      <a class="party-btn" id="toParty" href="party.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>
+        จัดปาร์ตี้ทั้งห้อง
+      </a>
+    </div>
+    <p class="go-note">จัดปาร์ตี้ ครูเปิดจอนี้หน้าห้อง นักเรียนสแกน QR ด้วยมือถือแล้วแข่งกันทาย</p>
   </section>
 </main>
 
@@ -163,7 +179,6 @@
         </div>
         <p class="clue-txt" id="clueTxt"></p>
       </div>
-      <div class="known" id="known" aria-label="ตัวอักษรที่รู้แล้ว"></div>
       <div class="board-wrap" id="boardWrap">
         <div class="board" id="board"></div>
       </div>
@@ -241,7 +256,8 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="words.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="words.js?v=2"></script>
+<script src="core.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
