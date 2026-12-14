@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1442">
+<title>คาถาศัพท์คณิต · คลังสื่อเกมคณิต</title>
+<link rel="preload" href="../../fonts/kanit-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=1">
+</head>
+<body>
+
+<!-- ================= ฉากโรงเรียนเวทมนตร์ ================= -->
+<div class="sky" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+  <div class="candles" id="candles"></div>
+  <svg class="castle" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice">
+    <path class="c-far" d="M0 260V190l60-10 40 14 50-22 70 18 60-26 60 16V260Z M760 260V200l50-18 60 12 70-24 60 20 80-14 120 16V260Z"/>
+    <g class="c-main">
+      <path d="M330 260V150h30v-30l-15-40-15 40v30h-10v-40l-18-50-18 50v40h-12v110z"/>
+      <path d="M400 260V130h24V96l-26-70-26 70v34h-6v130z"/>
+      <path d="M420 260V170h300V260Z"/>
+      <path d="M470 170V110h20V80l-32-90-32 90v30h-8v60z" transform="translate(70 0)"/>
+      <path d="M600 170V60h22V30l-36-100-36 100v30h-6v110z" transform="translate(30 0)"/>
+      <path d="M720 260V120h26V90l-28-76-28 76v30h-4v140z" transform="translate(30 0)"/>
+      <path d="M780 260V160h18v-24l-20-56-20 56v24h-8v100z" transform="translate(40 0)"/>
+    </g>
+    <g class="c-win">
+      <rect x="388" y="150" width="8" height="14" rx="4"/><rect x="530" y="190" width="10" height="18" rx="5"/>
+      <rect x="575" y="190" width="10" height="18" rx="5"/><rect x="620" y="190" width="10" height="18" rx="5"/>
+      <rect x="652" y="100" width="10" height="18" rx="5"/><rect x="742" y="140" width="8" height="16" rx="4"/>
+      <rect x="333" y="170" width="7" height="12" rx="3.5"/><rect x="814" y="180" width="7" height="12" rx="3.5"/>
+      <path d="M560 260v-34a16 16 0 0 1 32 0v34z"/>
+    </g>
+  </svg>
+  <div class="fx" id="fx"></div>
+</div>
+
+<!-- ================= หน้าวิธีเล่นและตั้งค่า ================= -->
+<main class="setup" id="sSetup">
+  <header class="s-head">
+    <a class="round-btn" href="../#games" aria-label="กลับไปหน้ารวมเกม">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </a>
+    <h1><span class="t-hat" aria-hidden="true"></span>คาถาศัพท์คณิต</h1>
+    <button class="round-btn" type="button" aria-label="เปิดหรือปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </header>
+
+  <section class="hero panel">
+    <div class="hero-owl" id="heroOwl"></div>
+    <div class="hero-txt">
+      <p class="lead"><span>ศาสตราจารย์ฮูกซ่อนคาถาไว้เป็นศัพท์คณิต</span><span>อ่านความหมาย แล้วทายคำให้ถูก</span></p>
+      <ul class="rules">
+        <li><span class="r-ic"><i class="dot full"></i></span><span>ถูกตัว และถูกช่อง</span></li>
+        <li><span class="r-ic"><i class="dot hollow"></i></span><span>มีตัวนี้ แต่ผิดช่อง</span></li>
+        <li><span class="r-ic"><i class="dot none"></i></span><span>ไม่มีตัวนี้ในคำ</span></li>
+      </ul>
+      <div class="split-demo">
+        <span class="sd-lbl">แยกช่องละ 1 ตัว ทั้งพยัญชนะ สระ วรรณยุกต์</span>
+        <span class="sd-row" id="splitDemo"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="opts panel">
+    <div class="opt">
+      <div class="o-lbl">ชุดคำศัพท์</div>
+      <div class="seg wrap" id="segSet" role="radiogroup" aria-label="ชุดคำศัพท์">
+        <button type="button" data-v="p-low">ป.1–3</button>
+        <button type="button" data-v="p-high">ป.4–6</button>
+        <button type="button" data-v="m-low">ม.1–3</button>
+        <button type="button" data-v="m-high">ม.4–6</button>
+        <button type="button" data-v="mix">คละทุกชั้น</button>
+        <button type="button" data-v="custom">คำของครู <b id="customCount">0</b></button>
+      </div>
+      <button class="link-btn" type="button" id="btnEditWords">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>เพิ่มหรือแก้คำของครู
+      </button>
+    </div>
+    <div class="opt">
+      <div class="o-lbl">เวลาต่อข้อ</div>
+      <div class="seg wrap" id="segTime" role="radiogroup" aria-label="เวลาต่อข้อ">
+        <button type="button" data-v="0">ไม่จำกัด</button>
+        <button type="button" data-v="30">30 วิ</button>
+        <button type="button" data-v="60">1 นาที</button>
+        <button type="button" data-v="120">2 นาที</button>
+        <button type="button" data-v="180">3 นาที</button>
+        <button type="button" data-v="300">5 นาที</button>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="o-lbl">จำนวนข้อ</div>
+      <div class="seg" id="segQ" role="radiogroup" aria-label="จำนวนข้อ">
+        <button type="button" data-v="3">3 ข้อ</button>
+        <button type="button" data-v="5">5 ข้อ</button>
+        <button type="button" data-v="10">10 ข้อ</button>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="o-lbl">ทายได้ข้อละ</div>
+      <div class="seg" id="segTries" role="radiogroup" aria-label="จำนวนครั้งที่ทายได้">
+        <button type="button" data-v="5">5 ครั้ง</button>
+        <button type="button" data-v="6">6 ครั้ง</button>
+        <button type="button" data-v="8">8 ครั้ง</button>
+        <button type="button" data-v="10">10 ครั้ง</button>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="o-lbl">แสดงคำใบ้</div>
+      <div class="seg" id="segHint" role="radiogroup" aria-label="รูปแบบคำใบ้">
+        <button type="button" data-v="position">ใต้แต่ละช่อง</button>
+        <button type="button" data-v="summary">รวมท้ายแถว</button>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="o-lbl">ความหมายของคำ</div>
+      <div class="seg" id="segMean" role="radiogroup" aria-label="การแสดงความหมาย">
+        <button type="button" data-v="show">แสดงเลย</button>
+        <button type="button" data-v="hide">ซ่อนไว้ก่อน</button>
+      </div>
+    </div>
+    <p class="opt-note" id="optNote"></p>
+    <button class="start-btn" type="button" id="btnStart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11"/><path d="m15 9 2-2"/><path d="M18 3v3M16.5 4.5h3M20 9.5v2M19 10.5h2M11 3.5v2M10 4.5h2"/></svg>
+      เริ่มร่ายคาถา
+    </button>
+  </section>
+</main>
+
+<!-- ================= หน้าเล่น ================= -->
+<main class="play" id="sPlay" hidden>
+  <header class="bar">
+    <button class="round-btn" type="button" id="btnHome" aria-label="กลับไปหน้าตั้งค่า">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+    </button>
+    <div class="b-q"><span class="b-lbl">ข้อ</span><b id="qNo">1</b><span class="b-of">/<span id="qTotal">5</span></span></div>
+    <div class="b-stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><b id="starTotal">0</b></div>
+    <div class="clock" id="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg><span id="clockTxt">ไม่จำกัด</span></div>
+    <span class="grow"></span>
+    <button class="round-btn" type="button" id="btnPause" aria-label="พักเกม">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+    <button class="round-btn" type="button" aria-label="เปิดหรือปิดเสียง" data-sound>
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </header>
+
+  <div class="stage">
+    <section class="left">
+      <div class="clue panel" id="clue">
+        <div class="clue-top">
+          <span class="chip" id="clueLevel">ป.1–3</span>
+          <span class="chip ghost" id="clueLen">5 ตัวอักษร</span>
+          <span class="grow"></span>
+          <button class="hint-btn" type="button" id="btnMean"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>ดูความหมาย</button>
+          <button class="hint-btn" type="button" id="btnLetter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11"/><path d="M18 3v3M16.5 4.5h3M20 9.5v2M19 10.5h2"/></svg>เสกตัวอักษร <b id="letterLeft">2</b></button>
+        </div>
+        <p class="clue-txt" id="clueTxt"></p>
+      </div>
+      <div class="known" id="known" aria-label="ตัวอักษรที่รู้แล้ว"></div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board"></div>
+      </div>
+    </section>
+    <section class="right">
+      <div class="buddy">
+        <div class="b-owl" id="buddyOwl"></div>
+        <div class="bubble" id="bubble"><span>พร้อมร่ายคาถาหรือยัง</span></div>
+      </div>
+      <div class="kb" id="kb"></div>
+    </section>
+  </div>
+
+  <div class="pause-cover" id="pauseCover" hidden>
+    <div class="pc-card panel">
+      <div class="pc-owl" id="pauseOwl"></div>
+      <h2>พักการร่ายคาถา</h2>
+      <p>เวลาหยุดไว้ก่อน กดเล่นต่อเมื่อพร้อม</p>
+      <button class="start-btn sm" type="button" id="btnResume">เล่นต่อ</button>
+    </div>
+  </div>
+</main>
+
+<!-- ================= ป็อปอัพ ================= -->
+<div class="modal" id="mResult" hidden>
+  <div class="m-card panel" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <div class="m-owl" id="rOwl"></div>
+    <h2 id="rTitle">ร่ายคาถาสำเร็จ</h2>
+    <div class="r-stars" id="rStars"></div>
+    <div class="r-word" id="rWord"></div>
+    <div class="r-split" id="rSplit"></div>
+    <p class="r-mean" id="rMean"></p>
+    <p class="r-info" id="rInfo"></p>
+    <button class="start-btn sm" type="button" id="btnNext">ข้อต่อไป</button>
+  </div>
+</div>
+
+<div class="modal" id="mFinal" hidden>
+  <div class="m-card panel wide" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <div class="m-owl" id="fOwl"></div>
+    <h2 id="fTitle">จบการสอบเวทมนตร์</h2>
+    <p class="f-sum" id="fSum"></p>
+    <div class="f-stars" id="fStars"></div>
+    <ol class="f-list" id="fList"></ol>
+    <div class="m-btns">
+      <button class="ghost-btn" type="button" id="btnToSetup">ตั้งค่าใหม่</button>
+      <button class="start-btn sm" type="button" id="btnAgain">เล่นอีกรอบ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mConfirm" hidden>
+  <div class="m-card panel" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <h2 id="cTitle">ออกจากเกมนี้หรือไม่</h2>
+    <p class="r-info">คาถาที่ทายอยู่จะหายไป</p>
+    <div class="m-btns">
+      <button class="ghost-btn" type="button" id="btnStay">เล่นต่อ</button>
+      <button class="start-btn sm" type="button" id="btnLeave">ออก</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mWords" hidden>
+  <div class="m-card panel wide editor" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <h2 id="wTitle">คำของครู</h2>
+    <p class="w-help"><span>พิมพ์บรรทัดละ 1 คำ ตามด้วยเครื่องหมาย = แล้วความหมาย</span><span>เช่น <b>สมการ = ประโยคที่มีเครื่องหมายเท่ากับ</b></span><span>ความยาว 2–12 ตัวอักษร เป็นภาษาไทยเท่านั้น</span></p>
+    <textarea id="wText" rows="9" spellcheck="false" placeholder="สมการ = ประโยคที่มีเครื่องหมายเท่ากับ&#10;ตัวแปร = สัญลักษณ์แทนจำนวนที่ยังไม่ทราบค่า"></textarea>
+    <p class="w-status" id="wStatus"></p>
+    <div class="m-btns">
+      <button class="ghost-btn" type="button" id="btnWCancel">ยกเลิก</button>
+      <button class="start-btn sm" type="button" id="btnWSave">บันทึกคำ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="words.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
