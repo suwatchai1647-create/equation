@@ -556,3 +556,8 @@ body.on-media .friends,body.on-media .clouds,body.on-media .confetti{opacity:0}
 .c-media{background:linear-gradient(140deg,#2fcf9c 0%,#17b5cc 48%,#3d8dff 100%);--sh:rgba(30,160,200,.7);--g1:#2fcf9c;--g2:#3d8dff}
 .c-media .ch-icon{color:#17a3c4}
 body.on-media .gear{background:linear-gradient(145deg,#2fcfb4,#3d8dff);box-shadow:0 12px 24px -8px rgba(30,150,210,.6),inset 0 1px 2px rgba(255,255,255,.6)}
+
+/* ข้อความไล่สี: เผื่อพื้นที่ให้สระล่าง สระบน และวรรณยุกต์ ไม่ให้ถูกตัดหาย */
+.brand span,.credit b,.logo-text b{padding:.12em .04em .22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.stat b{padding:.08em 0 .16em;margin:-.08em 0 -.16em}
+.credit b{margin:-.12em 0 -.22em}

@@ -25,7 +25,7 @@
   function save() { store.set("kp-cube-v1", { N, cols }); }
 
   const saved = store.get("kp-cube-v1", null);
-  if (saved && saved.cols && [4, 5, 6].includes(saved.N)) { N = saved.N; cols = saved.cols; }
+  if (saved && saved.cols && saved.N >= 3 && saved.N <= 10) { N = saved.N; cols = saved.cols; }
   else {
     cols = blank(N);
     [[1, 2, 2], [2, 2, 1], [2, 1, 1], [3, 1, 1], [2, 3, 1]].forEach(([x, z, h]) => { for (let i = 0; i < h; i++) cols[x][z].push(COLORS[(x + z + i) % 3]); });
@@ -34,7 +34,7 @@
 
   /* ---------- มุมกล้อง ---------- */
   const HOME = { yaw: -32, pitch: 34 };
-  let yaw = HOME.yaw, pitch = HOME.pitch, tween = null;
+  let yaw = HOME.yaw, pitch = HOME.pitch, zoom = 1, tween = null;
   const rad = d => d * Math.PI / 180;
   function animTo(y, p) {
     const y0 = yaw, p0 = pitch, t0 = performance.now(), dur = 520;
@@ -110,7 +110,7 @@
     cosY = Math.cos(rad(yaw)); sinY = Math.sin(rad(yaw)); cosP = Math.cos(rad(pitch)); sinP = Math.sin(rad(pitch));
     // ให้แท่นพอดีกรอบเสมอ ไม่ว่าจะหมุนไปมุมไหน
     const R = (N / 2 + .9) * 1.414, Rv = (N / 2 + .6) * 1.414, hm = N * .6, top = 16, bot = 30, Hu = Hh - top - bot;
-    scale = Math.min((W - 16) / (2 * R), Hu / (2 * Rv * sinP + hm * cosP));
+    scale = Math.min((W - 16) / (2 * R), Hu / (2 * Rv * sinP + hm * cosP)) * zoom;
     cx = W / 2; cy = top + Hu / 2 + (hm * cosP) * scale / 2;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, Hh);
@@ -264,7 +264,18 @@
 
   $("#rotL").onclick = () => animTo(yaw - 90, pitch);
   $("#rotR").onclick = () => animTo(yaw + 90, pitch);
-  $("#rotHome").onclick = () => { const k = Math.round((yaw - HOME.yaw) / 360) * 360; animTo(HOME.yaw + k, HOME.pitch); };
+  $("#rotHome").onclick = () => { const k = Math.round((yaw - HOME.yaw) / 360) * 360; zoom = 1; animTo(HOME.yaw + k, HOME.pitch); };
+  // แทร็กแพด: ปัดสองนิ้วเพื่อหมุน (ไม่ต้องคลิก) · บีบนิ้วเพื่อซูม · ล้อเมาส์หมุนรอบแท่น
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    tween = null;
+    const k = e.deltaMode === 1 ? 16 : 1, dx = e.deltaX * k, dy = e.deltaY * k;
+    if (e.ctrlKey) zoom = Math.max(.55, Math.min(2.4, zoom * Math.exp(-dy * .01)));
+    else if (Math.abs(dx) < 1 && !e.shiftKey && Math.abs(dy) >= 50 && Number.isInteger(dy)) yaw += dy > 0 ? 15 : -15;   // ล้อเมาส์ธรรมดา
+    else { yaw -= (e.shiftKey ? dy : dx) * .35; if (!e.shiftKey) pitch = Math.max(8, Math.min(88, pitch + dy * .25)); }
+    hover = null;
+    dirty();
+  }, { passive: false });
   addEventListener("keydown", e => {
     if (e.target.closest("select,input")) return;
     if (e.key === "ArrowLeft") animTo(yaw - 90, pitch);
@@ -273,10 +284,14 @@
   });
 
   /* ---------- แถบเครื่องมือ ---------- */
+  const fine = matchMedia("(pointer:fine)").matches;
+  const HINT_BUILD = fine ? "คลิกเพื่อวาง · ลากหรือปัดสองนิ้วบนแทร็กแพดเพื่อหมุน · บีบนิ้วเพื่อซูม" : "แตะช่องหรือลูกบาศก์เพื่อวาง · ลากเพื่อหมุนแท่น";
+  const HINT_DEL = fine ? "คลิกลูกบาศก์เพื่อลบ · ลากหรือปัดสองนิ้วเพื่อหมุน" : "แตะลูกบาศก์เพื่อลบ · ลากเพื่อหมุนแท่น";
+  $("#hint").textContent = HINT_BUILD;
   $$("#modeSeg button").forEach(b => b.onclick = () => {
     mode = b.dataset.mode;
     $$("#modeSeg button").forEach(x => x.setAttribute("aria-selected", x === b));
-    $("#hint").textContent = mode === "build" ? "แตะช่องหรือลูกบาศก์เพื่อวาง · ลากเพื่อหมุนแท่น" : "แตะลูกบาศก์เพื่อลบ · ลากเพื่อหมุนแท่น";
+    $("#hint").textContent = mode === "build" ? HINT_BUILD : HINT_DEL;
     dirty();
   });
   const swBox = $("#swatches");
@@ -358,7 +373,8 @@
       const d = viewData(kind === "frontN" ? "front" : kind);
       const showN = kind === "frontN" || ($(".num", v) && $(".num", v).getAttribute("aria-pressed") === "true");
       const S = 100, pad = 14, w = S * d.cols, h = S * d.rows;
-      svg.setAttribute("viewBox", `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2 + 26}`);
+      const lf = Math.max(S * .3, w * .06);
+      svg.setAttribute("viewBox", `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2 + lf * 1.5}`);
       const on = new Map(d.cells.map(c => [c.c + "," + c.r, c.n]));
       const prev = lastSig[kind] || new Set();
       let html = "";
@@ -369,9 +385,9 @@
         if (n && showN) html += `<text class="n" x="${c * S + S / 2}" y="${r * S + S / 2 + 2}" text-anchor="middle" dominant-baseline="middle" style="font-size:${S * .46}px;stroke-width:${S * .08}px">${n}</text>`;
       }
       if (d.ground) html += `<line class="ground" x1="-6" y1="${h + 1}" x2="${w + 6}" y2="${h + 1}" style="stroke-width:${S * .06}"/>`;
-      const fs = S * .3;
-      if (d.bottom) html += `<text class="lbl" x="${w / 2}" y="${h + pad + 16}" text-anchor="middle" style="font-size:${fs}px">${d.bottom}</text>`;
-      if (d.left) html += `<text class="lbl" x="0" y="${h + pad + 16}" text-anchor="start" style="font-size:${fs}px">${d.left}</text><text class="lbl" x="${w}" y="${h + pad + 16}" text-anchor="end" style="font-size:${fs}px">${d.right}</text>`;
+      const fs = Math.max(S * .3, w * .06);
+      if (d.bottom) html += `<text class="lbl" x="${w / 2}" y="${h + pad + fs * .95}" text-anchor="middle" style="font-size:${fs}px">${d.bottom}</text>`;
+      if (d.left) html += `<text class="lbl" x="0" y="${h + pad + fs * .95}" text-anchor="start" style="font-size:${fs}px">${d.left}</text><text class="lbl" x="${w}" y="${h + pad + fs * .95}" text-anchor="end" style="font-size:${fs}px">${d.right}</text>`;
       svg.innerHTML = html;
       lastSig[kind] = new Set(on.keys());
     });
