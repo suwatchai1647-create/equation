@@ -14,6 +14,7 @@
      cover: "materials/fraction-sheet-1.jpg", // ไม่ใส่ก็ได้ จะใช้ไอคอนตามประเภท
      format: "PDF",                     // ข้อความสั้นบอกชนิดไฟล์
      pages: "4 หน้า",
+     preview: [{ img: "materials/fraction-sheet-1/1.jpg", cap: "คำอธิบายภาพ" }],   // ภาพตัวอย่าง 4–5 ภาพ ขนาด 768×480
      isNew: true
    }
 */
@@ -39,6 +40,13 @@ window.MATERIALS = [
     cover: "materials/cube-views/cover.webp?v=1",
     format: "เปิดบนเว็บ",
     pages: "ใช้ได้ทุกอุปกรณ์",
+    preview: [
+      { img: "materials/cube-views/preview/1.jpg", cap: "สุ่มรูประดับง่าย ปานกลาง ยาก แบบโจทย์ข้อสอบ" },
+      { img: "materials/cube-views/preview/2.jpg", cap: "เลือกสีแล้วแตะเพื่อวาง เห็นเงาก่อนวางจริง" },
+      { img: "materials/cube-views/preview/3.jpg", cap: "ลากหรือปัดสองนิ้วบนแทร็กแพดเพื่อหมุนแท่น" },
+      { img: "materials/cube-views/preview/4.jpg", cap: "เปิดตัวเลขบอกจำนวนลูกบาศก์ในแต่ละภาพ" },
+      { img: "materials/cube-views/preview/5.jpg", cap: "ซ่อนภาพให้นักเรียนลองวาดหรือนับก่อนเฉลย" }
+    ],
     isNew: true
   }
 ];

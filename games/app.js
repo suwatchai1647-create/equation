@@ -428,8 +428,8 @@
   document.body.appendChild(pv);
   let pvTimer = 0, pvDelay = 0, pvSlide = 0, pvCard = null;
   const canHover = matchMedia("(hover:hover) and (pointer:fine)");
-  function pvFill(g) {
-    pv.innerHTML = `<div class="gpv-head"><b>ตัวอย่างในเกม</b><span>${esc(g.title)}</span></div>
+  function pvFill(g, media) {
+    pv.innerHTML = `<div class="gpv-head"><b>${media ? "ตัวอย่างสื่อ" : "ตัวอย่างในเกม"}</b><span>${esc(g.title)}</span></div>
       <div class="gpv-stage">${g.preview.map((s, i) => `<img src="${esc(s.img)}" alt="${esc(s.cap)}" class="${i ? "" : "on"}" decoding="async">`).join("")}</div>
       <p class="gpv-cap">${esc(g.preview[0].cap)}</p>
       <div class="gpv-dots">${g.preview.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>`;
@@ -452,10 +452,13 @@
     pv.style.left = x + "px"; pv.style.top = y + "px";
   }
   function pvShow(card, sheet) {
-    const g = card && GAMES.find(x => x.id === card.dataset.id);
+    const media = !!(card && card.closest("#mGrid"));
+    const g = card && (media ? (window.MATERIALS || []) : GAMES).find(x => x.id === card.dataset.id);
     if (!g || !g.preview || !g.preview.length) return;
     pvCard = card;
-    pvFill(g);
+    pvFill(g, media);
+    pv.classList.toggle("media", media);
+    pv.setAttribute("aria-label", media ? "ตัวอย่างสื่อ" : "ตัวอย่างในเกม");
     pv.classList.toggle("sheet", !!sheet);
     pv.hidden = false;
     if (sheet) { pv.style.left = ""; pv.style.top = ""; } else pvPlace(card);
@@ -466,19 +469,22 @@
     pvCard = pvPending = null; pv.classList.remove("show"); pv.hidden = true;
   }
   let pvPending = null;
-  grid.addEventListener("pointermove", e => {
-    if (!canHover.matches) return;
-    const card = e.target.closest("a.card");
-    if (!card || card === pvCard || card === pvPending) return;
-    clearTimeout(pvDelay);
-    pvPending = card;
-    pvDelay = setTimeout(() => { pvPending = null; pvShow(card); }, 380);
+  [grid, $("#mGrid")].forEach(gr => {
+    gr.addEventListener("pointermove", e => {
+      if (!canHover.matches) return;
+      const card = e.target.closest("a.card");
+      if (!card || card === pvCard || card === pvPending) return;
+      clearTimeout(pvDelay);
+      pvPending = card;
+      pvDelay = setTimeout(() => { pvPending = null; pvShow(card); }, 380);
+    });
+    gr.addEventListener("pointerout", e => {
+      const card = e.target.closest("a.card");
+      if (!card || card.contains(e.relatedTarget)) return;
+      pvHide();
+    });
   });
-  grid.addEventListener("pointerout", e => {
-    const card = e.target.closest("a.card");
-    if (!card || card.contains(e.relatedTarget)) return;
-    pvHide();
-  });
+  addEventListener("hashchange", pvHide);
   addEventListener("scroll", () => { if (!pv.classList.contains("sheet")) pvHide(); }, { passive: true });
   pv.addEventListener("click", pvHide);
   document.addEventListener("click", e => { if (pvCard && pv.classList.contains("sheet") && !e.target.closest("[data-preview]")) pvHide(); });
@@ -574,6 +580,7 @@
         <button class="fav" type="button" data-mfav="${esc(m.id)}" aria-pressed="${mFavs.has(m.id)}" aria-label="สื่อโปรด"><svg><use href="#i-heart"/></svg></button>
         ${art}
         <span class="type-tag">${esc(t.label)}</span>
+        ${m.preview && m.preview.length ? `<button class="pv-btn" type="button" data-preview="${esc(m.id)}" aria-label="ดูตัวอย่างสื่อ"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>ตัวอย่าง</button>` : ""}
       </div>
       <div class="card-body">
         <h3>${esc(m.title)}</h3>
@@ -600,6 +607,8 @@
     }
   }
   mGrid.addEventListener("click", e => {
+    const pb = e.target.closest("[data-preview]");
+    if (pb) { e.preventDefault(); pvShow(pb.closest("a.card"), true); return; }
     const b = e.target.closest("[data-mfav]");
     if (!b) return;
     e.preventDefault();

@@ -219,11 +219,13 @@
       snapshot();
       cols[t.x][t.z].push(color);
       popAt = { x: t.x, y: t.y, z: t.z }; popT = performance.now();
+      showLevel(null);
       SFX.put();
     } else {
       if (h.kind !== "face") return;
       snapshot();
       cols[h.x][h.z].pop();
+      showLevel(null);
       SFX.off();
     }
     changed();
@@ -310,31 +312,114 @@
   }
   $("#undoBtn").onclick = doUndo;
   $("#undoBtn").disabled = true;
-  $("#clearBtn").onclick = () => { if (!total()) return; snapshot(); cols = blank(N); changed(); toast("ล้างแท่นแล้ว กดย้อนกลับได้"); };
+  $("#clearBtn").onclick = () => { if (!total()) return; snapshot(); cols = blank(N); showLevel(null); changed(); toast("ล้างแท่นแล้ว กดย้อนกลับได้"); };
   $("#sizeSel").onchange = e => {
     snapshot();
     const n = +e.target.value, nc = blank(n);
     for (let x = 0; x < Math.min(n, N); x++) for (let z = 0; z < Math.min(n, N); z++) nc[x][z] = cols[x][z].slice(0, n);
     N = n; cols = nc; changed();
   };
-  $("#randBtn").onclick = () => {
-    snapshot();
-    const nc = blank(N), want = 5 + Math.floor(Math.random() * (N * 2));
-    const m = Math.floor(N / 2), cells = [[m, m]];
-    nc[m][m].push(COLORS[0]);
-    let put = 1, guard = 0;
-    while (put < want && guard++ < 500) {
-      const [bx, bz] = cells[Math.floor(Math.random() * cells.length)];
-      const d = [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0], [0, 0]][Math.floor(Math.random() * 6)];
-      const x = bx + d[0], z = bz + d[1];
-      if (x < 0 || z < 0 || x >= N || z >= N) continue;
-      if (nc[x][z].length >= Math.min(N, 4)) continue;
-      if (!nc[x][z].length) cells.push([x, z]);
-      nc[x][z].push(COLORS[(x * 2 + z + nc[x][z].length) % COLORS.length]);
-      put++;
-    }
-    cols = nc; changed(); SFX.put();
+  /* ---------- สุ่มรูป: ผสมง่าย ปานกลาง ยาก แบบโจทย์ข้อสอบระดับชาติ ---------- */
+  // แผนผังความสูง: แต่ละแถวคือแถวจากด้านหน้าไปด้านหลัง ตัวเลขคือจำนวนลูกบาศก์ที่ซ้อนในช่องนั้น ช่องว่างคือไม่มีลูกบาศก์
+  const TEMPLATES = {
+    easy: [["21", "1"], ["111", "1"], ["11", "11"], ["121"], ["1", "21"], ["2", "11"], ["111", " 1"], ["12", " 1"], ["11", " 2"], ["211"]],
+    mid: [["321"], ["321", "1"], ["12", "23"], ["111", "121"], ["31", "2", "1"], ["2", "212"], ["1", "121", "1"], ["22", "1", "1"], ["123", "1"], ["13", "2", "11"], ["211", "  3"], ["21", "32"]],
+    hard: [["4321", "321", "21", "1"], ["31", "242", "13"], ["123", "2 2", "321"], [" 3", "323", " 3"], ["11", "1321", "2"], ["1234", "   3", "   2"], ["232", "1 1", "232"], ["4 2", "313", "2 1"],
+      ["221", "342", "1 1"], ["1", "13", "143", "1"], ["3333", "2  2"], ["12", "234", " 41"], ["321", "2 1", "1 2", "  3"]]
   };
+  const LV_NAME = { easy: "ง่าย", mid: "ปานกลาง", hard: "ยาก" };
+  const LV_RANGE = { easy: [4, 6], mid: [7, 11], hard: [12, 22] };
+  let lastLv = [];
+  function heightsOf(c) { return c.map(col => col.map(k => k.length)); }
+  function countAll(h) { return h.flat().reduce((a, b) => a + b, 0); }
+  function hiddenFromFront(h) {   // ลูกบาศก์ที่ถูกเสาด้านหน้าบังมิดเมื่อมองจากด้านหน้า
+    let n = 0;
+    for (let x = 0; x < h.length; x++) for (let z = 1; z < h.length; z++) {
+      let front = 0; for (let k = 0; k < z; k++) front = Math.max(front, h[x][k]);
+      n += Math.min(front, h[x][z]);
+    }
+    return n;
+  }
+  function connected(h) {
+    const n = h.length, seen = new Set(), cells = [];
+    for (let x = 0; x < n; x++) for (let z = 0; z < n; z++) if (h[x][z]) cells.push([x, z]);
+    if (!cells.length) return false;
+    const st = [cells[0]];
+    while (st.length) {
+      const [x, z] = st.pop(), k = x + "," + z;
+      if (seen.has(k)) continue; seen.add(k);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => { const a = x + dx, b = z + dz; if (a >= 0 && b >= 0 && a < n && b < n && h[a][b]) st.push([a, b]); });
+    }
+    return seen.size === cells.length;
+  }
+  function fromTemplate(rows) {
+    // แปลงเป็นตาราง แล้วหมุน 0 ถึง 3 รอบ และสะท้อนแบบสุ่ม
+    let g = rows.map(r => [...r].map(ch => ch === " " ? 0 : +ch));
+    const w = Math.max(...g.map(r => r.length)); g = g.map(r => r.concat(Array(w - r.length).fill(0)));
+    const rot = a => a[0].map((_, i) => a.map(r => r[i]).reverse());
+    for (let i = Math.floor(Math.random() * 4); i > 0; i--) g = rot(g);
+    if (Math.random() < .5) g = g.map(r => r.slice().reverse());
+    const D = g.length, Wd = g[0].length;
+    if (D > N || Wd > N || Math.max(...g.flat()) > N) return null;
+    const ox = Math.floor((N - Wd) / 2 + (Math.random() - .5) * (N - Wd)), oz = Math.floor((N - D) / 2 + (Math.random() - .5) * (N - D));
+    const h = Array.from({ length: N }, () => Array(N).fill(0));
+    g.forEach((r, z) => r.forEach((v, x) => { h[Math.max(0, Math.min(N - Wd, ox)) + x][Math.max(0, Math.min(N - D, oz)) + z] = v; }));
+    return h;
+  }
+  function grow(lv) {
+    const [lo, hi] = LV_RANGE[lv], want = lo + Math.floor(Math.random() * (hi - lo + 1));
+    const area = lv === "easy" ? 3 : lv === "mid" ? 3 : 4, maxH = Math.min(N, lv === "easy" ? 2 : lv === "mid" ? 3 : 4);
+    const A = Math.min(N, area), o = Math.floor((N - A) / 2);
+    const h = Array.from({ length: N }, () => Array(N).fill(0));
+    const m = o + Math.floor(A / 2), cells = [[m, m]]; h[m][m] = 1;
+    let put = 1, guard = 0;
+    while (put < want && guard++ < 800) {
+      const [bx, bz] = cells[Math.floor(Math.random() * cells.length)];
+      const up = lv === "easy" ? .15 : lv === "mid" ? .35 : .45;
+      const d = Math.random() < up ? [0, 0] : [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)];
+      const x = bx + d[0], z = bz + d[1];
+      if (x < o || z < o || x >= o + A || z >= o + A || h[x][z] >= maxH) continue;
+      if (!h[x][z]) cells.push([x, z]);
+      h[x][z]++; put++;
+    }
+    return h;
+  }
+  function okFor(lv, h) {
+    if (!h || !connected(h)) return false;
+    const t = countAll(h), [lo, hi] = LV_RANGE[lv], tall = Math.max(...h.flat());
+    const cap = Math.min(hi, N * N * N);
+    if (t < Math.min(lo, cap) || t > cap) return false;
+    if (lv === "easy") return tall <= 2;
+    if (lv === "mid") return tall >= 2;
+    return tall >= 3 && hiddenFromFront(h) >= 1;   // ข้อยาก ต้องมีลูกบาศก์ที่ถูกบังมองไม่เห็น
+  }
+  function pickLevel() {
+    let lv;
+    do { const r = Math.random(); lv = r < .3 ? "easy" : r < .65 ? "mid" : "hard"; }
+    while (lastLv.length >= 2 && lastLv.every(x => x === lv));   // ไม่ให้ซ้ำระดับเดิม 3 ครั้งติด
+    lastLv = [...lastLv.slice(-1), lv];
+    return N <= 3 && lv === "hard" ? "mid" : lv;
+  }
+  $("#randBtn").onclick = () => {
+    const lv = pickLevel(), prev = JSON.stringify(heightsOf(cols));
+    let h = null;
+    for (let i = 0; i < 200 && !h; i++) {
+      const cand = Math.random() < .55 ? fromTemplate(TEMPLATES[lv][Math.floor(Math.random() * TEMPLATES[lv].length)]) : grow(lv);
+      if (okFor(lv, cand) && JSON.stringify(cand) !== prev) h = cand;
+    }
+    if (!h) { toast("แท่นเล็กไป ลองขยายขนาดแท่นนะ"); return; }
+    snapshot();
+    const c = COLORS[Math.floor(Math.random() * COLORS.length)];   // สีเดียวทั้งรูปเหมือนรูปในข้อสอบ
+    cols = h.map(col => col.map(v => Array(v).fill(c)));
+    showLevel(lv);
+    changed(); SFX.put();
+    toast(`สุ่มได้รูประดับ${LV_NAME[lv]} ${countAll(h)} ลูก`);
+  };
+  const lvlEl = $("#lvl");
+  function showLevel(lv) {
+    if (!lv) { lvlEl.hidden = true; return; }
+    lvlEl.hidden = false; lvlEl.dataset.lv = lv; lvlEl.textContent = "ระดับ" + LV_NAME[lv];
+  }
   const hide3d = $("#hide3d"), stageCover = $("#stageCover");
   function setHide3d(v) { stageCover.hidden = !v; hide3d.setAttribute("aria-pressed", v); $("span", hide3d).textContent = v ? "แสดงรูปสามมิติ" : "ซ่อนรูปสามมิติ"; }
   hide3d.onclick = () => setHide3d(stageCover.hidden);

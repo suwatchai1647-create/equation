@@ -562,3 +562,9 @@ body.on-media .gear{background:linear-gradient(145deg,#2fcfb4,#3d8dff);box-shado
 .stat b{padding:.08em 0 .16em;margin:-.08em 0 -.16em}
 .credit b{margin:-.12em 0 -.22em}
 .credit{align-items:baseline}
+
+/* ป็อปอัพตัวอย่างของคลังสื่อ: โทนฟ้าคราม */
+.m-card .pv-btn{left:auto;right:10px}
+.gpv.media{box-shadow:0 18px 40px -14px rgba(30,140,180,.35),inset 0 1px 1px #fff}
+.gpv.media .gpv-dots i.on{background:linear-gradient(90deg,#17b5cc,#3d8dff)}
+.gpv.media .gpv-head b{color:#1f4658}
