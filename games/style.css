@@ -561,3 +561,4 @@ body.on-media .gear{background:linear-gradient(145deg,#2fcfb4,#3d8dff);box-shado
 .brand span,.credit b,.logo-text b{padding:.12em .04em .22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .stat b{padding:.08em 0 .16em;margin:-.08em 0 -.16em}
 .credit b{margin:-.12em 0 -.22em}
+.credit{align-items:baseline}
