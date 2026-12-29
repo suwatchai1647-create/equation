@@ -10,16 +10,19 @@
   const GAMES = window.GAMES || [], MODES = window.MODES || {}, TOPICS = window.TOPICS || {}, LEVELS = window.LEVELS || {};
 
   /* ---------- มาสคอต: คัดลอกลงแต่ละจุด เพื่อให้ขยับแยกกันได้ ---------- */
-  const mascotSym = $("#mascot");
-  $$("svg > use[href='#mascot']").forEach(u => {
-    const svg = u.parentNode;
-    svg.setAttribute("viewBox", mascotSym.getAttribute("viewBox"));
-    svg.innerHTML = mascotSym.innerHTML;
+  ["#mascot", "#mascot2"].forEach(id => {
+    const sym = $(id);
+    $$(`svg > use[href='${id}']`).forEach(u => {
+      const svg = u.parentNode;
+      svg.setAttribute("viewBox", sym.getAttribute("viewBox"));
+      svg.innerHTML = sym.innerHTML;
+    });
   });
   $(".mascot").classList.add("m-anim");  // หน้าแรก: ขยับตลอด
   // หน้าเลือกเกม: อยู่นิ่ง ขยับเฉพาะตอนเอาเมาส์ไปใกล้ (เล่นจนจบรอบแล้วค่อยหยุด ไม่สะดุด)
-  [[".logo", ".logo-icon"], [".hero", ".hero-mascot"], ["#empty", ".empty-mascot"]].forEach(([zone, sel]) => {
-    const area = $(zone), svg = $(sel);
+  [["#games .logo", ".logo-icon"], ["#games .hero", ".hero-mascot"], ["#empty", ".empty-mascot"],
+   ["#media .logo", ".logo-icon"], ["#media .hero", ".hero-mascot"], ["#mEmpty", ".empty-mascot"]].forEach(([zone, sel]) => {
+    const area = $(zone), svg = $(sel, area);
     let leaving = false;
     area.addEventListener("pointerenter", () => { leaving = false; svg.classList.add("m-anim"); });
     area.addEventListener("pointerleave", () => { leaving = true; });
@@ -115,6 +118,17 @@
     c.style.cssText = `--x:${(i * 41 + 13) % 100}%;--z:${6 + (i * 5) % 9}px;--c:${CC[i % CC.length]};--br:${kind === 1 ? "3px" : "50%"};--d:${18 + (i * 7) % 16}s;--delay:-${(i * 13) % 30}s`;
     confBox.appendChild(c);
   }
+
+  // ธีมคลังสื่อ: ทะเลกระจก มีฟองอากาศใสลอยขึ้น และแผ่นกระดาษกระจกลอยช้าๆ
+  const sea = $("#sea");
+  for (let i = 0; i < (small ? 12 : 22); i++) {
+    const z = 10 + (i * 7) % 34;
+    sea.insertAdjacentHTML("beforeend", `<i class="bub" style="--x:${(i * 37 + 7) % 100}%;--z:${z}px;--d:${14 + (i * 5) % 14}s;--delay:-${(i * 11) % 28}s;--sw:${8 + i % 4 * 6}px"></i>`);
+  }
+  [[8, 22, 70, -12], [88, 18, 58, 10], [14, 74, 54, 8], [84, 70, 76, -8], [50, 92, 46, 4]].forEach(([x, y, w, r], i) => {
+    if (small && i > 2) return;
+    sea.insertAdjacentHTML("beforeend", `<div class="msheet" style="--x:${x}%;--y:${y}%;--w:${small ? w * .7 : w}px;--r:${r}deg;--d:${7 + i * 1.3}s;--delay:-${i * 1.7}s"><i></i><i></i><i></i></div>`);
+  });
 
   // เพื่อนๆ ขยับตามเมาส์ (พารัลแลกซ์)
   const backdrop = $("#backdrop");
@@ -222,29 +236,31 @@
     const step = now => {
       const k = Math.min((now - t0) / 900, 1);
       bgRate = from + (target - from) * (1 - Math.pow(1 - k, 3));
-      $("#backdrop").getAnimations({ subtree: true }).forEach(a => { a.playbackRate = bgRate; });
+      $("#backdrop").getAnimations({ subtree: true }).forEach(a => { if (!(window.CSSTransition && a instanceof CSSTransition)) a.playbackRate = bgRate; });
       if (k < 1) bgTween = requestAnimationFrame(step);
     };
     bgTween = requestAnimationFrame(step);
   }
 
   /* ---------- สลับหน้า (หน้าแรก / หน้าเกม) ---------- */
-  const home = $("#home"), games = $("#games"), gear = $("#gear");
+  const home = $("#home"), games = $("#games"), media = $("#media"), gear = $("#gear");
   let current = null;
   function route() {
     if (!splashDone) return;
-    const next = location.hash === "#games" ? games : home;
+    const next = location.hash === "#games" ? games : location.hash === "#media" ? media : home;
     gear.hidden = false;
     if (next === current) return;
     const show = () => {
       if (current) { current.hidden = true; current.classList.remove("leaving"); }
       next.hidden = false;
       current = next;
-      document.body.classList.toggle("on-games", next === games);
-      setBackdropSpeed(next === games ? .3 : 1);
-      document.title = next === games ? "เลือกเกม · คลังสื่อเกมคณิต" : "คลังสื่อเกมคณิต";
+      document.body.classList.toggle("on-games", next !== home);
+      document.body.classList.toggle("on-media", next === media);
+      setBackdropSpeed(next !== home ? .3 : 1);
+      document.title = next === games ? "เลือกเกม · คลังสื่อเกมคณิต" : next === media ? "สื่อการสอน · คลังสื่อเกมคณิต" : "คลังสื่อเกมคณิต";
       scrollTo(0, 0);
       if (next === games) requestAnimationFrame(moveThumb);
+      if (next === media) requestAnimationFrame(moveTypeThumb);
     };
     if (current && !reduceMotion) { current.classList.add("leaving"); setTimeout(show, 300); }
     else show();
@@ -478,6 +494,120 @@
     render();
   });
 
+  /* ---------- หน้าสื่อการสอน ---------- */
+  const MATS = window.MATERIALS || [], MTYPES = window.MATERIAL_TYPES || {};
+  const ms = { type: "all", topic: "all", level: "all", q: "", favOnly: false };
+  let mFavs = new Set();
+  try { mFavs = new Set(JSON.parse(localStorage.getItem("kp-mfavs") || "[]")); } catch (e) {}
+  const saveMFavs = () => { try { localStorage.setItem("kp-mfavs", JSON.stringify([...mFavs])); } catch (e) {} };
+
+  const tSeg = $("#typeSeg"), tThumb = $("#typeThumb");
+  [["all", { label: "ทั้งหมด" }], ...Object.entries(MTYPES)].forEach(([k, t]) => {
+    const b = document.createElement("button");
+    b.setAttribute("role", "tab"); b.dataset.type = k; b.setAttribute("aria-selected", k === "all");
+    b.innerHTML = (k === "all" ? "" : `<i class="dot" style="background:${t.color[1]}"></i>`) + esc(t.label);
+    tSeg.appendChild(b);
+  });
+  function moveTypeThumb() {
+    const b = $("[aria-selected=true]", tSeg);
+    if (!b || !b.offsetWidth) return;
+    tThumb.style.width = b.offsetWidth + "px";
+    tThumb.style.transform = `translateX(${b.offsetLeft}px)`;
+  }
+  $$("button", tSeg).forEach(b => b.addEventListener("click", () => {
+    $$("button", tSeg).forEach(x => x.setAttribute("aria-selected", x === b));
+    ms.type = b.dataset.type;
+    moveTypeThumb();
+    b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    renderMedia();
+  }));
+  addEventListener("resize", moveTypeThumb);
+
+  const mChipBox = $("#mTopicChips");
+  Object.entries(TOPICS).forEach(([key, t]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.topic = key;
+    b.setAttribute("aria-pressed", key === "all");
+    b.textContent = t.label;
+    b.addEventListener("click", () => {
+      $$(".chip", mChipBox).forEach(x => x.setAttribute("aria-pressed", x === b));
+      ms.topic = key; renderMedia();
+    });
+    mChipBox.appendChild(b);
+  });
+  $("#mLevel").addEventListener("change", e => { ms.level = e.target.value; renderMedia(); });
+  $("#mq").addEventListener("input", e => { ms.q = e.target.value.trim().toLowerCase(); renderMedia(); });
+  const mFavBtn = $("#mFavOnly");
+  mFavBtn.addEventListener("click", () => { ms.favOnly = !ms.favOnly; mFavBtn.setAttribute("aria-pressed", ms.favOnly); renderMedia(); });
+  $("#mResetFilters").addEventListener("click", () => {
+    Object.assign(ms, { type: "all", topic: "all", level: "all", q: "", favOnly: false });
+    $("#mq").value = ""; $("#mLevel").value = "all";
+    $$("button", tSeg).forEach(x => x.setAttribute("aria-selected", x.dataset.type === "all"));
+    $$(".chip", mChipBox).forEach(x => x.setAttribute("aria-pressed", x.dataset.topic === "all"));
+    mFavBtn.setAttribute("aria-pressed", false);
+    moveTypeThumb(); renderMedia();
+  });
+
+  const mGrid = $("#mGrid"), mEmpty = $("#mEmpty");
+  function mMatches(m) {
+    if (ms.type !== "all" && m.type !== ms.type) return false;
+    if (ms.topic !== "all" && m.topic !== ms.topic) return false;
+    if (ms.level !== "all" && !(m.levels || []).includes(ms.level)) return false;
+    if (ms.favOnly && !mFavs.has(m.id)) return false;
+    if (ms.q && !`${m.title} ${m.desc || ""} ${(TOPICS[m.topic] || {}).label || ""} ${(MTYPES[m.type] || {}).label || ""}`.toLowerCase().includes(ms.q)) return false;
+    return true;
+  }
+  function mCard(m, i) {
+    const t = MTYPES[m.type] || MTYPES.other || { label: "", icon: "t-other", color: ["#e3dcff", "#b3a6ff"] };
+    const [c1, c2] = m.color || t.color;
+    const lv = (m.levels || []).map(l => LEVELS[l]).filter(Boolean).join(", ");
+    const topic = TOPICS[m.topic];
+    const ext = /^https?:/i.test(m.url || "");
+    const art = m.cover ? `<img class="art cover" src="${esc(m.cover)}" alt="" loading="lazy">`
+      : `<svg class="art t-art" style="color:${esc(c2)}"><use href="#${t.icon}"/></svg>`;
+    return `<a class="card glass m-card" href="${esc(m.url || "#media")}" target="_blank" rel="noopener" data-id="${esc(m.id)}" style="--i:${i}">
+      <div class="thumb" style="--c1:${esc(c1)};--c2:${esc(c2)}">
+        ${m.isNew ? '<span class="new-tag">ใหม่</span>' : ""}
+        <button class="fav" type="button" data-mfav="${esc(m.id)}" aria-pressed="${mFavs.has(m.id)}" aria-label="สื่อโปรด"><svg><use href="#i-heart"/></svg></button>
+        ${art}
+        <span class="type-tag">${esc(t.label)}</span>
+      </div>
+      <div class="card-body">
+        <h3>${esc(m.title)}</h3>
+        <p>${esc(m.desc || "")}</p>
+        <div class="tags">${topic ? `<span class="tag">${topic.label}</span>` : ""}${lv ? `<span class="tag">${esc(lv)}</span>` : ""}</div>
+        <div class="meta"><span>${icon("i-file")}${esc([m.format, m.pages].filter(Boolean).join(" · ") || "-")}</span><span class="open">${ext ? "เปิดลิงก์" : "เปิดดู"}${icon("i-open")}</span></div>
+      </div>
+    </a>`;
+  }
+  function renderMedia() {
+    const list = MATS.filter(mMatches);
+    mGrid.innerHTML = list.map(mCard).join("");
+    $("#mStatAll").textContent = MATS.length;
+    $("#mStatFav").textContent = MATS.filter(m => mFavs.has(m.id)).length;
+    const filtered = ms.type !== "all" || ms.topic !== "all" || ms.level !== "all" || ms.q || ms.favOnly;
+    $("#mResultCount").textContent = MATS.length && list.length ? `พบ ${list.length} รายการ` : "";
+    mEmpty.hidden = list.length > 0;
+    if (!list.length) {
+      const none = MATS.length === 0;
+      $("#mEmptyTitle").textContent = none ? "สื่อชุดแรกกำลังจะมา!" : ms.favOnly && !mFavs.size ? "ยังไม่มีสื่อโปรด" : "ไม่พบสื่อที่ตรงกับตัวกรอง";
+      $("#mEmptyText").textContent = none ? "ตอนนี้ยังไม่มีสื่อในคลัง เร็วๆ นี้ครูจะทยอยเพิ่มใบงาน ใบความรู้ และสไลด์ให้ใช้กันแน่นอน"
+        : ms.favOnly && !mFavs.size ? "กดรูปหัวใจบนการ์ดสื่อเพื่อเก็บสื่อที่ชอบไว้ที่นี่" : "ลองเปลี่ยนประเภทสื่อ หัวข้อ หรือระดับชั้นดูนะ";
+      $("#mResetFilters").hidden = none || !filtered;
+    }
+  }
+  mGrid.addEventListener("click", e => {
+    const b = e.target.closest("[data-mfav]");
+    if (!b) return;
+    e.preventDefault();
+    const id = b.dataset.mfav;
+    mFavs.has(id) ? mFavs.delete(id) : mFavs.add(id);
+    saveMFavs();
+    toast(mFavs.has(id) ? "เพิ่มในสื่อโปรดแล้ว" : "นำออกจากสื่อโปรดแล้ว");
+    renderMedia();
+  });
+
   render();
+  renderMedia();
   runSplash();
 })();
