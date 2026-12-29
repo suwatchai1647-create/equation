@@ -7,7 +7,7 @@
      id: "fraction-sheet-1",            // ไม่ซ้ำกัน
      title: "ใบงาน เศษส่วนเบื้องต้น",
      desc: "ฝึกอ่านและเขียนเศษส่วนจากรูปภาพ 10 ข้อ พร้อมเฉลย",
-     type: "sheet",                     // sheet ใบงาน, note ใบความรู้, slide สไลด์, video วิดีโอ, quiz แบบทดสอบ, other อื่นๆ
+     type: "sheet",                     // tool สื่อโต้ตอบ, sheet ใบงาน, note ใบความรู้, slide สไลด์, video วิดีโอ, quiz แบบทดสอบ, other อื่นๆ
      topic: "number",                   // ใช้หัวข้อเดียวกับคลังเกม (ดู TOPICS ใน data.js)
      levels: ["p-low"],
      url: "materials/fraction-sheet-1.pdf",   // หรือลิงก์ภายนอก
@@ -18,6 +18,7 @@
    }
 */
 window.MATERIAL_TYPES = {
+  tool: { label: "สื่อโต้ตอบ", icon: "t-tool", color: ["#a8f0e0", "#3fb8e0"] },
   sheet: { label: "ใบงาน", icon: "t-sheet", color: ["#ffd38a", "#ff9f5a"] },
   note: { label: "ใบความรู้", icon: "t-note", color: ["#a9e8ff", "#5cb6ff"] },
   slide: { label: "สไลด์", icon: "t-slide", color: ["#d4c6ff", "#9a7dff"] },
@@ -26,4 +27,18 @@ window.MATERIAL_TYPES = {
   other: { label: "อื่นๆ", icon: "t-other", color: ["#e3dcff", "#b3a6ff"] }
 };
 
-window.MATERIALS = [];
+window.MATERIALS = [
+  {
+    id: "cube-views",
+    title: "บ้านลูกบาศก์ ภาพด้านบน ด้านหน้า ด้านข้าง",
+    desc: "วางและลบลูกบาศก์บนแท่นที่ลากหมุนได้รอบทิศ ดูภาพด้านบน ด้านหน้า ด้านข้าง และภาพบอกจำนวนลูกบาศก์ที่เปลี่ยนตามทันที ซ่อนภาพให้นักเรียนลองวาดก่อนเฉลยได้",
+    type: "tool",
+    topic: "geometry",
+    levels: ["p-high", "m-low"],
+    url: "materials/cube-views/",
+    cover: "materials/cube-views/cover.webp?v=1",
+    format: "เปิดบนเว็บ",
+    pages: "ใช้ได้ทุกอุปกรณ์",
+    isNew: true
+  }
+];
