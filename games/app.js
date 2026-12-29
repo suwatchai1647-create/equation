@@ -195,6 +195,8 @@
     if (splashDone) return;
     splashDone = true;
     try { sessionStorage.setItem("kp-hello", "1"); } catch (e) {}
+    // หลังหน้าสวัสดี ให้ขึ้นหน้าเลือกคลังก่อนเสมอ
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     bar.style.width = "100%";
     splash.classList.add("out");
     document.body.classList.remove("is-loading");
