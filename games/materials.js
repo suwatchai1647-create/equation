@@ -51,21 +51,21 @@ window.MATERIALS = [
   },
   {
     id: "transform",
-    title: "การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน",
-    desc: "ลากจุดบนระนาบพิกัดเพื่อเลื่อนขนานด้วยเวกเตอร์ หมุนรอบจุดใดก็ได้ด้วยมุมที่เลือก และสะท้อนข้ามแกน เส้นตรง หรือจุด เห็นพิกัดและกฎการแปลงทันที เล่นภาพเคลื่อนไหวและซ่อนคำตอบได้",
+    title: "การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน ย่อขยาย",
+    desc: "สร้างจุดและเส้นเองบนระนาบพิกัดที่ซูมและเลื่อนได้ไม่สิ้นสุด แล้วเลื่อนขนาน หมุน สะท้อน หรือย่อขยาย เห็นพิกัดและกฎการแปลงทันที คลิกที่ชื่อจุด มุม หรือเส้นเพื่อตั้งชื่อใหม่ได้ เล่นภาพเคลื่อนไหวและซ่อนคำตอบได้",
     type: "tool",
     topic: "geometry",
     levels: ["m-low"],
     url: "materials/transform/",
-    cover: "materials/transform/cover.webp?v=1",
+    cover: "materials/transform/cover.webp?v=2",
     format: "เปิดบนเว็บ",
     pages: "ใช้ได้ทุกอุปกรณ์",
     preview: [
-      { img: "materials/transform/preview/1.jpg", cap: "เลื่อนขนานด้วยเวกเตอร์ ลากจุดเพื่อเปลี่ยนได้" },
-      { img: "materials/transform/preview/2.jpg", cap: "กดดูการแปลง เห็นรูปหมุนรอบจุดทีละน้อย" },
-      { img: "materials/transform/preview/3.jpg", cap: "สะท้อนข้ามเส้นตรง y = −x พร้อมเส้นช่วยตั้งฉาก" },
-      { img: "materials/transform/preview/4.jpg", cap: "สะท้อนข้ามจุด เลือกตำแหน่งจุดได้เอง" },
-      { img: "materials/transform/preview/5.jpg", cap: "ซ่อนภาพที่ได้ ให้นักเรียนหาพิกัดเองก่อนเฉลย" }
+      { img: "materials/transform/preview/1.jpg?v=2", cap: "ย่อขยายด้วยอัตราส่วน k พร้อมรังสีจากจุดศูนย์กลาง" },
+      { img: "materials/transform/preview/2.jpg?v=2", cap: "คลิกที่ชื่อมุมเพื่อตั้งชื่อและขนาดมุมใหม่" },
+      { img: "materials/transform/preview/3.jpg?v=2", cap: "สร้างจุดและลากเส้นเป็นรูปของตัวเอง" },
+      { img: "materials/transform/preview/4.jpg?v=2", cap: "สะท้อนข้ามเส้นตรง ตั้งชื่อเส้นเป็น ℓ ได้" },
+      { img: "materials/transform/preview/5.jpg?v=2", cap: "ซูมออกได้ไม่สิ้นสุด ป้ายชื่อจัดวางไม่ทับกัน" }
     ],
     isNew: true
   }
