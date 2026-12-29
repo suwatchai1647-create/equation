@@ -177,3 +177,12 @@ canvas.pointing{cursor:pointer}
 .sz-val svg{width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2}
 .sz-val b{font:600 17px "cbn","cb",sans-serif;color:var(--ink);letter-spacing:.02em}
 .sz-val.bump b{animation:bump .4s var(--spring)}
+
+/* ป้ายระดับของรูปที่สุ่ม */
+.lvl{position:absolute;left:12px;top:12px;z-index:1;padding:6px 14px;border-radius:999px;font-size:14px;color:#fff;
+  box-shadow:0 6px 14px -6px rgba(30,120,160,.5),inset 0 1px 2px rgba(255,255,255,.5);animation:lvlIn .45s var(--spring)}
+.lvl[data-lv=easy]{background:linear-gradient(120deg,#2fcf9c,#5fd6b4)}
+.lvl[data-lv=mid]{background:linear-gradient(120deg,#3d8dff,#17b5cc)}
+.lvl[data-lv=hard]{background:linear-gradient(120deg,#ff7fae,#ff9a6b)}
+.lvl[hidden]{display:none}
+@keyframes lvlIn{from{transform:scale(.6);opacity:0}}
