@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<!-- สื่อโต้ตอบ การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน · คลังสื่อการสอน -->
+<!-- สื่อโต้ตอบ การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน ย่อขยาย · คลังสื่อการสอน -->
 <html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffe9e1">
-<title>การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน · คลังสื่อการสอน</title>
+<title>การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน ย่อขยาย · คลังสื่อการสอน</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe3d6'/%3E%3Cpath d='M10 50 26 18 34 50Z' fill='%23ff7a59'/%3E%3Cpath d='M54 50 38 18 30 50Z' fill='%237c5cff' opacity='.85'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="tf.css?v=1">
+<link rel="stylesheet" href="tf.css?v=3">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="sb s1"></span><span class="sb s2"></span><span class="sb s3"></span><div id="floaters"></div></div>
 
 <header class="top glass">
   <a class="back" href="../../#media" aria-label="กลับคลังสื่อการสอน"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>คลังสื่อ</span></a>
-  <h1>การแปลง<span>ทางเรขาคณิต</span><small>เลื่อนขนาน หมุน สะท้อน</small></h1>
+  <h1>การแปลง<span>ทางเรขาคณิต</span><small>เลื่อนขนาน หมุน สะท้อน ย่อขยาย</small></h1>
   <div class="legend"><span><i class="o"></i>รูปต้นแบบ</span><span><i class="m"></i>ภาพที่ได้</span></div>
 </header>
 
@@ -24,6 +24,7 @@
       <button data-mode="tr" role="tab"><svg viewBox="0 0 24 24"><path d="M4 16h12M12 10l6 6-6 6" transform="translate(0 -4)"/></svg>เลื่อนขนาน</button>
       <button data-mode="rot" role="tab"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>การหมุน</button>
       <button data-mode="ref" role="tab"><svg viewBox="0 0 24 24"><path d="M12 3v18M9 6 4 18h5ZM15 6l5 12h-5Z"/></svg>การสะท้อน</button>
+      <button data-mode="dil" role="tab"><svg viewBox="0 0 24 24"><path d="M3 21 21 3"/><path d="M5 16h4v4H5ZM11 6h7v7h-7Z"/></svg>ย่อขยาย</button>
     </div>
 
     <section class="opts" data-for="tr">
@@ -50,22 +51,53 @@
       <div class="row" id="refP"><span class="lab">จุด</span><div class="stepper sm" data-k="ref.px"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div><div class="stepper sm" data-k="ref.py"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div></div>
     </section>
 
+    <section class="opts" data-for="dil">
+      <h3>จุดศูนย์กลางการย่อขยาย</h3>
+      <div class="row"><span class="lab">จุด</span><div class="stepper sm" data-k="dil.cx"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div><div class="stepper sm" data-k="dil.cy"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div></div>
+      <div class="chips"><button class="chip" id="dilOrigin">จุดกำเนิด (0, 0)</button></div>
+      <h3>อัตราส่วนการย่อขยาย k</h3>
+      <div class="chips" id="kChips"></div>
+      <div class="row"><span class="lab">เศษ</span><div class="stepper" data-k="dil.p"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div></div>
+      <div class="row"><span class="lab">ส่วน</span><div class="stepper" data-k="dil.q"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div></div>
+    </section>
+
     <div class="rule" id="rule"></div>
+    <p class="tip">คลิกที่ชื่อจุด ชื่อมุม หรือชื่อเส้น เพื่อพิมพ์ชื่อใหม่ได้</p>
 
     <h3>รูปต้นแบบ</h3>
     <div class="chips" id="shapeChips"></div>
+    <div class="chips"><button class="chip draw" id="drawOwn">วาดรูปเอง</button></div>
 
     <div class="toggles">
       <button class="tg" id="tgCoord" aria-pressed="true">พิกัด</button>
       <button class="tg" id="tgGuide" aria-pressed="true">เส้นช่วย</button>
       <button class="tg" id="tgImg" aria-pressed="true">ภาพที่ได้</button>
-      <button class="tg" id="tgSize">กระดาน ±8</button>
     </div>
   </aside>
 
   <section class="board glass">
     <div class="svg-box" id="box">
-      <svg id="sv" viewBox="0 0 1000 1000" aria-label="กระดานพิกัด ลากจุดเพื่อย้ายรูป"></svg>
+      <svg id="sv" aria-label="กระดานพิกัด ลากจุดเพื่อย้ายรูป ลากพื้นที่ว่างเพื่อเลื่อนกระดาน"></svg>
+      <div class="tools" id="tools" role="toolbar" aria-label="เครื่องมือ">
+        <button data-tool="move" title="ย้ายจุดและเลื่อนกระดาน"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19Z"/></svg><span>ย้าย</span></button>
+        <button data-tool="point" title="แตะบนกระดานเพื่อสร้างจุด"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>สร้างจุด</span></button>
+        <button data-tool="seg" title="แตะสองจุดเพื่อลากเส้น"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="5" r="2.6"/><path d="M7 17 17 7"/></svg><span>สร้างเส้น</span></button>
+        <button data-tool="del" title="แตะจุดหรือเส้นเพื่อลบ"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>ลบ</span></button>
+      </div>
+      <div class="zoom" aria-label="ซูม">
+        <button id="zIn" aria-label="ซูมเข้า"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6M11 8v6"/></svg></button>
+        <button id="zOut" aria-label="ซูมออก"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/></svg></button>
+        <button id="zHome" aria-label="กลับมุมมองเริ่มต้น"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5"/></svg></button>
+      </div>
+      <div class="hint" id="hint"></div>
+      <div class="ed" id="ed" hidden role="dialog" aria-label="ตั้งชื่อ">
+        <div class="ed-h"><b id="edTitle"></b><button id="edX" aria-label="ปิด">×</button></div>
+        <input id="edIn" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="ed-deg" id="edDegRow"><span>ขนาดมุม</span><input id="edDeg" type="number" min="1" max="360" step="1" inputmode="numeric"><b>องศา</b></div>
+        <div class="chips" id="edChips"></div>
+        <p class="ed-msg" id="edMsg"></p>
+        <div class="ed-act"><button class="ed-ok" id="edOk">ตกลง</button></div>
+      </div>
     </div>
     <div class="bbar">
       <button class="play" id="playBtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg><span>ดูการแปลง</span></button>
@@ -75,6 +107,6 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="tf.js?v=1"></script>
+<script src="tf.js?v=3"></script>
 </body>
 </html>
