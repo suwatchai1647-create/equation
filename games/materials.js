@@ -48,5 +48,25 @@ window.MATERIALS = [
       { img: "materials/cube-views/preview/5.jpg", cap: "ซ่อนภาพให้นักเรียนลองวาดหรือนับก่อนเฉลย" }
     ],
     isNew: true
+  },
+  {
+    id: "transform",
+    title: "การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน",
+    desc: "ลากจุดบนระนาบพิกัดเพื่อเลื่อนขนานด้วยเวกเตอร์ หมุนรอบจุดใดก็ได้ด้วยมุมที่เลือก และสะท้อนข้ามแกน เส้นตรง หรือจุด เห็นพิกัดและกฎการแปลงทันที เล่นภาพเคลื่อนไหวและซ่อนคำตอบได้",
+    type: "tool",
+    topic: "geometry",
+    levels: ["m-low"],
+    url: "materials/transform/",
+    cover: "materials/transform/cover.webp?v=1",
+    format: "เปิดบนเว็บ",
+    pages: "ใช้ได้ทุกอุปกรณ์",
+    preview: [
+      { img: "materials/transform/preview/1.jpg", cap: "เลื่อนขนานด้วยเวกเตอร์ ลากจุดเพื่อเปลี่ยนได้" },
+      { img: "materials/transform/preview/2.jpg", cap: "กดดูการแปลง เห็นรูปหมุนรอบจุดทีละน้อย" },
+      { img: "materials/transform/preview/3.jpg", cap: "สะท้อนข้ามเส้นตรง y = −x พร้อมเส้นช่วยตั้งฉาก" },
+      { img: "materials/transform/preview/4.jpg", cap: "สะท้อนข้ามจุด เลือกตำแหน่งจุดได้เอง" },
+      { img: "materials/transform/preview/5.jpg", cap: "ซ่อนภาพที่ได้ ให้นักเรียนหาพิกัดเองก่อนเฉลย" }
+    ],
+    isNew: true
   }
 ];
