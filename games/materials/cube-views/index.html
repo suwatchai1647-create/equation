@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#dff7ff">
 <title>วางลูกบาศก์ ดูภาพด้านบน ด้านหน้า ด้านข้าง · คลังสื่อการสอน</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 56 19v26L32 58 8 45V19Z' fill='%236fd3f2'/%3E%3Cpath d='M32 6 56 19 32 32 8 19Z' fill='%23a8f0e0'/%3E%3Cpath d='M32 32v26L8 45V19Z' fill='%234fb8e0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="cube.css?v=3">
+<link rel="stylesheet" href="cube.css?v=4">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="sb s1"></span><span class="sb s2"></span><span class="sb s3"></span><div id="bubbles"></div></div>
@@ -26,9 +26,15 @@
         <button data-mode="remove" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>ลบ</button>
       </div>
       <div class="swatches" id="swatches" aria-label="สีลูกบาศก์"></div>
-      <label class="size">ขนาดแท่น
-        <select id="sizeSel" aria-label="ขนาดแท่น"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5" selected>5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option><option value="10">10 × 10</option></select>
-      </label>
+      <div class="size" role="group" aria-label="ขนาดแท่น">
+        <span class="size-lbl">ขนาดแท่น</span>
+        <div class="stepper">
+          <button type="button" id="szDn" aria-label="แท่นเล็กลง"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+          <span class="sz-val"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/></svg><b id="szTxt">5 × 5</b></span>
+          <button type="button" id="szUp" aria-label="แท่นใหญ่ขึ้น"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+        </div>
+        <select id="sizeSel" hidden aria-label="ขนาดแท่น"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5" selected>5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option><option value="10">10 × 10</option></select>
+      </div>
     </div>
 
     <div class="canvas-box" id="box">
@@ -72,6 +78,6 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="cube.js?v=3"></script>
+<script src="cube.js?v=4"></script>
 </body>
 </html>

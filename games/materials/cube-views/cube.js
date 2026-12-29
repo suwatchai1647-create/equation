@@ -393,7 +393,20 @@
     });
   }
 
+  function syncSize() {
+    $("#szTxt").textContent = `${N} × ${N}`;
+    $("#szDn").disabled = N <= 3; $("#szUp").disabled = N >= 10;
+  }
+  function stepSize(d) {
+    const n = Math.max(3, Math.min(10, N + d));
+    if (n === N) return;
+    const sel = $("#sizeSel"); sel.value = n; sel.dispatchEvent(new Event("change"));
+    const v = $(".sz-val"); v.classList.remove("bump"); void v.offsetWidth; v.classList.add("bump");
+  }
+  $("#szDn").onclick = () => stepSize(-1);
+  $("#szUp").onclick = () => stepSize(1);
   function changed() {
+    syncSize();
     save(); dirty(); renderViews();
     const t = $("#total"); $("#totalN").textContent = total();
     t.classList.remove("bump"); void t.offsetWidth; t.classList.add("bump");
@@ -419,6 +432,7 @@
   function toast(m) { const el = $("#toast"); el.textContent = m; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1700); }
 
   $("#totalN").textContent = total();
+  syncSize();
   resize();
   renderViews();
   if (document.fonts) document.fonts.ready.then(dirty);
