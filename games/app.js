@@ -565,7 +565,8 @@
     const ext = /^https?:/i.test(m.url || "");
     const art = m.cover ? `<img class="art cover" src="${esc(m.cover)}" alt="" loading="lazy">`
       : `<svg class="art t-art" style="color:${esc(c2)}"><use href="#${t.icon}"/></svg>`;
-    return `<a class="card glass m-card" href="${esc(m.url || "#media")}" target="_blank" rel="noopener" data-id="${esc(m.id)}" style="--i:${i}">
+    const newTab = ext || /\.(pdf|pptx?|docx?|xlsx?|jpe?g|png|webp|mp4)(\?.*)?$/i.test(m.url || "");
+    return `<a class="card glass m-card" href="${esc(m.url || "#media")}"${newTab ? ' target="_blank" rel="noopener"' : ""} data-id="${esc(m.id)}" style="--i:${i}">
       <div class="thumb" style="--c1:${esc(c1)};--c2:${esc(c2)}">
         ${m.isNew ? '<span class="new-tag">ใหม่</span>' : ""}
         <button class="fav" type="button" data-mfav="${esc(m.id)}" aria-pressed="${mFavs.has(m.id)}" aria-label="สื่อโปรด"><svg><use href="#i-heart"/></svg></button>
@@ -576,7 +577,7 @@
         <h3>${esc(m.title)}</h3>
         <p>${esc(m.desc || "")}</p>
         <div class="tags">${topic ? `<span class="tag">${topic.label}</span>` : ""}${lv ? `<span class="tag">${esc(lv)}</span>` : ""}</div>
-        <div class="meta"><span>${icon("i-file")}${esc([m.format, m.pages].filter(Boolean).join(" · ") || "-")}</span><span class="open">${ext ? "เปิดลิงก์" : "เปิดดู"}${icon("i-open")}</span></div>
+        <div class="meta"><span>${icon("i-file")}${esc([m.format, m.pages].filter(Boolean).join(" · ") || "-")}</span><span class="open">${m.type === "tool" ? "เปิดใช้" : ext ? "เปิดลิงก์" : "เปิดดู"}${icon("i-open")}</span></div>
       </div>
     </a>`;
   }

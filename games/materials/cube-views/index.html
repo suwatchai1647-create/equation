@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- สื่อโต้ตอบ วางลูกบาศก์ ดูภาพด้านบน ด้านหน้า ด้านข้าง · คลังสื่อการสอน -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dff7ff">
+<title>วางลูกบาศก์ ดูภาพด้านบน ด้านหน้า ด้านข้าง · คลังสื่อการสอน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 56 19v26L32 58 8 45V19Z' fill='%236fd3f2'/%3E%3Cpath d='M32 6 56 19 32 32 8 19Z' fill='%23a8f0e0'/%3E%3Cpath d='M32 32v26L8 45V19Z' fill='%234fb8e0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="cube.css?v=1">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="sb s1"></span><span class="sb s2"></span><span class="sb s3"></span><div id="bubbles"></div></div>
+
+<header class="top glass">
+  <a class="back" href="../../#media" aria-label="กลับคลังสื่อการสอน"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>คลังสื่อ</span></a>
+  <h1>บ้าน<span>ลูกบาศก์</span><small>ภาพด้านบน ด้านหน้า ด้านข้าง</small></h1>
+  <div class="total" id="total"><b id="totalN">0</b><span>ลูกบาศก์</span></div>
+</header>
+
+<main class="wrap">
+  <section class="stage glass" id="stage">
+    <div class="bar">
+      <div class="seg" id="modeSeg" role="tablist" aria-label="โหมด">
+        <button data-mode="build" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>วาง</button>
+        <button data-mode="remove" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>ลบ</button>
+      </div>
+      <div class="swatches" id="swatches" aria-label="สีลูกบาศก์"></div>
+      <label class="size">ขนาดแท่น
+        <select id="sizeSel" aria-label="ขนาดแท่น"><option value="4">4 × 4</option><option value="5" selected>5 × 5</option><option value="6">6 × 6</option></select>
+      </label>
+    </div>
+
+    <div class="canvas-box" id="box">
+      <canvas id="cv" aria-label="แท่นวางลูกบาศก์ ลากเพื่อหมุน แตะเพื่อวางหรือลบ"></canvas>
+      <div class="cover" id="stageCover" hidden><b>?</b><span>ซ่อนรูปสามมิติอยู่</span></div>
+      <div class="rot">
+        <button class="rb" id="rotL" title="หมุนซ้าย" aria-label="หมุนซ้าย"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+        <button class="rb" id="rotHome" title="มุมเริ่มต้น" aria-label="มุมเริ่มต้น"><svg viewBox="0 0 24 24"><path d="M12 3 21 8v8l-9 5-9-5V8Z M12 13 21 8M12 13 3 8M12 13v8"/></svg></button>
+        <button class="rb" id="rotR" title="หมุนขวา" aria-label="หมุนขวา"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
+      </div>
+      <p class="hint" id="hint">แตะช่องหรือลูกบาศก์เพื่อวาง · ลากเพื่อหมุนแท่น</p>
+    </div>
+
+    <div class="bar bottom">
+      <button class="pill" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>ย้อนกลับ</button>
+      <button class="pill" id="randBtn"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" class="f"/><circle cx="15" cy="15" r="1.3" class="f"/><circle cx="15" cy="9" r="1.3" class="f"/><circle cx="9" cy="15" r="1.3" class="f"/></svg>สุ่มรูป</button>
+      <button class="pill" id="clearBtn"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>ล้างแท่น</button>
+      <button class="pill" id="hide3d"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>ซ่อนรูปสามมิติ</span></button>
+    </div>
+  </section>
+
+  <aside class="views">
+    <article class="view glass" data-view="top" style="--ac:#3fcf9f">
+      <header><h2><i></i>ภาพด้านบน</h2><button class="tg num" aria-pressed="false">ตัวเลข</button><button class="tg hide" aria-pressed="false">ซ่อน</button></header>
+      <div class="vbox"><svg class="vsvg"></svg><div class="vcover" hidden><b>?</b><span>ลองวาดเองก่อนนะ</span></div></div>
+    </article>
+    <article class="view glass" data-view="front" style="--ac:#3d8dff">
+      <header><h2><i></i>ภาพด้านหน้า</h2><button class="tg num" aria-pressed="false">ตัวเลข</button><button class="tg hide" aria-pressed="false">ซ่อน</button></header>
+      <div class="vbox"><svg class="vsvg"></svg><div class="vcover" hidden><b>?</b><span>ลองวาดเองก่อนนะ</span></div></div>
+    </article>
+    <article class="view glass" data-view="side" style="--ac:#ff7fae">
+      <header><h2 title="มองจากด้านขวา"><i></i>ภาพด้านข้าง</h2><button class="tg num" aria-pressed="false">ตัวเลข</button><button class="tg hide" aria-pressed="false">ซ่อน</button></header>
+      <div class="vbox"><svg class="vsvg"></svg><div class="vcover" hidden><b>?</b><span>ลองวาดเองก่อนนะ</span></div></div>
+    </article>
+    <article class="view glass" data-view="frontN" style="--ac:#ffb02e">
+      <header><h2><i></i>ด้านหน้า บอกจำนวน</h2><button class="tg hide" aria-pressed="false">ซ่อน</button></header>
+      <div class="vbox"><svg class="vsvg"></svg><div class="vcover" hidden><b>?</b><span>ลองนับเองก่อนนะ</span></div></div>
+      <p class="vnote">ตัวเลขในช่อง คือจำนวนลูกบาศก์ที่เรียงอยู่ในแนวที่มองเข้าไป</p>
+    </article>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="cube.js?v=1"></script>
+</body>
+</html>
