@@ -248,3 +248,19 @@ svg{display:block}
 .pseg button{flex:1;height:30px;border:0;border-radius:999px;background:none;font-size:13px;color:var(--sub)}
 .pseg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(124,92,255,.18)}
 .ask.paint .ed-act{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+
+/* ช่องตัวเลขที่พิมพ์ได้ */
+.stepper .sv,.angin .sv{width:52px;height:32px;border:0;border-radius:10px;background:transparent;text-align:center;font:600 18px "tfn","tf",sans-serif;color:var(--ink);outline:none;padding:0;cursor:text;transition:background .2s,box-shadow .2s}
+.stepper.sm .sv{width:40px}
+.stepper .sv:hover,.angin .sv:hover{background:rgba(255,255,255,.9);box-shadow:inset 0 -2px 0 rgba(255,94,138,.45)}
+.stepper .sv:focus,.angin .sv:focus{background:#fff;box-shadow:0 0 0 2px #ff9fbb}
+.sv.bad{animation:svbad .5s;box-shadow:0 0 0 2px #e03131!important}
+@keyframes svbad{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.angin{display:flex;align-items:center;min-width:64px;justify-content:flex-end}
+.angin i{font:600 18px "tfn",sans-serif;font-style:normal;margin-left:1px}
+/* คำอธิบายเมื่อชี้เมาส์ */
+.tip-pop{position:fixed;z-index:60;max-width:270px;padding:9px 12px 10px;border-radius:14px;background:rgba(48,32,64,.94);color:#fff;font-size:13px;line-height:1.5;
+  box-shadow:0 10px 30px rgba(48,32,64,.3);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;left:-999px;top:-999px}
+.tip-pop.on{opacity:1;transform:none}
+.tip-pop b{display:block;font-size:14px;margin-bottom:2px;color:#ffd6e2}
+.tip-pop span{display:block;color:rgba(255,255,255,.88)}
