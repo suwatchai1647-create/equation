@@ -211,3 +211,18 @@ svg{display:block}
 }
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.82em;margin:0 2px}.frac i{font-style:normal;border-top:1.5px solid currentColor;padding-top:1px}
 #sv .lc{fill:#ff3d77}
+
+/* แถบแสดงหรือซ่อน ลอยบนกระดานมุมซ้ายล่าง */
+.toggles.view{position:absolute;left:10px;bottom:10px;z-index:3;margin:0;gap:4px;padding:5px;border-radius:999px;flex-wrap:nowrap;
+  background:rgba(255,255,255,.82);border:1px solid #fff;box-shadow:0 8px 24px rgba(124,92,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.toggles.view::-webkit-scrollbar{display:none}
+.toggles.view .tg{height:32px;padding:0 12px 0 10px;font-size:13.5px;border-color:transparent;background:none;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.toggles.view .tg::before{content:"";width:9px;height:9px;border-radius:50%;border:1.8px solid #b9a6c9;transition:.25s}
+.toggles.view .tg[aria-pressed=true]::before{background:#fff;border-color:#fff}
+.toggles.view .tg[aria-pressed=false]{color:#9a86a8;text-decoration:line-through;text-decoration-color:rgba(154,134,168,.6)}
+.toggles.view .tg:hover{background:rgba(124,92,255,.1)}
+.toggles.view .tg[aria-pressed=true]:hover{background:linear-gradient(120deg,#9b6bff,#7c5cff)}
+.hint{bottom:58px}
+@media (max-width:560px){.toggles.view .tg{height:30px;padding:0 9px 0 8px;font-size:12.5px;gap:4px}.toggles.view .tg::before{width:7px;height:7px}}
+.toggles.view .tg[aria-pressed=true]{color:#fff;background:linear-gradient(120deg,#9b6bff,#7c5cff);text-decoration:none}
+@media (max-width:560px){.toggles.view{left:6px;bottom:6px;padding:3px;gap:2px;max-width:calc(100% - 12px)}.toggles.view .tg{height:28px;padding:0 8px;font-size:12px}.toggles.view .tg::before{display:none}}
