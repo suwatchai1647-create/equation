@@ -40,7 +40,7 @@
     return { pts, objs };
   }
   const DEF = { mode: "tr", tool: "move", tr: { a: -7, b: 2 }, rot: { cx: 0, cy: 0, ang: 90, dir: 1 },
-    ref: { kind: "y", k: -1, px: 0, py: 0 }, dil: { cx: 0, cy: 0, p: 2, q: 1 }, coord: true, guide: true, img: true,
+    ref: { kind: "y", k: -1, px: 0, py: 0 }, dil: { cx: 0, cy: 0, p: 2, q: 1 }, coord: true, guide: true, img: true, grid: true, axes: true,
     names: { ctr: "O", rpt: "O", dctr: "O", ang: "", line: "" } };
   const saved = store.get("kp-tf-v3", {});
   let S = Object.assign(JSON.parse(JSON.stringify(DEF)), saved);
@@ -284,8 +284,8 @@
       for (let i = Math.ceil(x0 / st); i * st <= x1; i++) out.push(`<line class="${cls}" x1="${X(i * st)}" y1="0" x2="${X(i * st)}" y2="${H}"/>`);
       for (let i = Math.ceil(y0 / st); i * st <= y1; i++) out.push(`<line class="${cls}" x1="0" y1="${Y(i * st)}" x2="${W}" y2="${Y(i * st)}"/>`);
     };
-    if (G.showMinor) lines(G.minor, "grid");
-    lines(G.major, "grid5");
+    if (S.grid) { if (G.showMinor) lines(G.minor, "grid"); lines(G.major, "grid5"); }
+    if (S.axes) {
     const ax = X(0), ay = Y(0);
     if (ay >= 0 && ay <= H) { out.push(`<line class="axis" x1="0" y1="${ay}" x2="${W}" y2="${ay}"/><path d="M${W},${ay} l-13,-7 v14Z" fill="#8a7097"/>`); segs.push([0, ay, W, ay, 40]); }
     if (ax >= 0 && ax <= W) { out.push(`<line class="axis" x1="${ax}" y1="0" x2="${ax}" y2="${H}"/><path d="M${ax},0 l-7,13 h14Z" fill="#8a7097"/>`); segs.push([ax, 0, ax, H, 40]); }
@@ -303,6 +303,7 @@
     out.push(`<text class="axl" x="${lx}" y="${ly}" text-anchor="end">X</text>`); fixed.push([lx - 12, ly - 15, lx, ly + 2, 6]);
     const yx = Math.min(Math.max(ax + 12, 6), W - 20);
     out.push(`<text class="axl" x="${yx}" y="22">Y</text>`); fixed.push([yx, 6, yx + 12, 24, 6]);
+    }
 
     const F = S.fig, pts = F.pts.map(p => [p.x, p.y]), done = pts.map(p => mapP(p, 1)), cur = pts.map(p => mapP(p, tAnim));
     const PR = prims(), showImg = (S.img || playing) && (pts.length > 0);
@@ -523,6 +524,7 @@
     $$("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === S.mode));
     $$(".opts").forEach(o => o.classList.toggle("on", o.dataset.for === S.mode));
     $("#tgCoord").setAttribute("aria-pressed", S.coord); $("#tgGuide").setAttribute("aria-pressed", S.guide); $("#tgImg").setAttribute("aria-pressed", S.img);
+    $("#tgGrid").setAttribute("aria-pressed", S.grid); $("#tgAxes").setAttribute("aria-pressed", S.axes);
   }
   const upd = () => { save(); render(); };
 
@@ -560,6 +562,8 @@
   $("#clearAll").onclick = clearAll;
   $("#tgCoord").onclick = () => { S.coord = !S.coord; upd(); };
   $("#tgGuide").onclick = () => { S.guide = !S.guide; upd(); };
+  $("#tgGrid").onclick = () => { S.grid = !S.grid; upd(); };
+  $("#tgAxes").onclick = () => { S.axes = !S.axes; upd(); };
   $("#tgImg").onclick = () => { S.img = !S.img; upd(); if (!S.img) toast("ซ่อนภาพที่ได้แล้ว ให้นักเรียนลองหาเองก่อน"); };
   $("#zIn").onclick = () => { zoomAt(W / 2, H / 2, 1.4); render(); };
   $("#zOut").onclick = () => { zoomAt(W / 2, H / 2, 1 / 1.4); render(); };
