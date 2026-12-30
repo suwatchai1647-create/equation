@@ -227,3 +227,15 @@ h3{margin:18px 0 8px;font-weight:600;font-size:14px;color:var(--ink)}
 .axes text{font:700 12px "px",sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff}
 .vtools{top:108px}
 @media (max-width:760px){.axes{right:10px;top:10px;width:70px;height:70px}.vtools{top:88px}}
+/* เลือกสีเดียว */
+.onecol{display:flex;align-items:center;gap:8px;margin-top:8px;padding:10px;border-radius:14px;background:#f6f5fd}
+.onecol[hidden]{display:none}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:1}
+.sw button{aspect-ratio:1;border:0;border-radius:50%;background:var(--c);padding:0;box-shadow:inset 0 0 0 1px rgba(41,38,77,.12);transition:transform .15s}
+.sw button:hover{transform:scale(1.12)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.pick{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--sub);cursor:pointer;flex:none}
+.pick input{width:34px;height:34px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+.pick input::-webkit-color-swatch-wrapper{padding:0}.pick input::-webkit-color-swatch{border:0;border-radius:50%}
+.pick input::-moz-color-swatch{border:0;border-radius:50%}
+.pick:has(input.on) input{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ac)}
