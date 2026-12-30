@@ -523,10 +523,10 @@
     $("#rule").innerHTML = ruleText();
     $("#coords").innerHTML = S.fig.pts.length ? S.fig.pts.map((p, i) => `<div class="cp"><span class="a">${htmlName(p.n)} ${pair([p.x, p.y])}</span><span class="b">${S.img ? `${htmlName(p.n, true)} ${pair(done[i])}` : `<span class="q">${htmlName(p.n, true)} (?, ?)</span>`}</span></div>`).join("")
       : `<div class="cp"><span class="q">กระดานยังว่าง เลือกเครื่องมือด้านบนกระดานเพื่อสร้างจุด เส้น หรือรูป</span></div>`;
-    $$(".stepper").forEach(st => { const [g, k] = st.dataset.k.split("."); $("b", st).textContent = num(S[g][k]); });
+    $$(".stepper").forEach(st => { const [g, k] = st.dataset.k.split("."), inp = $(".sv", st); if (document.activeElement !== inp) inp.value = num(S[g][k]); });
     $$("#dirPad button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.dx === Math.sign(S.tr.a) && +b.dataset.dy === Math.sign(S.tr.b)));
     $("#dirV").innerHTML = `[${num(S.tr.a)},<br>${num(S.tr.b)}]`;
-    $("#angRange").value = S.rot.ang; $("#angTxt").textContent = S.rot.ang + "°";
+    $("#angRange").value = S.rot.ang; if (document.activeElement !== $("#angIn")) $("#angIn").value = num(S.rot.ang);
     $$("#angChips .chip").forEach(c => c.setAttribute("aria-pressed", +c.dataset.a === S.rot.ang));
     $$("#kChips .chip").forEach(c => c.setAttribute("aria-pressed", +c.dataset.p * S.dil.q === +c.dataset.q * S.dil.p));
     $$("#dirSeg button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.dir === S.rot.dir));
@@ -544,16 +544,49 @@
   /* ---------- ปุ่มในแผง ---------- */
   $$("#tabs button").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; tAnim = 1; closeEd(); upd(); });
   const LIM = { "tr.a": [-50, 50], "tr.b": [-50, 50], "rot.cx": [-50, 50], "rot.cy": [-50, 50], "ref.k": [-50, 50], "ref.px": [-50, 50], "ref.py": [-50, 50],
-    "dil.cx": [-50, 50], "dil.cy": [-50, 50], "dil.p": [-9, 9], "dil.q": [1, 9] };
+    "dil.cx": [-50, 50], "dil.cy": [-50, 50], "dil.p": [-20, 20], "dil.q": [1, 20] };
+  // ช่องตัวเลขพิมพ์เองได้ทุกช่อง
+  function parseNum(raw) {
+    const t = String(raw).trim().replace(/[−–]/g, "-").replace(/,/g, ".").replace(/\s+/g, "").replace(/°$/, "");
+    const m = /^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(t);
+    if (m) return +m[2] ? +m[1] / +m[2] : NaN;
+    return /^-?\d*\.?\d+$/.test(t) ? +t : NaN;
+  }
+  function wireInput(inp, apply, revert) {
+    inp.setAttribute("inputmode", "decimal"); inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.addEventListener("focus", () => setTimeout(() => inp.select(), 0));
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { revert(); inp.blur(); } });
+    inp.addEventListener("blur", () => {
+      const v = parseNum(inp.value), msg = isNaN(v) ? "พิมพ์ได้เฉพาะตัวเลข เช่น 3, −2, 1.5 หรือ 1/2" : apply(v);
+      if (msg) { inp.classList.add("bad"); setTimeout(() => inp.classList.remove("bad"), 700); toast(msg); }
+      tAnim = 1; upd();
+    });
+  }
+  $$(".stepper").forEach(st => {
+    const b = $("b", st), inp = document.createElement("input"), key = st.dataset.k, [g, k] = key.split(".");
+    inp.className = "sv"; inp.setAttribute("aria-label", "พิมพ์ค่า"); b.replaceWith(inp);
+    wireInput(inp, v => {
+      const [lo, hi] = LIM[key], intOnly = g === "dil";
+      if (key === "dil.p" || key === "dil.q") {
+        if (!Number.isInteger(v)) return key === "dil.p" ? "เศษต้องเป็นจำนวนเต็ม ถ้าอยากได้ k เป็นเศษส่วน ให้ใส่ส่วนด้วย" : "ส่วนต้องเป็นจำนวนเต็มบวก";
+        if (key === "dil.p" && v === 0) return "อัตราส่วน k ต้องไม่เป็น 0";
+      }
+      if (v < lo || v > hi) { S[g][k] = Math.max(lo, Math.min(hi, intOnly && key !== "dil.cx" && key !== "dil.cy" ? Math.round(v) : clean(v))); return `ใส่ได้ตั้งแต่ ${num(lo)} ถึง ${num(hi)}`; }
+      S[g][k] = clean(v);
+    }, () => { inp.value = num(S[g][k]); });
+  });
+  { const at = $("#angTxt"), w = document.createElement("span"); w.className = "angin";
+    w.innerHTML = `<input class="sv" id="angIn" aria-label="พิมพ์ขนาดมุม"><i>°</i>`; at.replaceWith(w);
+    wireInput($("#angIn"), v => { if (v <= 0 || v > 360) return "ขนาดมุมใส่ได้ตั้งแต่ 1 ถึง 360 องศา"; S.rot.ang = clean(v); }, () => { $("#angIn").value = num(S.rot.ang); }); }
   $$(".stepper").forEach(st => $$("button", st).forEach(b => b.onclick = () => {
     const [g, k] = st.dataset.k.split("."), [lo, hi] = LIM[st.dataset.k];
-    let v = Math.round(S[g][k]) + +b.dataset.d;
+    let v = (+b.dataset.d > 0 ? Math.floor(S[g][k] + 1e-9) : Math.ceil(S[g][k] - 1e-9)) + +b.dataset.d;
     if (st.dataset.k === "dil.p" && v === 0) v += +b.dataset.d;
     S[g][k] = Math.max(lo, Math.min(hi, v)); tAnim = 1; upd();
   }));
   // ทิศทาง 8 ทิศ ใช้ระยะเท่าเดิม
   const DIRS = [[-1, 1, "ซ้ายขึ้น"], [0, 1, "ขึ้น"], [1, 1, "ขวาขึ้น"], [-1, 0, "ซ้าย"], null, [1, 0, "ขวา"], [-1, -1, "ซ้ายลง"], [0, -1, "ลง"], [1, -1, "ขวาลง"]];
-  $("#dirPad").innerHTML = DIRS.map(d => d ? `<button data-dx="${d[0]}" data-dy="${d[1]}" title="ไป${d[2]}" aria-label="ไป${d[2]}"><svg viewBox="0 0 24 24" style="transform:rotate(${-Math.atan2(d[1], d[0]) * 180 / Math.PI}deg)"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>` : `<span class="dv" id="dirV"></span>`).join("");
+  $("#dirPad").innerHTML = DIRS.map(d => d ? `<button data-dx="${d[0]}" data-dy="${d[1]}" aria-label="ไป${d[2]}"><svg viewBox="0 0 24 24" style="transform:rotate(${-Math.atan2(d[1], d[0]) * 180 / Math.PI}deg)"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>` : `<span class="dv" id="dirV"></span>`).join("");
   $$("#dirPad button").forEach(b => b.onclick = () => {
     const dx = +b.dataset.dx, dy = +b.dataset.dy, n = Math.max(1, Math.round(Math.max(Math.abs(S.tr.a), Math.abs(S.tr.b))));
     S.tr.a = dx * n; S.tr.b = dy * n; tAnim = 1; upd();
@@ -646,8 +679,8 @@
   menu.className = "tmenu"; menu.hidden = true; document.body.appendChild(menu);
   const svgI = k => `<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>`;
   function buildBar() {
-    tbar.innerHTML = GROUPS.map((g, i) => `<button class="tg-btn${g.length > 1 ? " multi" : ""}" data-g="${i}" title="${TOOLS[gCur[i]].name}" aria-label="${TOOLS[gCur[i]].name}" aria-pressed="${g.includes(S.tool) && gCur[i] === S.tool}">${svgI(gCur[i])}</button>`).join("")
-      + `<span class="tsep"></span><button class="tg-btn act" id="tUndo" title="ย้อนกลับ" aria-label="ย้อนกลับ">${svgI("undo")}</button><button class="tg-btn act" id="tRedo" title="ทำซ้ำ" aria-label="ทำซ้ำ">${svgI("redo")}</button>`;
+    tbar.innerHTML = GROUPS.map((g, i) => `<button class="tg-btn${g.length > 1 ? " multi" : ""}" data-g="${i}" aria-label="${TOOLS[gCur[i]].name}" aria-pressed="${g.includes(S.tool) && gCur[i] === S.tool}">${svgI(gCur[i])}</button>`).join("")
+      + `<span class="tsep"></span><button class="tg-btn act" id="tUndo" aria-label="ย้อนกลับ">${svgI("undo")}</button><button class="tg-btn act" id="tRedo" aria-label="ทำซ้ำ">${svgI("redo")}</button>`;
     $$(".tg-btn[data-g]", tbar).forEach(b => b.onclick = e => {
       e.stopPropagation();
       const gi = +b.dataset.g, g = GROUPS[gi];
@@ -1085,6 +1118,88 @@
     if (!inField && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     if (!inField && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
   });
+
+  /* ---------- คำอธิบายเมื่อชี้เมาส์ ---------- */
+  const TIP_DESC = {
+    move: "ลากจุดเพื่อย้ายจุด ลากเส้นหรือรูปเพื่อย้ายทั้งชิ้น แตะเส้น รูป หรือจุดเพื่อเลือกสี ลากที่ว่างเพื่อเลื่อนกระดาน และคลิกชื่อจุดเพื่อพิมพ์ชื่อใหม่",
+    point: "คลิกที่ใดก็ได้บนกระดานเพื่อวางจุด จุดจะวางลงตรงเส้นตารางให้เอง และได้ชื่อ A B C ไปตามลำดับ",
+    mid: "คลิกจุดสองจุด หรือคลิกที่ส่วนของเส้นตรงหนึ่งครั้ง จะได้จุดกึ่งกลางที่ขยับตามเมื่อย้ายปลายเส้น",
+    line: "คลิกจุดสองจุด ได้เส้นตรงที่ยาวไม่สิ้นสุดทั้งสองทาง ถ้าคลิกที่ว่างจะสร้างจุดใหม่ให้",
+    seg: "คลิกจุดสองจุด ได้ส่วนของเส้นตรงที่มีจุดปลายสองข้าง",
+    ray: "คลิกจุดเริ่มต้นก่อน แล้วคลิกจุดที่รังสีผ่าน รังสีจะยาวไม่สิ้นสุดไปทางนั้นทางเดียว",
+    vec: "คลิกจุดเริ่มต้นแล้วคลิกจุดปลาย ได้เวกเตอร์ที่มีหัวลูกศรบอกทิศทาง",
+    perp: "คลิกเส้นที่มีอยู่แล้ว จากนั้นคลิกจุดที่ต้องการ จะได้เส้นตรงผ่านจุดนั้นและตั้งฉากกับเส้นเดิม",
+    par: "คลิกเส้นที่มีอยู่แล้ว จากนั้นคลิกจุดที่ต้องการ จะได้เส้นตรงผ่านจุดนั้นและขนานกับเส้นเดิม",
+    poly: "คลิกจุดยอดทีละจุดไปรอบรูป แล้วคลิกจุดแรกอีกครั้งเพื่อปิดรูป",
+    rpoly: "คลิกสองจุดเป็นด้านแรก แล้วเลือกจำนวนด้าน ได้รูปหลายเหลี่ยมที่ด้านยาวเท่ากันทุกด้าน",
+    circ: "คลิกจุดศูนย์กลาง แล้วคลิกจุดที่วงกลมผ่าน ระยะระหว่างสองจุดคือรัศมี",
+    circr: "คลิกจุดศูนย์กลาง แล้วพิมพ์ความยาวรัศมีเป็นหน่วย",
+    circ3: "คลิกสามจุดที่ไม่อยู่บนเส้นตรงเดียวกัน ได้วงกลมที่ผ่านทั้งสามจุด",
+    semi: "คลิกปลายเส้นผ่านศูนย์กลางสองจุด ครึ่งวงกลมจะอยู่ทางซ้ายของทิศที่คลิก ถ้าอยากได้อีกฝั่งให้คลิกสลับลำดับ",
+    arc: "คลิกจุดศูนย์กลาง จุดเริ่มต้นของโค้ง แล้วคลิกจุดที่บอกปลายโค้ง ส่วนโค้งวนทวนเข็มนาฬิกา",
+    arc3: "คลิกจุดเริ่มต้น จุดที่โค้งผ่าน และจุดปลาย ได้ส่วนโค้งที่ผ่านทั้งสามจุด",
+    sector: "คลิกเหมือนส่วนโค้งจากจุดศูนย์กลาง แต่ได้รูปพัดที่ระบายสีด้านใน",
+    ang: "คลิกจุดบนแขนมุมข้างหนึ่ง จุดยอดมุม และจุดบนแขนอีกข้าง ตามลำดับ จะแสดงขนาดมุม",
+    del: "คลิกจุด เส้น หรือรูปที่ต้องการลบ ถ้าลบจุด สิ่งที่สร้างจากจุดนั้นจะหายไปด้วย",
+    clear: "ลบทุกอย่างบนกระดาน ถ้าเผลอกด กดย้อนกลับเพื่อเอาคืนได้"
+  };
+  const kDesc = (p, q) => { const k = p / q; return k < 0 ? "k ติดลบ ภาพจะอยู่อีกฝั่งของจุดศูนย์กลางและกลับหัว" : k > 1 ? "k มากกว่า 1 ภาพจะขยายใหญ่ขึ้น" : "k อยู่ระหว่าง 0 กับ 1 ภาพจะย่อเล็กลง"; };
+  const REF_TIP = { x: "พลิกรูปข้ามแกน X พิกัด y จะเปลี่ยนเครื่องหมาย", y: "พลิกรูปข้ามแกน Y พิกัด x จะเปลี่ยนเครื่องหมาย", yx: "พลิกรูปข้ามเส้นตรง y = x พิกัด x กับ y จะสลับที่กัน",
+    ynx: "พลิกรูปข้ามเส้นตรง y = −x พิกัดจะสลับที่และเปลี่ยนเครื่องหมาย", xk: "พลิกรูปข้ามเส้นแนวตั้ง x = k ปรับค่า k ด้านล่าง หรือลากเส้นบนกระดาน",
+    yk: "พลิกรูปข้ามเส้นแนวนอน y = k ปรับค่า k ด้านล่าง หรือลากเส้นบนกระดาน", pt: "สะท้อนผ่านจุด ได้ผลเท่ากับการหมุน 180° รอบจุดนั้น ลากจุดบนกระดานได้" };
+  const STEP_TIP = { "tr.a": ["ระยะแนวนอน", "บวกคือไปทางขวา ลบคือไปทางซ้าย"], "tr.b": ["ระยะแนวตั้ง", "บวกคือขึ้น ลบคือลง"],
+    "rot.cx": ["พิกัด x ของจุดหมุน", ""], "rot.cy": ["พิกัด y ของจุดหมุน", ""], "ref.k": ["ค่า k ของเส้นสะท้อน", ""], "ref.px": ["พิกัด x ของจุดสะท้อน", ""], "ref.py": ["พิกัด y ของจุดสะท้อน", ""],
+    "dil.cx": ["พิกัด x ของจุดศูนย์กลาง", ""], "dil.cy": ["พิกัด y ของจุดศูนย์กลาง", ""], "dil.p": ["เศษของอัตราส่วน k", "k = เศษ ÷ ส่วน ใส่ค่าติดลบได้"], "dil.q": ["ส่วนของอัตราส่วน k", "k = เศษ ÷ ส่วน"] };
+  function tipFor(el) {
+    if (el.dataset.g != null) { const g = GROUPS[+el.dataset.g], k = gCur[+el.dataset.g]; return [TOOLS[k].name, TIP_DESC[k] + (g.length > 1 ? " กดอีกครั้งเพื่อเปิดเมนูเลือกเครื่องมืออื่นในกลุ่มนี้" : "")]; }
+    if (el.dataset.t) return [TOOLS[el.dataset.t].name, TIP_DESC[el.dataset.t]];
+    if (el.id === "tUndo") return ["ย้อนกลับ", "ยกเลิกสิ่งที่ทำล่าสุด กด Ctrl Z หรือ ⌘Z ก็ได้"];
+    if (el.id === "tRedo") return ["ทำซ้ำ", "เอาสิ่งที่ย้อนกลับไปคืนมา กด Ctrl Y หรือ ⇧⌘Z ก็ได้"];
+    if (el.dataset.mode) return { tr: ["เลื่อนขนาน", "ย้ายทุกจุดไปทิศทางเดียวกันและระยะเท่ากันตามเวกเตอร์ รูปไม่เปลี่ยนขนาดและไม่หมุน"],
+      rot: ["การหมุน", "หมุนรูปรอบจุดหมุนด้วยมุมที่กำหนด ทวนหรือตามเข็มนาฬิกา ลากจุดหมุนบนกระดานได้"],
+      ref: ["การสะท้อน", "พลิกรูปข้ามเส้นหรือจุด ภาพอยู่ห่างจากเส้นสะท้อนเท่ากับรูปต้นแบบ"],
+      dil: ["การย่อขยาย", "ขยายหรือย่อรูปจากจุดศูนย์กลางด้วยอัตราส่วน k รูปร่างเหมือนเดิมแต่ขนาดเปลี่ยน"] }[el.dataset.mode];
+    if (el.dataset.dx != null) return [el.getAttribute("aria-label"), "เปลี่ยนทิศทางโดยใช้ระยะเท่าเดิม แล้วปรับระยะต่อด้วยปุ่ม + − หรือพิมพ์ตัวเลข"];
+    const st = el.closest(".stepper");
+    if (st) { const t = STEP_TIP[st.dataset.k]; return [t[0], (el.classList.contains("sv") ? (st.dataset.k === "dil.p" || st.dataset.k === "dil.q" ? "คลิกเพื่อพิมพ์จำนวนเต็มเอง แล้วกด Enter" : "คลิกเพื่อพิมพ์ตัวเลขเอง เช่น 3, −2 หรือ 1.5 แล้วกด Enter") : `กดเพื่อ${el.dataset.d > 0 ? "เพิ่ม" : "ลด"}ทีละ 1`) + (t[1] ? " " + t[1] : "")]; }
+    if (el.id === "angIn") return ["ขนาดมุม", "คลิกเพื่อพิมพ์ขนาดมุมเอง 1 ถึง 360 องศา แล้วกด Enter"];
+    if (el.id === "angRange") return ["ขนาดมุม", "เลื่อนเพื่อเลือกมุมทีละ 5 องศา"];
+    if (el.dataset.a) return [`หมุน ${el.dataset.a}°`, "เลือกมุมหมุนที่ใช้บ่อย"];
+    if (el.dataset.dir) return [el.textContent, el.dataset.dir > 0 ? "หมุนทวนเข็มนาฬิกา เป็นทิศบวกในคณิตศาสตร์" : "หมุนตามเข็มนาฬิกา เป็นทิศลบในคณิตศาสตร์"];
+    if (el.id === "rotOrigin" || el.id === "dilOrigin") return ["จุดกำเนิด", "ย้ายจุดศูนย์กลางไปที่ (0, 0)"];
+    if (el.dataset.k && el.closest("#refChips")) return ["สะท้อนข้าม" + el.textContent, REF_TIP[el.dataset.k]];
+    if (el.dataset.p) { const p = +el.dataset.p, q = +el.dataset.q; return [`k = ${p < 0 ? "−" : ""}${Math.abs(p)}${q > 1 ? "/" + q : ""}`, kDesc(p, q)]; }
+    if (el.dataset.s) return [SHAPES[el.dataset.s].name, "วางรูปนี้บนกระดานแทนของเดิม ถ้ามีของเดิมอยู่ กดย้อนกลับเพื่อเอาคืนได้"];
+    return { clearAll: ["ล้างกระดานทั้งหมด", TIP_DESC.clear], tgCoord: ["พิกัด", "แสดงหรือซ่อนพิกัดใต้ชื่อจุด"], tgGuide: ["เส้นช่วย", "แสดงหรือซ่อนเส้นประที่บอกว่าจุดแต่ละจุดเคลื่อนที่ไปอย่างไร"],
+      tgImg: ["ภาพที่ได้", "ซ่อนภาพไว้ก่อนให้นักเรียนลองหาเอง แล้วกดดูการแปลงเพื่อเฉลย"], tgGrid: ["ตาราง", "แสดงหรือซ่อนเส้นตาราง"], tgAxes: ["แกน", "แสดงหรือซ่อนแกน X แกน Y และตัวเลขบนแกน"],
+      zIn: ["ซูมเข้า", "ใช้ล้อเมาส์หรือบีบนิ้วบนทัชแพดก็ได้"], zOut: ["ซูมออก", "ใช้ล้อเมาส์หรือบีบนิ้วบนทัชแพดก็ได้"], zHome: ["มุมมองเริ่มต้น", "กลับไปที่จุดกำเนิดและขนาดปกติ"],
+      playBtn: ["ดูการแปลง", "เล่นภาพเคลื่อนไหวให้เห็นว่ารูปต้นแบบเปลี่ยนเป็นภาพที่ได้อย่างไร"] }[el.id] || null;
+  }
+  const tipEl = document.createElement("div"); tipEl.className = "tip-pop"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl);
+  const TIP_Q = ".tg-btn, .tmenu button, #tabs button, #dirPad button, .stepper button, .stepper .sv, #angIn, #angRange, #angChips .chip, #dirSeg button, #rotOrigin, #dilOrigin, #refChips .chip, #kChips .chip, #shapeChips .chip, #clearAll, .toggles .tg, .zoom button, #playBtn";
+  let tipT, tipOn = null;
+  const hideTip = () => { clearTimeout(tipT); tipOn = null; tipEl.classList.remove("on"); };
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest && e.target.closest(TIP_Q);
+    if (el === tipOn) return;
+    hideTip(); if (!el) return;
+    const t = tipFor(el); if (!t) return;
+    tipOn = el;
+    tipT = setTimeout(() => {
+      if (tipOn !== el || !el.isConnected) return;
+      tipEl.innerHTML = `<b>${t[0]}</b>${t[1] ? `<span>${t[1]}</span>` : ""}`;
+      tipEl.classList.add("on");
+      const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight, side = el.closest(".tmenu");
+      let x = side ? r.right + 10 : r.left + r.width / 2 - w / 2, y = side ? r.top + r.height / 2 - h / 2 : r.bottom + 10;
+      if (side && x + w > innerWidth - 8) x = r.left - w - 10;
+      if (!side && y + h > innerHeight - 8) y = r.top - h - 10;
+      tipEl.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; tipEl.style.top = Math.max(8, y) + "px";
+    }, 450);
+  });
+  document.addEventListener("pointerdown", hideTip, true);
+  addEventListener("scroll", hideTip, true);
+  document.addEventListener("pointerout", e => { if (e.pointerType === "mouse" && !e.relatedTarget) hideTip(); });
 
   let tt;
   function toast(m) { const el = $("#toast"); el.textContent = m; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2200); }
