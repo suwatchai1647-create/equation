@@ -88,5 +88,25 @@ window.MATERIALS = [
       { img: "materials/nets/preview/5.jpg?v=6", cap: "สร้างเองเป็นพีระมิดฐานแปดเหลี่ยม แล้วคลี่ออก" }
     ],
     added: "2026-12-30"
+  },
+  {
+    id: "balance",
+    title: "ตาชั่งสมการ ร้านค้าปริศนา",
+    desc: "แก้สมการเชิงเส้นตัวแปรเดียวด้วยตาชั่งร้านค้า ถุงปริศนาแทน x ตุ้มแทน 1 ลูกโป่งแทน −1 ทำเหมือนกันทั้งสองข้างตาชั่งก็ยังสมดุล เอาออก ใส่เพิ่ม แบ่งทั้งสองข้าง เห็นสมการเปลี่ยนตามทุกขั้นตอน ลองทำทีละข้างให้เห็นตาชั่งเอียง มีโจทย์ 3 ระดับ จำนวนลบ คำใบ้ ลองแทนค่า และสร้างโจทย์เองได้",
+    type: "tool",
+    topic: "algebra",
+    levels: ["p-high", "m-low"],
+    url: "materials/balance/",
+    cover: "materials/balance/cover.webp?v=1",
+    format: "เปิดบนเว็บ",
+    pages: "ใช้ได้ทุกอุปกรณ์",
+    preview: [
+      { img: "materials/balance/preview/1.jpg?v=1", cap: "โจทย์ 3x + 2 = 11 บนตาชั่งร้านค้า ถุงปริศนาแทน x" },
+      { img: "materials/balance/preview/2.jpg?v=1", cap: "ทำทีละข้างแล้วตาชั่งเอียง สมการจึงไม่เท่ากัน" },
+      { img: "materials/balance/preview/3.jpg?v=1", cap: "โจทย์มีจำนวนลบ ใช้ลูกโป่ง −1 ดึงจานขึ้น" },
+      { img: "materials/balance/preview/4.jpg?v=1", cap: "แก้สำเร็จ เปิดถุงเห็นค่า x พร้อมตรวจคำตอบ" },
+      { img: "materials/balance/preview/5.jpg?v=1", cap: "ครูสร้างโจทย์เองได้ ใส่ของทีละข้างจนตาชั่งสมดุล" }
+    ],
+    added: "2026-12-30"
   }
 ];

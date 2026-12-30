@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- สื่อโต้ตอบ ตาชั่งสมการ ร้านค้าปริศนา · คลังสื่อการสอน -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4e8">
+<title>ตาชั่งสมการ ร้านค้าปริศนา · คลังสื่อการสอน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff7aa8'/%3E%3Cpath d='M32 14v34M14 24h36M20 46h24' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M8 38l6-14 6 14ZM44 38l6-14 6 14Z' fill='%23fff3c4' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="bal.css?v=1">
+</head>
+<body>
+<div class="bgdots" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../../#media" aria-label="กลับคลังสื่อการสอน"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>คลังสื่อ</span></a>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 8h14M8 20h8"/><path d="M2.5 15 5 8.5 7.5 15ZM16.5 15 19 8.5 21.5 15Z"/></svg></div>
+  <h1><div>ตาชั่ง<span>สมการ</span></div><small>ร้านค้าปริศนา ทำเหมือนกันทั้งสองข้าง ตาชั่งก็ยังสมดุล</small></h1>
+  <button class="kb-btn" id="keysTop" aria-label="ปุ่มลัด" title="ปุ่มลัดคีย์บอร์ด"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M8 14h8"/></svg></button>
+</header>
+
+<main class="wrap">
+  <section class="shop" id="shop">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="sign" aria-hidden="true"><span>ร้านตาชั่งปริศนา</span></div>
+
+    <div class="eqbar">
+      <div class="eq" id="eq" aria-live="polite"></div>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="scale" id="scale">
+        <div class="pillar"></div>
+        <div class="base"><i></i></div>
+        <div class="beam" id="beam"><i class="cap l"></i><i class="cap r"></i></div>
+        <svg class="face" id="face" viewBox="-30 -30 60 60" aria-hidden="true">
+          <circle r="27" class="fc"/><circle cx="-9" cy="-4" r="3.6" class="ey"/><circle cx="9" cy="-4" r="3.6" class="ey"/>
+          <circle cx="-15" cy="5" r="4" class="ck"/><circle cx="15" cy="5" r="4" class="ck"/>
+          <path id="mouth" class="mo" d="M-7 6 Q0 13 7 6"/>
+        </svg>
+        <div class="pan" id="panL" data-s="L" aria-label="จานซ้าย">
+          <i class="hook"></i>
+          <svg class="strings" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M50 0 L4 100 M50 0 L96 100"/></svg>
+          <div class="balloons"></div>
+          <div class="items"></div>
+          <div class="bowl"><span>ซ้าย</span></div>
+        </div>
+        <div class="pan" id="panR" data-s="R" aria-label="จานขวา">
+          <i class="hook"></i>
+          <svg class="strings" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M50 0 L4 100 M50 0 L96 100"/></svg>
+          <div class="balloons"></div>
+          <div class="items"></div>
+          <div class="bowl"><span>ขวา</span></div>
+        </div>
+      </div>
+      <div class="win" id="win" hidden></div>
+    </div>
+
+    <div class="shelf" id="shelf">
+      <span class="shelf-t">ใส่ทั้งสองข้าง</span>
+      <button class="add" data-add="x" title="ใส่ถุงปริศนา x ทั้งสองข้าง ปุ่มลัด X"><b class="it bag"><i><span class="v">x</span></i></b><span>ถุง x</span></button>
+      <button class="add" data-add="one" title="ใส่ตุ้ม 1 ทั้งสองข้าง ปุ่มลัด 1"><b class="it one"><i>1</i></b><span>ตุ้ม 1</span></button>
+      <button class="add" data-add="neg" title="ใส่ลูกโป่ง −1 ทั้งสองข้าง ปุ่มลัด B"><b class="it neg"><i>−1</i></b><span>ลูกโป่ง −1</span></button>
+    </div>
+    <div class="sides" id="sides" hidden>
+      <div class="addbar" data-s="L"><span>ใส่ข้างซ้าย</span><button data-add="x" aria-label="ใส่ถุง x ข้างซ้าย"><b class="it bag"><i><span class="v">x</span></i></b></button><button data-add="one" aria-label="ใส่ตุ้ม 1 ข้างซ้าย"><b class="it one"><i>1</i></b></button><button data-add="neg" aria-label="ใส่ลูกโป่ง ข้างซ้าย"><b class="it neg"><i>−1</i></b></button></div>
+      <div class="addbar" data-s="R"><span>ใส่ข้างขวา</span><button data-add="x" aria-label="ใส่ถุง x ข้างขวา"><b class="it bag"><i><span class="v">x</span></i></b></button><button data-add="one" aria-label="ใส่ตุ้ม 1 ข้างขวา"><b class="it one"><i>1</i></b></button><button data-add="neg" aria-label="ใส่ลูกโป่ง ข้างขวา"><b class="it neg"><i>−1</i></b></button></div>
+    </div>
+    <p class="hint" id="hint">แตะของบนจานเพื่อเอาออก ระบบจะเอาออกทั้งสองข้างพร้อมกัน</p>
+  </section>
+
+  <aside class="panel">
+    <div class="tabs" id="tabs" role="tablist" aria-label="เลือกวิธีใช้">
+      <button role="tab" data-tab="solve" aria-selected="true">แก้สมการ</button>
+      <button role="tab" data-tab="build" aria-selected="false">สร้างโจทย์เอง</button>
+    </div>
+
+    <section class="tabp on" data-tab="solve">
+      <h3>ระดับโจทย์</h3>
+      <div class="seg" id="lvSeg" role="group" aria-label="ระดับ">
+        <button data-lv="1" aria-pressed="true">ง่าย<small>x + 3 = 8</small></button>
+        <button data-lv="2">ปานกลาง<small>3x + 2 = 11</small></button>
+        <button data-lv="3">ยาก<small>3x + 1 = x + 7</small></button>
+      </div>
+      <label class="sw"><input type="checkbox" id="negTg"><i></i><span>มีจำนวนลบ ใช้ลูกโป่ง −1</span></label>
+      <button class="btn main" id="newBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>ข้อใหม่</button>
+    </section>
+
+    <section class="tabp" data-tab="build">
+      <p class="note">ใส่ของลงจานซ้ายและขวาได้อิสระ เพื่อสร้างสมการเอง แล้วให้นักเรียนช่วยกันแก้</p>
+      <h3>น้ำหนักในถุงปริศนา</h3>
+      <div class="row">
+        <div class="stepper" id="xStep"><button data-d="-1" aria-label="ลด">−</button><b id="xVal">3</b><button data-d="1" aria-label="เพิ่ม">+</button></div>
+        <button class="chip" id="xEye" aria-pressed="false">แสดงในถุง</button>
+      </div>
+      <button class="btn" id="clearBtn"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>ล้างตาชั่ง</button>
+    </section>
+
+    <h3>เครื่องมือ</h3>
+    <label class="sw"><input type="checkbox" id="bothTg" checked><i></i><span>ทำเหมือนกันทั้งสองข้างพร้อมกัน</span></label>
+    <div class="divrow">
+      <div class="stepper sm" id="kStep"><button data-d="-1" aria-label="ลด">−</button><b id="kVal">2</b><button data-d="1" aria-label="เพิ่ม">+</button></div>
+      <button class="btn grow" id="divBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="18" r="1.6"/><path d="M5 12h14"/></svg>แบ่งทั้งสองข้าง</button>
+    </div>
+    <div class="row-btns">
+      <button class="btn" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>คำใบ้</button>
+      <button class="btn" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>ย้อนกลับ</button>
+      <button class="btn" id="resetBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>เริ่มใหม่</button>
+    </div>
+
+    <h3>ลองแทนค่า x</h3>
+    <div class="try">
+      <div class="stepper sm" id="gStep"><button data-d="-1" aria-label="ลด">−</button><b id="gVal">1</b><button data-d="1" aria-label="เพิ่ม">+</button></div>
+      <div class="tryout" id="tryOut"></div>
+    </div>
+
+    <h3>ขั้นตอนที่ทำ</h3>
+    <ol class="steps" id="steps"></ol>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../keys.js?v=3"></script>
+<script src="bal.js?v=1"></script>
+</body>
+</html>
