@@ -39,7 +39,7 @@
     if (s.seg) objs.push({ t: "seg", p: idx });
     return { pts, objs };
   }
-  const DEF = { mode: "tr", tool: "move", tr: { a: -7, b: 2 }, rot: { cx: 0, cy: 0, ang: 90, dir: 1 },
+  const DEF = { mode: "tr", tool: "move", tr: { a: 5, b: 2 }, rot: { cx: 0, cy: 0, ang: 90, dir: 1 },
     ref: { kind: "y", k: -1, px: 0, py: 0 }, dil: { cx: 0, cy: 0, p: 2, q: 1 }, coord: true, guide: true, img: true, grid: true, axes: true,
     names: { ctr: "O", rpt: "O", dctr: "O", ang: "", line: "" } };
   const saved = store.get("kp-tf-v3", {});
@@ -486,7 +486,9 @@
   function ruleText() {
     if (S.mode === "tr") {
       const { a, b } = S.tr;
-      return `เลื่อนขนานด้วยเวกเตอร์ <b>[${num(a)}, ${num(b)}]</b><br>ไป${a >= 0 ? "ทางขวา" : "ทางซ้าย"} ${num(Math.abs(a))} หน่วย และ${b >= 0 ? "ขึ้น" : "ลง"} ${num(Math.abs(b))} หน่วย<br><b>(x, y) → (${signed("x", a)}, ${signed("y", b)})</b>`;
+      const hz = a ? `ไป${a > 0 ? "ทางขวา" : "ทางซ้าย"} ${num(Math.abs(a))} หน่วย` : "", vt = b ? `${b > 0 ? "ขึ้น" : "ลง"} ${num(Math.abs(b))} หน่วย` : "";
+      const say = hz && vt ? `${hz} และ${vt}` : hz || (vt ? "เลื่อน" + vt : "ไม่เลื่อน รูปอยู่ที่เดิม");
+      return `เลื่อนขนานด้วยเวกเตอร์ <b>[${num(a)}, ${num(b)}]</b><br>${say}<br><b>(x, y) → (${signed("x", a)}, ${signed("y", b)})</b>`;
     }
     if (S.mode === "rot") {
       const { cx, cy, ang, dir } = S.rot, eff = ((ang * dir) % 360 + 360) % 360, an = S.names.ang;
@@ -513,6 +515,8 @@
     $("#coords").innerHTML = S.fig.pts.length ? S.fig.pts.map((p, i) => `<div class="cp"><span class="a">${htmlName(p.n)} ${pair([p.x, p.y])}</span><span class="b">${S.img ? `${htmlName(p.n, true)} ${pair(done[i])}` : `<span class="q">${htmlName(p.n, true)} (?, ?)</span>`}</span></div>`).join("")
       : `<div class="cp"><span class="q">กระดานยังว่าง เลือกเครื่องมือด้านบนกระดานเพื่อสร้างจุด เส้น หรือรูป</span></div>`;
     $$(".stepper").forEach(st => { const [g, k] = st.dataset.k.split("."); $("b", st).textContent = num(S[g][k]); });
+    $$("#dirPad button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.dx === Math.sign(S.tr.a) && +b.dataset.dy === Math.sign(S.tr.b)));
+    $("#dirV").innerHTML = `[${num(S.tr.a)},<br>${num(S.tr.b)}]`;
     $("#angRange").value = S.rot.ang; $("#angTxt").textContent = S.rot.ang + "°";
     $$("#angChips .chip").forEach(c => c.setAttribute("aria-pressed", +c.dataset.a === S.rot.ang));
     $$("#kChips .chip").forEach(c => c.setAttribute("aria-pressed", +c.dataset.p * S.dil.q === +c.dataset.q * S.dil.p));
@@ -538,6 +542,13 @@
     if (st.dataset.k === "dil.p" && v === 0) v += +b.dataset.d;
     S[g][k] = Math.max(lo, Math.min(hi, v)); tAnim = 1; upd();
   }));
+  // ทิศทาง 8 ทิศ ใช้ระยะเท่าเดิม
+  const DIRS = [[-1, 1, "ซ้ายขึ้น"], [0, 1, "ขึ้น"], [1, 1, "ขวาขึ้น"], [-1, 0, "ซ้าย"], null, [1, 0, "ขวา"], [-1, -1, "ซ้ายลง"], [0, -1, "ลง"], [1, -1, "ขวาลง"]];
+  $("#dirPad").innerHTML = DIRS.map(d => d ? `<button data-dx="${d[0]}" data-dy="${d[1]}" title="ไป${d[2]}" aria-label="ไป${d[2]}"><svg viewBox="0 0 24 24" style="transform:rotate(${-Math.atan2(d[1], d[0]) * 180 / Math.PI}deg)"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>` : `<span class="dv" id="dirV"></span>`).join("");
+  $$("#dirPad button").forEach(b => b.onclick = () => {
+    const dx = +b.dataset.dx, dy = +b.dataset.dy, n = Math.max(1, Math.round(Math.max(Math.abs(S.tr.a), Math.abs(S.tr.b))));
+    S.tr.a = dx * n; S.tr.b = dy * n; tAnim = 1; upd();
+  });
   $("#rotOrigin").onclick = () => { S.rot.cx = 0; S.rot.cy = 0; upd(); };
   $("#dilOrigin").onclick = () => { S.dil.cx = 0; S.dil.cy = 0; upd(); };
   [30, 45, 60, 90, 180, 270].forEach(a => $("#angChips").insertAdjacentHTML("beforeend", `<button class="chip" data-a="${a}"><span class="math">${a}°</span></button>`));

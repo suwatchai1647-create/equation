@@ -226,3 +226,11 @@ svg{display:block}
 @media (max-width:560px){.toggles.view .tg{height:30px;padding:0 9px 0 8px;font-size:12.5px;gap:4px}.toggles.view .tg::before{width:7px;height:7px}}
 .toggles.view .tg[aria-pressed=true]{color:#fff;background:linear-gradient(120deg,#9b6bff,#7c5cff);text-decoration:none}
 @media (max-width:560px){.toggles.view{left:6px;bottom:6px;padding:3px;gap:2px;max-width:calc(100% - 12px)}.toggles.view .tg{height:28px;padding:0 8px;font-size:12px}.toggles.view .tg::before{display:none}}
+
+/* แผงเลือกทิศทางการเลื่อนขนาน */
+.dirpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,44px);gap:6px;margin:2px 0 6px}
+.dirpad button{border:1px solid #fff;border-radius:14px;background:rgba(255,255,255,.7);color:var(--ink);display:grid;place-items:center;transition:transform .3s var(--spring),background .25s}
+.dirpad button:hover{transform:scale(1.07);background:#fff}
+.dirpad button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dirpad button[aria-pressed=true]{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 6px 16px rgba(255,94,138,.3)}
+.dirpad .dv{border-radius:14px;background:rgba(124,92,255,.1);display:grid;place-items:center;font:600 13px/1.1 tfn,sans-serif;color:var(--violet);text-align:center}

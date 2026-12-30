@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffe9e1">
 <title>การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน ย่อขยาย · คลังสื่อการสอน</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe3d6'/%3E%3Cpath d='M10 50 26 18 34 50Z' fill='%23ff7a59'/%3E%3Cpath d='M54 50 38 18 30 50Z' fill='%237c5cff' opacity='.85'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="tf.css?v=5">
+<link rel="stylesheet" href="tf.css?v=6">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="sb s1"></span><span class="sb s2"></span><span class="sb s3"></span><div id="floaters"></div></div>
@@ -28,10 +28,12 @@
     </div>
 
     <section class="opts" data-for="tr">
+      <h3>ทิศทางการเลื่อน</h3>
+      <div class="dirpad" id="dirPad" role="group" aria-label="เลือกทิศทาง"></div>
       <h3>เวกเตอร์การเลื่อน</h3>
       <div class="row"><span class="lab">แนวนอน</span><div class="stepper" data-k="tr.a"><button data-d="-1" aria-label="ลด">−</button><b></b><button data-d="1" aria-label="เพิ่ม">+</button></div></div>
       <div class="row"><span class="lab">แนวตั้ง</span><div class="stepper" data-k="tr.b"><button data-d="-1" aria-label="ลด">−</button><b></b><button data-d="1" aria-label="เพิ่ม">+</button></div></div>
-      <p class="tip">ลากจุดของภาพที่ได้บนกระดาน เพื่อเปลี่ยนเวกเตอร์ได้เลย</p>
+      <p class="tip">แนวนอน บวกคือไปทางขวา ลบคือไปทางซ้าย แนวตั้ง บวกคือขึ้น ลบคือลง หรือลากจุดของภาพที่ได้บนกระดานก็ได้</p>
     </section>
 
     <section class="opts" data-for="rot">
@@ -105,6 +107,6 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="tf.js?v=7"></script>
+<script src="tf.js?v=8"></script>
 </body>
 </html>
