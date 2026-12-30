@@ -1,3 +1,9 @@
+/* ป้าย ใหม่ แสดง 7 วันนับจากวันที่เพิ่ม (ช่อง added รูปแบบ ปปปป-ดด-วว ตามเวลาประเทศไทย) */
+function isFresh(x) {
+  if (!x || !x.added) return false;
+  const t = Date.parse(x.added + "T00:00:00+07:00");
+  return !isNaN(t) && Date.now() < t + 7 * 864e5;
+}
 /* คลังสื่อเกมคณิต — การทำงานของหน้าเว็บ */
 (() => {
   "use strict";
@@ -393,7 +399,7 @@
       : `<span class="art">${esc(g.icon || "")}</span>`;
     return `<a class="card glass" href="${esc(g.url || g.id + "/")}" data-id="${esc(g.id)}" style="--i:${i}">
       <div class="thumb" style="--c1:${esc(c1)};--c2:${esc(c2)}">
-        ${g.isNew ? '<span class="new-tag">ใหม่</span>' : ""}
+        ${isFresh(g) ? '<span class="new-tag">ใหม่</span>' : ""}
         <button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav}" aria-label="เกมโปรด"><svg><use href="#i-heart"/></svg></button>
         ${art}
         ${g.preview && g.preview.length ? `<button class="pv-btn" type="button" data-preview="${esc(g.id)}" aria-label="ดูตัวอย่างในเกม"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>ตัวอย่าง</button>` : ""}
@@ -576,7 +582,7 @@
     const newTab = ext || /\.(pdf|pptx?|docx?|xlsx?|jpe?g|png|webp|mp4)(\?.*)?$/i.test(m.url || "");
     return `<a class="card glass m-card" href="${esc(m.url || "#media")}"${newTab ? ' target="_blank" rel="noopener"' : ""} data-id="${esc(m.id)}" style="--i:${i}">
       <div class="thumb" style="--c1:${esc(c1)};--c2:${esc(c2)}">
-        ${m.isNew ? '<span class="new-tag">ใหม่</span>' : ""}
+        ${isFresh(m) ? '<span class="new-tag">ใหม่</span>' : ""}
         <button class="fav" type="button" data-mfav="${esc(m.id)}" aria-pressed="${mFavs.has(m.id)}" aria-label="สื่อโปรด"><svg><use href="#i-heart"/></svg></button>
         ${art}
         <span class="type-tag">${esc(t.label)}</span>
