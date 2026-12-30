@@ -294,7 +294,19 @@ const spin = new THREE.Group(), body = new THREE.Group(); spin.add(body); scene.
 const HOME = { yaw: -.62, pitch: .42 }, PMIN = -1.53, PMAX = 1.53, _e = new THREE.Euler();
 let yaw = HOME.yaw, pitch = HOME.pitch, want = null;
 function applyView() { _e.set(pitch, yaw, 0, "XYZ"); spin.quaternion.setFromEuler(_e); }
-function aim(p, y = yaw) { const d = Math.atan2(Math.sin(y - yaw), Math.cos(y - yaw)); want = { yaw: yaw + d, pitch: p }; }
+function aim(p, y = yaw, slow = false) { const d = Math.atan2(Math.sin(y - yaw), Math.cos(y - yaw)); want = { yaw: yaw + d, pitch: p, slow }; }
+const END_PITCH = 1.0;
+let camOn = store.get("kp-nets-cam") !== "0", camFollow = true;
+// มุมสวยของรูปคลี่ หมุนให้แนวยาวของรูปคลี่ขนานกับจอ แล้วเอียงเล็กน้อยให้เห็นมิติ
+function niceYaw() {
+  if (!S) return yaw;
+  const P = placed(S, 1, false).flat();
+  const mx = P.reduce((a, p) => a + p[0], 0) / P.length, mz = P.reduce((a, p) => a + p[2], 0) / P.length;
+  let cxx = 0, czz = 0, cxz = 0; P.forEach(p => { const x = p[0] - mx, z = p[2] - mz; cxx += x * x; czz += z * z; cxz += x * z; });
+  const phi = .5 * Math.atan2(2 * cxz, cxx - czz);
+  const cands = [phi, phi + Math.PI].map(v => v - .22);
+  return cands.reduce((b, v) => Math.abs(Math.atan2(Math.sin(v - yaw), Math.cos(v - yaw))) < Math.abs(Math.atan2(Math.sin(b - yaw), Math.cos(b - yaw))) ? v : b);
+}
 applyView();
 
 // ลายกระดาษ ใช้ซ้ำทุกหน้า
@@ -404,12 +416,16 @@ function frame(now) {
   if (st.run && S) {
     const dur = (seq ? Math.max(2.2, S.steps * (S.curved ? 1.6 : .85)) : 2.6) / speed;
     st.t = Math.max(0, Math.min(1, st.t + st.dir * dt / dur));
+    if (camOn && camFollow && !dragging && !auto) {   // กล้องเคลื่อนตามการคลี่ ช้าและนุ่ม ไม่ให้เวียนหัว
+      const e = smooth(st.t), tp = HOME.pitch + (END_PITCH - HOME.pitch) * e, a = 1 - Math.pow(.12, dt);
+      pitch += (tp - pitch) * a; yaw += st.dir * dt * .45 / dur; want = null; applyView();
+    }
     if (st.t <= 0 || st.t >= 1) { st.run = false; st.paused = false; onEnd(); }
     pose(); syncCtrl();
   }
   if (!dragging && (Math.abs(vel.x) > 1e-4 || Math.abs(vel.y) > 1e-4)) { turn(vel.x, vel.y); vel.multiplyScalar(Math.pow(.003, dt)); }
   if (auto && !dragging) turnWorldY(dt * .55);
-  if (want) { const a = 1 - Math.pow(.004, dt); yaw += (want.yaw - yaw) * a; pitch += (want.pitch - pitch) * a; if (Math.abs(want.yaw - yaw) + Math.abs(want.pitch - pitch) < .002) { yaw = want.yaw; pitch = want.pitch; want = null; } applyView(); }
+  if (want) { const a = 1 - Math.pow(want.slow ? .09 : .004, dt); yaw += (want.yaw - yaw) * a; pitch += (want.pitch - pitch) * a; if (Math.abs(want.yaw - yaw) + Math.abs(want.pitch - pitch) < .002) { yaw = want.yaw; pitch = want.pitch; want = null; } applyView(); }
   // ให้รูปอยู่กลางจอเสมอ และถอยกล้องตามขนาดของรูปคลี่
   const k = 1 - Math.pow(.002, dt);
   ctr.lerp(sph.center, k); rad += (sph.radius - rad) * k;
@@ -447,7 +463,7 @@ cv.addEventListener("pointerdown", e => {
   cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   $("#hint").classList.add("off");
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; dragging = false; return; }
-  dragging = true; vel.set(0, 0); lastP = [e.clientX, e.clientY]; lastT = performance.now(); want = null;
+  dragging = true; camFollow = false; vel.set(0, 0); lastP = [e.clientX, e.clientY]; lastT = performance.now(); want = null;
 });
 cv.addEventListener("pointermove", e => {
   if (!ptrs.has(e.pointerId)) return;
@@ -491,7 +507,7 @@ function syncCtrl() {
   const pr = $("#prog"); if (document.activeElement !== pr || st.run) pr.value = Math.round(t * 1000); pr.style.setProperty("--p", (pr.value / 10) + "%");
   $("#progTxt").textContent = `คลี่แล้ว ${Math.round(t * 100)}%`;
 }
-function go(dir) { st.dir = dir; st.run = true; st.paused = false; syncCtrl(); }
+function go(dir) { st.dir = dir; st.run = true; st.paused = false; camFollow = true; syncCtrl(); }
 $("#play").onclick = () => {
   if (st.run) { st.run = false; st.paused = true; syncCtrl(); return; }
   if (st.paused && st.t > 0 && st.t < 1) { go(st.dir); return; }
@@ -517,6 +533,9 @@ $("#vFlat").onclick = () => { // มองจากด้านบน
   aim(PMAX);   // มองลงจากด้านบน เห็นรูปคลี่เต็มแผ่น
   if (st.t < .99 && !st.run && !designMode()) toast("คลี่ให้สุดก่อน จะเห็นรูปคลี่เต็มแผ่น");
 };
+function setCam(v) { camOn = v; store.set("kp-nets-cam", v ? "1" : "0"); $("#vCam").setAttribute("aria-pressed", v); toast(v ? "กล้องเคลื่อนตามการคลี่" : "ปิดกล้องเคลื่อนตาม"); }
+$("#vCam").setAttribute("aria-pressed", camOn);
+$("#vCam").onclick = () => setCam(!camOn);
 $("#vIn").onclick = () => { zoom = Math.min(4, zoom * 1.25); };
 $("#vOut").onclick = () => { zoom = Math.max(.4, zoom / 1.25); };
 $("#keysTop").onclick = () => window.KPKeys && KPKeys.open();
@@ -601,8 +620,11 @@ function renderInfo() {
 }
 function onEnd() {
   if (S && S.flatRef && st.t <= 0) checkDesign();
-  if (S && !S.flatRef && st.t >= 1 && !dragging) aim(1.0);   // คลี่สุดแล้ว ก้มมองลงให้เห็นรูปคลี่ทั้งแผ่น ฐานยังอยู่ด้านล่าง
-  if (S && !S.flatRef && st.t <= 0 && !dragging) aim(HOME.pitch);
+  // จบแล้ว กล้องค่อย ๆ เข้าสู่มุมสวย คลี่สุดก้มมองรูปคลี่ทั้งแผ่น พับสุดกลับมุมสามในสี่ของรูปทรง
+  if (S && camOn && !dragging && !auto) {
+    if (st.t >= 1) aim(END_PITCH, niceYaw(), true);
+    else if (st.t <= 0) aim(HOME.pitch, HOME.yaw, true);
+  }
   syncCtrl();
 }
 
@@ -744,7 +766,7 @@ $("#dBad").onclick = () => { cells.clear(); BAD[bi++ % BAD.length].forEach(k => 
 const K = window.KPKeys;
 if (K) K.init([
   ["การคลี่", [["Space", "คลี่ หยุด หรือคลี่ต่อ"], ["B", "พับกลับ"], ["S", "สลับคลี่ทีละหน้ากับพร้อมกัน"], ["N", "รูปคลี่แบบอื่น"], ["L", "สลับป้าย A B C ก ข ค หรือซ่อน"], ["?", "เปิดหน้าปุ่มลัดนี้"]]],
-  ["มุมมอง", [["← ↑ → ↓", "หมุนรูป"], ["A", "หมุนอัตโนมัติ"], ["T", "มองจากด้านบน"], ["0", "มุมเริ่มต้น"], ["+ / −", "ซูมเข้า ซูมออก"]]]
+  ["มุมมอง", [["← ↑ → ↓", "หมุนรูป"], ["A", "หมุนอัตโนมัติ"], ["C", "เปิดปิดกล้องเคลื่อนตาม"], ["T", "มองจากด้านบน"], ["0", "มุมเริ่มต้น"], ["+ / −", "ซูมเข้า ซูมออก"]]]
 ]);
 addEventListener("keydown", e => {
   if (K && (K.isOpen() || K.typing())) return;
@@ -754,6 +776,7 @@ addEventListener("keydown", e => {
   else if (c === "KeyB") $("#foldBtn").click();
   else if (c === "KeyS") $("#seqTg").click();
   else if (c === "KeyN") $("#otherNet").click();
+  else if (c === "KeyC") setCam(!camOn);
   else if (c === "KeyL") setLbl({ en: "th", th: "off", off: "en" }[lbl]);
   else if (c === "KeyA") $("#vAuto").click();
   else if (c === "KeyT") $("#vFlat").click();
