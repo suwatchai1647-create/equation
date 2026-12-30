@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- สื่อโต้ตอบ การคลี่รูปเรขาคณิตสามมิติ · คลังสื่อการสอน -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf1df">
+<title>การคลี่รูปเรขาคณิตสามมิติ · คลังสื่อการสอน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fbf1df'/%3E%3Cpath d='M24 8h16v16h16v16H40v16H24V40H8V24h16Z' fill='%23ffc53d' stroke='%232b2a3a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="nets.css?v=1">
+</head>
+<body>
+<div class="paper" aria-hidden="true"><i class="tape t1"></i><i class="tape t2"></i><i class="tape t3"></i></div>
+
+<header class="top card">
+  <a class="back" href="../../#media" aria-label="กลับคลังสื่อการสอน"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>คลังสื่อ</span></a>
+  <h1>การคลี่<span>รูปเรขาคณิตสามมิติ</span><small>คลี่ พับ และหมุนดูได้รอบทิศ</small></h1>
+  <button class="kb-btn" id="keysTop" aria-label="ปุ่มลัด" title="ปุ่มลัดคีย์บอร์ด"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M8 14h8"/></svg></button>
+</header>
+
+<main class="wrap">
+  <aside class="panel card">
+    <div class="tabs" id="tabs" role="tablist" aria-label="เลือกวิธีใช้">
+      <button role="tab" data-tab="preset" aria-selected="true">รูปสำเร็จ</button>
+      <button role="tab" data-tab="build" aria-selected="false">สร้างเอง</button>
+      <button role="tab" data-tab="design" aria-selected="false">ออกแบบรูปคลี่</button>
+    </div>
+
+    <section class="tabp on" data-tab="preset">
+      <div id="presets"></div>
+    </section>
+
+    <section class="tabp" data-tab="build">
+      <h3>ชนิดของรูป</h3>
+      <div class="chips" id="famChips"></div>
+      <div id="params"></div>
+      <button class="btn big" id="buildBtn"><svg viewBox="0 0 24 24"><path d="M12 3 21 8v8l-9 5-9-5V8Z M12 13 21 8M12 13 3 8M12 13v8"/></svg>สร้างรูปนี้</button>
+      <p class="tip" id="buildTip"></p>
+    </section>
+
+    <section class="tabp" data-tab="design">
+      <h3>ออกแบบรูปคลี่ของลูกบาศก์</h3>
+      <p class="tip">แตะช่องเพื่อวางสี่เหลี่ยมจัตุรัส 6 รูปให้ต่อกันด้วยด้าน แล้วกดลองพับ ดูว่าพับเป็นลูกบาศก์ได้หรือไม่</p>
+      <div class="dgrid" id="dgrid" role="grid" aria-label="ตารางออกแบบรูปคลี่"></div>
+      <div class="dcount" id="dcount"></div>
+      <div class="row-btns">
+        <button class="btn big" id="dFold"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10M4 10h16"/></svg>ลองพับ</button>
+        <button class="btn" id="dClear">ล้าง</button>
+      </div>
+      <div class="row-btns">
+        <button class="btn soft" id="dGood">ตัวอย่างที่พับได้</button>
+        <button class="btn soft" id="dBad">ตัวอย่างที่พับไม่ได้</button>
+      </div>
+      <div class="dmsg" id="dmsg" role="status" aria-live="polite"></div>
+    </section>
+  </aside>
+
+  <section class="stage card">
+    <div class="view" id="view">
+      <canvas id="cv" aria-label="รูปเรขาคณิตสามมิติ ลากเพื่อหมุนดูรอบทิศ"></canvas>
+      <div class="name-chip" id="nameChip"></div>
+      <div class="vtools" role="toolbar" aria-label="มุมมอง">
+        <button id="vAuto" aria-pressed="false" title="หมุนอัตโนมัติ ปุ่มลัด A" aria-label="หมุนอัตโนมัติ"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
+        <button id="vFlat" title="มองตรงจากด้านนอก ปุ่มลัด T" aria-label="มองตรง"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="vHome" title="มุมเริ่มต้น ปุ่มลัด 0" aria-label="มุมเริ่มต้น"><svg viewBox="0 0 24 24"><path d="M12 3 21 8v8l-9 5-9-5V8Z M12 13 21 8M12 13 3 8M12 13v8"/></svg></button>
+        <button id="vIn" title="ซูมเข้า ปุ่มลัด +" aria-label="ซูมเข้า"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6M11 8v6"/></svg></button>
+        <button id="vOut" title="ซูมออก ปุ่มลัด −" aria-label="ซูมออก"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/></svg></button>
+      </div>
+      <p class="hint" id="hint">ลากเพื่อหมุนดูรอบทิศ · หมุนล้อเมาส์หรือบีบนิ้วเพื่อซูม</p>
+      <div class="nogl" id="nogl" hidden>เบราว์เซอร์นี้แสดงภาพสามมิติไม่ได้ ลองเปิดด้วย Chrome Safari หรือ Edge รุ่นใหม่</div>
+    </div>
+    <div class="ctrl">
+      <button class="play" id="play"><svg viewBox="0 0 24 24" id="playIco"></svg><span id="playTxt">คลี่</span></button>
+      <button class="btn" id="foldBtn"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg><span>พับกลับ</span></button>
+      <label class="prog"><span id="progTxt">คลี่แล้ว 0%</span><input type="range" id="prog" min="0" max="1000" value="0" aria-label="ความคืบหน้าการคลี่"></label>
+      <div class="seg" id="speed" role="group" aria-label="ความเร็ว"><button data-s="0.5">ช้า</button><button data-s="1" aria-pressed="true">ปกติ</button><button data-s="2">เร็ว</button></div>
+      <button class="tg" id="seqTg" aria-pressed="true" title="คลี่ทีละหน้า หรือคลี่ทุกหน้าพร้อมกัน">ทีละหน้า</button>
+    </div>
+  </section>
+
+  <aside class="info card">
+    <h2 id="iName"></h2>
+    <div class="stats" id="iStats"></div>
+    <div class="faces" id="iFaces"></div>
+    <p class="fact" id="iFact"></p>
+    <div class="euler" id="iEuler"></div>
+    <h3>สีของหน้า</h3>
+    <div class="seg wide" id="colSeg" role="group" aria-label="สีของหน้า"><button data-c="multi" aria-pressed="true">หลากสี</button><button data-c="pair">ตรงข้ามสีเดียวกัน</button><button data-c="one">สีเดียว</button></div>
+    <div class="row-btns">
+      <button class="tg" id="numTg" aria-pressed="false">หมายเลขหน้า</button>
+      <button class="btn soft" id="otherNet"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4ZM14 14h6v6h-6ZM10 7h7v7"/><path d="m15 11 2 3 2-3"/></svg>รูปคลี่แบบอื่น</button>
+    </div>
+    <p class="tip" id="netCount"></p>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../keys.js?v=3"></script>
+<script type="module" src="nets.js?v=1"></script>
+</body>
+</html>
