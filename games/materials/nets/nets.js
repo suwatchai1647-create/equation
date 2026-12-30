@@ -525,6 +525,10 @@ $$("#lblSeg button").forEach(b => b.onclick = () => setLbl(b.dataset.l));
 $$("#lblSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.l === lbl));
 function setTone(v) { tone = v; PAL = TONES[v]; store.set("kp-nets-tone", v); $$("#toneSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.t === v)); buildScene(); renderInfo(); if (S && S.flatRef) designSync(false); }
 $$("#toneSeg button").forEach(b => b.onclick = () => setTone(b.dataset.t));
+let bg = ["grid", "dot", "none"].includes(store.get("kp-nets-bg")) ? store.get("kp-nets-bg") : "grid";
+function setBg(v) { bg = v; store.set("kp-nets-bg", v); ["grid", "dot", "none"].forEach(k => view.classList.toggle("bg-" + k, k === v)); $$("#bgSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.b === v)); }
+$$("#bgSeg button").forEach(b => b.onclick = () => setBg(b.dataset.b));
+setBg(bg);
 $$("#toneSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.t === tone));
 $("#vAuto").onclick = () => { auto = !auto; $("#vAuto").setAttribute("aria-pressed", auto); };
 $("#vHome").onclick = () => { aim(HOME.pitch, HOME.yaw); zoom = 1; vel.set(0, 0); };
@@ -766,7 +770,7 @@ $("#dBad").onclick = () => { cells.clear(); BAD[bi++ % BAD.length].forEach(k => 
 const K = window.KPKeys;
 if (K) K.init([
   ["การคลี่", [["Space", "คลี่ หยุด หรือคลี่ต่อ"], ["B", "พับกลับ"], ["S", "สลับคลี่ทีละหน้ากับพร้อมกัน"], ["N", "รูปคลี่แบบอื่น"], ["L", "สลับป้าย A B C ก ข ค หรือซ่อน"], ["?", "เปิดหน้าปุ่มลัดนี้"]]],
-  ["มุมมอง", [["← ↑ → ↓", "หมุนรูป"], ["A", "หมุนอัตโนมัติ"], ["C", "เปิดปิดกล้องเคลื่อนตาม"], ["T", "มองจากด้านบน"], ["0", "มุมเริ่มต้น"], ["+ / −", "ซูมเข้า ซูมออก"]]]
+  ["มุมมอง", [["← ↑ → ↓", "หมุนรูป"], ["A", "หมุนอัตโนมัติ"], ["G", "สลับพื้นหลัง ตาราง จุด หรือเรียบ"], ["C", "เปิดปิดกล้องเคลื่อนตาม"], ["T", "มองจากด้านบน"], ["0", "มุมเริ่มต้น"], ["+ / −", "ซูมเข้า ซูมออก"]]]
 ]);
 addEventListener("keydown", e => {
   if (K && (K.isOpen() || K.typing())) return;
@@ -776,6 +780,7 @@ addEventListener("keydown", e => {
   else if (c === "KeyB") $("#foldBtn").click();
   else if (c === "KeyS") $("#seqTg").click();
   else if (c === "KeyN") $("#otherNet").click();
+  else if (c === "KeyG") setBg({ grid: "dot", dot: "none", none: "grid" }[bg]);
   else if (c === "KeyC") setCam(!camOn);
   else if (c === "KeyL") setLbl({ en: "th", th: "off", off: "en" }[lbl]);
   else if (c === "KeyA") $("#vAuto").click();

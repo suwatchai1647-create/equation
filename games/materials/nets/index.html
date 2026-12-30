@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f4f3fa">
 <title>การคลี่รูปเรขาคณิตสามมิติ · คลังสื่อการสอน</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b4fe0'/%3E%3Cpath d='M24 8h16v16h16v16H40v16H24V40H8V24h16Z' fill='%23eeecfd' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="nets.css?v=5">
+<link rel="stylesheet" href="nets.css?v=6">
 </head>
 <body>
 <div class="paper" aria-hidden="true"><i class="tape t1"></i><i class="tape t2"></i><i class="tape t3"></i></div>
@@ -57,7 +57,7 @@
   </aside>
 
   <section class="stage card">
-    <div class="view" id="view">
+    <div class="view bg-grid" id="view">
       <canvas id="cv" aria-label="รูปเรขาคณิตสามมิติ ลากเพื่อหมุนดูรอบทิศ"></canvas>
       <div class="name-chip" id="nameChip"></div>
       <svg class="axes" id="axes" viewBox="-50 -50 100 100" aria-label="แกน X Y Z"></svg>
@@ -92,6 +92,8 @@
     <div class="seg wide gap" id="colSeg" role="group" aria-label="การลงสี"><button data-c="multi" aria-pressed="true">หลากสี</button><button data-c="pair">คู่ตรงข้าม</button><button data-c="one">สีเดียว</button></div>
     <h3>ป้ายบนหน้า</h3>
     <div class="seg wide" id="lblSeg" role="group" aria-label="ป้ายบนหน้า"><button data-l="en" aria-pressed="true">A B C</button><button data-l="th">ก ข ค</button><button data-l="off">ซ่อน</button></div>
+    <h3>พื้นหลัง</h3>
+    <div class="seg wide" id="bgSeg" role="group" aria-label="พื้นหลัง"><button data-b="grid" aria-pressed="true">ตาราง</button><button data-b="dot">จุด</button><button data-b="none">เรียบ</button></div>
     <div class="row-btns col">
       <button class="btn soft" id="otherNet"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4ZM14 14h6v6h-6ZM10 7h7v7"/><path d="m15 11 2 3 2-3"/></svg>รูปคลี่แบบอื่น</button>
     </div>
@@ -100,6 +102,6 @@
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../keys.js?v=3"></script>
-<script type="module" src="nets.js?v=6"></script>
+<script type="module" src="nets.js?v=7"></script>
 </body>
 </html>
