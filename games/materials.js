@@ -97,15 +97,15 @@ window.MATERIALS = [
     topic: "algebra",
     levels: ["p-high", "m-low"],
     url: "materials/balance/",
-    cover: "materials/balance/cover.webp?v=2",
+    cover: "materials/balance/cover.webp?v=3",
     format: "เปิดบนเว็บ",
     pages: "ใช้ได้ทุกอุปกรณ์",
     preview: [
-      { img: "materials/balance/preview/1.jpg?v=2", cap: "ร้านผลไม้ แตงโมแทน x แอปเปิลหนัก 1 พิมพ์สมการเองทางขวา" },
-      { img: "materials/balance/preview/2.jpg?v=2", cap: "ร้านขนม โจทย์มีจำนวนลบ ลูกโป่ง −1 ดึงจานขึ้น" },
-      { img: "materials/balance/preview/3.jpg?v=2", cap: "ทำทีละข้างแล้วตาชั่งเอียง พ่อค้าแมวเตือนให้ทำเหมือนกันอีกข้าง" },
-      { img: "materials/balance/preview/4.jpg?v=2", cap: "แก้สำเร็จได้ 3 ดาว เปิดดูน้ำหนักพร้อมตรวจคำตอบ" },
-      { img: "materials/balance/preview/5.jpg?v=2", cap: "ร้านเสื้อผ้า กดคำใบ้แล้วพ่อค้าแมวบอกขั้นตอนต่อไป" }
+      { img: "materials/balance/preview/1.jpg?v=3", cap: "ร้านผลไม้ แตงโมแทน x แอปเปิลหนัก 1 พิมพ์สมการเองทางขวา" },
+      { img: "materials/balance/preview/2.jpg?v=3", cap: "ร้านขนม โจทย์มีจำนวนลบ ลูกโป่ง −1 ดึงจานขึ้น" },
+      { img: "materials/balance/preview/3.jpg?v=3", cap: "ทำทีละข้างแล้วตาชั่งเอียง พ่อค้าแมวเตือนให้ทำเหมือนกันอีกข้าง" },
+      { img: "materials/balance/preview/4.jpg?v=3", cap: "แก้สำเร็จได้ 3 ดาว เปิดดูน้ำหนักพร้อมตรวจคำตอบ" },
+      { img: "materials/balance/preview/5.jpg?v=3", cap: "ร้านเสื้อผ้า กดคำใบ้แล้วพ่อค้าแมวบอกขั้นตอนต่อไป" }
     ],
     added: "2026-12-30"
   }

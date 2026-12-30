@@ -1,7 +1,11 @@
-@font-face{font-family:"bb";src:url(../../../fonts/prompt-thai-400-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F;font-display:swap}
-@font-face{font-family:"bb";src:url(../../../fonts/prompt-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"bh";src:url(../../../fonts/mitr-thai-400-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F;font-display:swap}
-@font-face{font-family:"bh";src:url(../../../fonts/mitr-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"bb";src:url(../nets/fonts/plex-thai-400.woff2) format("woff2");font-weight:400;unicode-range:U+0E00-0E7F;font-display:swap}
+@font-face{font-family:"bb";src:url(../nets/fonts/plex-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"bb";src:url(../nets/fonts/plex-thai-500.woff2) format("woff2");font-weight:500;unicode-range:U+0E00-0E7F;font-display:swap}
+@font-face{font-family:"bb";src:url(../nets/fonts/plex-latin-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"bb";src:url(../nets/fonts/plex-thai-600.woff2) format("woff2");font-weight:600 800;unicode-range:U+0E00-0E7F;font-display:swap}
+@font-face{font-family:"bb";src:url(../nets/fonts/plex-latin-600.woff2) format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:"bh";src:url(../nets/fonts/plex-thai-600.woff2) format("woff2");unicode-range:U+0E00-0E7F;font-display:swap}
+@font-face{font-family:"bh";src:url(../nets/fonts/plex-latin-600.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"bn";src:url(../../../fonts/fredoka-latin-600-normal.woff2) format("woff2");font-display:swap}
 
 :root{--ink:#4a3346;--sub:#8a6f80;--soft:#b79eae;--pink:#ff7aa8;--pink2:#ffb3cb;--pinks:#ffe8f0;--mint:#38c7a5;--mint2:#bdf0e2;--sun:#ffc94d;--sun2:#fff1c7;
@@ -309,3 +313,37 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .headrow .keeper{position:static;max-width:none;margin:6px 0 0}
 .headrow .eqbar{margin-top:4px}
 @media (max-width:1000px){.headrow{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:28px}.headrow .keeper{margin:0 4px}.hr-sp{display:none}}
+
+/* ===== จัดวางและตัวอักษร ===== */
+body{font-size:15.5px;line-height:1.55}
+button,.btn,.chip,.seg button,.tabs button,.add,.shops button{line-height:1.25;text-align:center}
+.btn,.add,.chip{white-space:nowrap}
+.shop{container-type:inline-size}
+.bubble{min-width:170px;max-width:340px;text-wrap:pretty;font-size:14.5px}
+.headrow .keeper{align-items:center}
+.headrow .bubble{margin-top:0}
+@container (max-width:860px){
+  .headrow{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .headrow .keeper{justify-content:center;margin:0 8px}
+  .hr-sp{display:none}
+  .bubble{max-width:min(460px,calc(100cqw - 110px))}
+}
+.balloons{top:auto;bottom:calc(26px + var(--it) * 2.6)}
+.status{padding:4px 16px;font-weight:500}
+.panel h3{font-size:15px}
+.seg button small{font-size:11.5px}
+.tmsg{font-size:13px}
+.steps li{font-size:13.5px}
+.shops button{font-size:12.5px;white-space:nowrap}
+.top h1 small{font-size:13px}
+.sign{line-height:1.3}
+.win p{font-size:14.5px}
+/* ตั้งพ่อค้าและสมการเรียงกลางเสมอ */
+.headrow{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:30px}
+.headrow .keeper{justify-content:center;margin:0 8px}
+.hr-sp{display:none}
+.bubble{max-width:min(560px,calc(100cqw - 110px));min-width:0}
+.kface{width:62px;height:62px}
+.shops button{padding:8px 2px 8px;gap:4px}
+@media (max-width:560px){.kface{width:50px;height:50px}.bubble{font-size:13.5px}}
+.bubble{text-wrap:balance}
