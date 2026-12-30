@@ -114,13 +114,16 @@ h3{margin:18px 0 8px;font-weight:600;font-size:14px;color:var(--ink)}
 
 /* เวที 3 มิติ */
 .view{position:relative;flex:1;min-height:420px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
-  background:
-    radial-gradient(ellipse 34% 16% at 50% 64%,rgba(92,80,160,.11),rgba(92,80,160,0) 100%),
+  --shade:radial-gradient(ellipse 34% 16% at 50% 64%,rgba(92,80,160,.11),rgba(92,80,160,0) 100%);
+  --base:radial-gradient(ellipse at 50% 38%,#ffffff 0,#f7f5ff 50%,#ece8fb 100%);
+  background:var(--shade),var(--base)}
+/* พื้นหลังเลือกได้ ตาราง จุด หรือเรียบ */
+.view.bg-grid{background:var(--shade),
     linear-gradient(rgba(110,100,170,.16) 1px,transparent 1px) -1px -1px/110px 110px,
     linear-gradient(90deg,rgba(110,100,170,.16) 1px,transparent 1px) -1px -1px/110px 110px,
     linear-gradient(rgba(110,100,170,.08) 1px,transparent 1px) -1px -1px/22px 22px,
-    linear-gradient(90deg,rgba(110,100,170,.08) 1px,transparent 1px) -1px -1px/22px 22px,
-    radial-gradient(ellipse at 50% 38%,#ffffff 0,#f7f5ff 50%,#ece8fb 100%)}
+    linear-gradient(90deg,rgba(110,100,170,.08) 1px,transparent 1px) -1px -1px/22px 22px,var(--base)}
+.view.bg-dot{background:var(--shade),radial-gradient(circle,rgba(110,100,170,.24) 1.2px,transparent 1.7px) 0 0/22px 22px,var(--base)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 #cv:active{cursor:grabbing}
 .name-chip{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border:1px solid var(--line);border-radius:10px;
