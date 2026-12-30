@@ -52,20 +52,20 @@ window.MATERIALS = [
   {
     id: "transform",
     title: "การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน ย่อขยาย",
-    desc: "สร้างจุดและเส้นเองบนระนาบพิกัดที่ซูมและเลื่อนได้ไม่สิ้นสุด แล้วเลื่อนขนาน หมุน สะท้อน หรือย่อขยาย เห็นพิกัดและกฎการแปลงทันที คลิกที่ชื่อจุด มุม หรือเส้นเพื่อตั้งชื่อใหม่ได้ เล่นภาพเคลื่อนไหวและซ่อนคำตอบได้",
+    desc: "กระดานพิกัดเปล่าให้ครูสร้างเองด้วยเครื่องมือแบบ GeoGebra ทั้งจุด เส้นตรง ส่วนของเส้นตรง รังสี เวกเตอร์ เส้นตั้งฉาก เส้นขนาน รูปหลายเหลี่ยม วงกลม และมุม แล้วเลื่อนขนาน หมุน สะท้อน หรือย่อขยาย เห็นพิกัดและกฎการแปลงทันที ตั้งชื่อได้ ซูมได้ไม่สิ้นสุด",
     type: "tool",
     topic: "geometry",
     levels: ["m-low"],
     url: "materials/transform/",
-    cover: "materials/transform/cover.webp?v=2",
+    cover: "materials/transform/cover.webp?v=3",
     format: "เปิดบนเว็บ",
     pages: "ใช้ได้ทุกอุปกรณ์",
     preview: [
-      { img: "materials/transform/preview/1.jpg?v=2", cap: "ย่อขยายด้วยอัตราส่วน k พร้อมรังสีจากจุดศูนย์กลาง" },
-      { img: "materials/transform/preview/2.jpg?v=2", cap: "คลิกที่ชื่อมุมเพื่อตั้งชื่อและขนาดมุมใหม่" },
-      { img: "materials/transform/preview/3.jpg?v=2", cap: "สร้างจุดและลากเส้นเป็นรูปของตัวเอง" },
-      { img: "materials/transform/preview/4.jpg?v=2", cap: "สะท้อนข้ามเส้นตรง ตั้งชื่อเส้นเป็น ℓ ได้" },
-      { img: "materials/transform/preview/5.jpg?v=2", cap: "ซูมออกได้ไม่สิ้นสุด ป้ายชื่อจัดวางไม่ทับกัน" }
+      { img: "materials/transform/preview/1.jpg?v=3", cap: "เมนูเครื่องมือสร้างแบบ GeoGebra เลือกได้หลายแบบในแต่ละกลุ่ม" },
+      { img: "materials/transform/preview/2.jpg?v=3", cap: "สะท้อนรูป มุม และวงกลมข้ามเส้นตรง y = x" },
+      { img: "materials/transform/preview/3.jpg?v=3", cap: "หมุน 90° ขนาดมุมของรูปยังเท่าเดิม" },
+      { img: "materials/transform/preview/4.jpg?v=3", cap: "ห้าเหลี่ยมด้านเท่า ย่อขยายด้วย k = 2" },
+      { img: "materials/transform/preview/5.jpg?v=3", cap: "เส้นตั้งฉาก เส้นขนาน และจุดกึ่งกลาง เลื่อนขนานไปพร้อมกัน" }
     ],
     isNew: true
   }
