@@ -147,6 +147,14 @@
           r = { k: "line", P: [q[0], [q[0][0] + v[0], q[0][1] + v[1]]] };
         }
       } else if (o.t === "ang") r = { k: "ang", P: q };
+      else if (o.t === "semi") { // ครึ่งวงกลมบนส่วนของเส้นตรง AB ด้านซ้ายของทิศ A ไป B
+        const c = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], v = [q[0][0] - c[0], q[0][1] - c[1]];
+        r = { k: "arc", P: [c, q[0], q[1], [c[0] + v[1], c[1] - v[0]]] };
+      } else if (o.t === "arc" || o.t === "sector") { // จุดศูนย์กลาง จุดเริ่ม และทิศปลาย ทวนเข็มนาฬิกา
+        const [c, a, b] = q, rr = dist(a, c), ab = Math.atan2(b[1] - c[1], b[0] - c[0]), as = Math.atan2(a[1] - c[1], a[0] - c[0]);
+        let d = ab - as; while (d <= 0) d += Math.PI * 2;
+        if (rr > 1e-9) r = { k: o.t === "arc" ? "arc" : "sector", P: [c, a, [c[0] + rr * Math.cos(ab), c[1] + rr * Math.sin(ab)], [c[0] + rr * Math.cos(as + d / 2), c[1] + rr * Math.sin(as + d / 2)]] };
+      } else if (o.t === "arc3") { const c = circum(q[0], q[1], q[2]); r = c ? { k: "arc", P: [c, q[0], q[2], q[1]] } : null; }
       if (r) r.i = i;
       out.push(r);
     });
@@ -248,6 +256,14 @@
   function lineEnds(a, b, kind) { // จุดปลายบนจอของเส้นตรงหรือรังสี
     const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1, L = (W + H) / sc * 2, u = [d[0] / l, d[1] / l];
     return [kind === "ray" ? a : [a[0] - u[0] * L, a[1] - u[1] * L], [a[0] + u[0] * L, a[1] + u[1] * L]];
+  }
+  function arcPath(P) { // ส่วนโค้งจากจุดเริ่มไปจุดปลาย ทางที่ผ่านจุดกลางโค้ง ทิศจึงถูกต้องแม้รูปถูกสะท้อน
+    const [c, s, e, m] = P, rr = dist(s, c), TAU = Math.PI * 2, as = Math.atan2(s[1] - c[1], s[0] - c[0]);
+    const md = a => ((a % TAU) + TAU) % TAU;
+    let d = md(Math.atan2(e[1] - c[1], e[0] - c[0]) - as); if (d < 1e-9) d = TAU;
+    const dm = md(Math.atan2(m[1] - c[1], m[0] - c[0]) - as), sw = dm <= d ? d : d - TAU, n = Math.max(12, Math.ceil(Math.abs(sw) * 16));
+    const out = []; for (let k = 0; k <= n; k++) { const t = as + sw * k / n; out.push([c[0] + rr * Math.cos(t), c[1] + rr * Math.sin(t)]); }
+    return out;
   }
   function arcPts(b, a, c, r) { // ส่วนโค้งของมุม ABC ด้านที่ไม่เกิน 180 องศา
     let u = Math.atan2(a[1] - b[1], a[0] - b[0]), v = Math.atan2(c[1] - b[1], c[0] - b[0]), d = v - u;
@@ -374,6 +390,12 @@
           const rr = dist(P[0], P[1]) * sc;
           out.push(`<circle class="${c}circ"${hl} cx="${X(P[0][0])}" cy="${Y(P[0][1])}" r="${rr}"/>`);
           for (let k = 0; k < 32; k++) { const a1 = k / 32 * Math.PI * 2, a2 = (k + 1) / 32 * Math.PI * 2; segs.push([X(P[0][0]) + rr * Math.cos(a1), Y(P[0][1]) + rr * Math.sin(a1), X(P[0][0]) + rr * Math.cos(a2), Y(P[0][1]) + rr * Math.sin(a2), w]); }
+        } else if (r.k === "arc" || r.k === "sector") {
+          const A = arcPath(P), path = A.map(PS).join(" L");
+          if (r.k === "sector") out.push(`<path class="${c}fill"${hl} d="M${PS(P[0])} L${path} Z"/><path class="${c}circ" d="M${PS(P[0])} L${path} Z"/>`);
+          else out.push(`<path class="${c}circ"${hl} d="M${path}"/>`);
+          for (let k = 0; k + 4 < A.length; k += 4) seg(A[k], A[k + 4], w);
+          if (r.k === "sector") { seg(P[0], P[1], w); seg(P[0], A[A.length - 1], w); }
         } else if (r.k === "ang") {
           const [a, b, cc] = P, rr = Math.min(dist(a, b), dist(cc, b), 30 / sc + .0001), A = arcPts(b, a, cc, rr);
           out.push(`<path class="${c}ang"${hl} d="M${PS(b)} L${A.pts.map(PS).join(" L")} Z"/>`);
@@ -561,6 +583,10 @@
     circ: `<circle cx="15" cy="17" r="10" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + PT(15, 17) + PT(22, 10),
     circr: `<circle cx="15" cy="17" r="10" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + LN(15, 17, 25, 17, "#ff5e8a") + PT(15, 17),
     circ3: `<circle cx="16" cy="16" r="10.5" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + PT(6.5, 12) + PT(22, 7.5) + PT(20, 25.5),
+    semi: `<path d="M5 21A11 11 0 0 1 27 21" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + LN(5, 21, 27, 21, "#a893b5", 1.2) + PT(5, 21) + PT(27, 21),
+    arc: `<path d="M26 18A10 10 0 0 1 9 23" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + LN(16, 18, 26, 18, "#a893b5", 1.1) + LN(16, 18, 9, 23, "#a893b5", 1.1) + PT(16, 18) + PT(26, 18) + PT(9, 23),
+    arc3: `<path d="M5 22A12 12 0 0 1 27 20" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + PT(5, 22) + PT(15, 9.2) + PT(27, 20),
+    sector: `<path d="M8 24L27 24A19 19 0 0 0 21.4 10.6Z" fill="rgba(255,122,89,.35)" stroke="#e2553a" stroke-width="1.6" stroke-linejoin="round"/>` + PT(8, 24) + PT(27, 24) + PT(21.4, 10.6),
     ang: LN(6, 25, 28, 25) + LN(6, 25, 22, 8) + `<path d="M15 25 A9 9 0 0 0 12.2 18.4 L6 25Z" fill="rgba(255,94,138,.3)" stroke="#ff5e8a" stroke-width="1.4"/><text x="18" y="22" font-size="9" fill="#ff3d77" font-family="serif" font-style="italic">α</text>` + PT(6, 25) + PT(28, 25) + PT(22, 8),
     del: `<path d="M8 10h16M13 10V7h6v3M10 10l1.2 15h9.6L22 10" fill="none" stroke="#d6336c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
     clear: `<path d="M6 25h20" stroke="#d6336c" stroke-width="2" stroke-linecap="round"/><path d="M19 5 25 11 14 22H9v-5Z" fill="rgba(214,51,108,.15)" stroke="#d6336c" stroke-width="1.8" stroke-linejoin="round"/>`,
@@ -568,7 +594,7 @@
     redo: `<path d="M22 12H12a6 6 0 0 0 0 12h6" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round"/><path d="M19 7l5 5-5 5" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
   };
   const TOOLS = {
-    move: { name: "ย้าย", steps: ["ลากจุดเพื่อย้าย ลากพื้นที่ว่างเพื่อเลื่อนกระดาน"], noRubber: true },
+    move: { name: "ย้าย", steps: ["ลากจุดเพื่อย้ายจุด ลากเส้นหรือรูปเพื่อย้ายทั้งชิ้น ลากที่ว่างเพื่อเลื่อนกระดาน"], noRubber: true },
     point: { name: "จุดใหม่", steps: ["แตะบนกระดานเพื่อสร้างจุด"], noRubber: true },
     mid: { name: "จุดกึ่งกลาง", steps: ["แตะจุดแรก หรือแตะส่วนของเส้นตรง", "แตะจุดที่สอง"], need: 2 },
     line: { name: "เส้นตรงผ่านสองจุด", steps: ["แตะจุดแรก", "แตะจุดที่สอง"], need: 2 },
@@ -582,11 +608,15 @@
     circ: { name: "วงกลมจากจุดศูนย์กลางผ่านจุด", steps: ["แตะจุดศูนย์กลาง", "แตะจุดที่วงกลมผ่าน"], need: 2 },
     circr: { name: "วงกลมจากจุดศูนย์กลางและรัศมี", steps: ["แตะจุดศูนย์กลาง แล้วใส่ความยาวรัศมี"], need: 1, noRubber: true },
     circ3: { name: "วงกลมผ่าน 3 จุด", steps: ["แตะจุดแรก", "แตะจุดที่สอง", "แตะจุดที่สาม"], need: 3 },
+    semi: { name: "ครึ่งวงกลมผ่านสองจุด", steps: ["แตะจุดปลายเส้นผ่านศูนย์กลางจุดแรก", "แตะจุดปลายอีกข้าง ครึ่งวงกลมจะอยู่ทางซ้ายของทิศที่แตะ"], need: 2 },
+    arc: { name: "ส่วนโค้งของวงกลมจากจุดศูนย์กลาง", steps: ["แตะจุดศูนย์กลาง", "แตะจุดเริ่มต้นของส่วนโค้ง", "แตะจุดที่บอกปลายส่วนโค้ง ส่วนโค้งวนทวนเข็มนาฬิกา"], need: 3 },
+    arc3: { name: "ส่วนโค้งของวงกลมผ่าน 3 จุด", steps: ["แตะจุดเริ่มต้น", "แตะจุดที่ส่วนโค้งผ่าน", "แตะจุดปลาย"], need: 3 },
+    sector: { name: "เซกเตอร์ของวงกลมจากจุดศูนย์กลาง", steps: ["แตะจุดศูนย์กลาง", "แตะจุดเริ่มต้นของส่วนโค้ง", "แตะจุดที่บอกปลายส่วนโค้ง เซกเตอร์วนทวนเข็มนาฬิกา"], need: 3 },
     ang: { name: "มุม", steps: ["แตะจุดบนแขนมุมข้างแรก", "แตะจุดยอดมุม", "แตะจุดบนแขนมุมอีกข้าง"], need: 3 },
     del: { name: "ลบวัตถุ", steps: ["แตะจุด เส้น หรือรูปที่ต้องการลบ"], noRubber: true },
     clear: { name: "ล้างทั้งหมด", action: true }
   };
-  const GROUPS = [["move"], ["point", "mid"], ["line", "seg", "ray", "vec"], ["perp", "par"], ["poly", "rpoly"], ["circ", "circr", "circ3"], ["ang"], ["del", "clear"]];
+  const GROUPS = [["move"], ["point", "mid"], ["line", "seg", "ray", "vec"], ["perp", "par"], ["poly", "rpoly"], ["circ", "circr", "circ3", "semi", "arc", "arc3", "sector"], ["ang"], ["del", "clear"]];
   const gCur = GROUPS.map(g => g[0]);
   const tbar = $("#tools"), menu = document.createElement("div");
   menu.className = "tmenu"; menu.hidden = true; document.body.appendChild(menu);
@@ -671,6 +701,11 @@
       if (r.k === "poly") { P.forEach((p, k) => { d = Math.min(d, segDistPx(p, P[(k + 1) % P.length], px, py, "seg")); }); if (inPoly([px, py], P)) d = Math.min(d, R * .9); }
       else if (r.k === "circ") d = Math.abs(Math.hypot(px - P[0][0], py - P[0][1]) - Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]));
       else if (r.k === "ang") d = Math.hypot(px - P[1][0], py - P[1][1]) < 34 ? R * .8 : Infinity;
+      else if (r.k === "arc" || r.k === "sector") {
+        const A = arcPath(r.P).map(p => [X(p[0]), Y(p[1])]);
+        for (let k = 0; k + 1 < A.length; k++) d = Math.min(d, segDistPx(A[k], A[k + 1], px, py, "seg"));
+        if (r.k === "sector") { d = Math.min(d, segDistPx(P[0], P[1], px, py, "seg"), segDistPx(P[0], A[A.length - 1], px, py, "seg")); if (inPoly([px, py], [P[0], ...A])) d = Math.min(d, R * .9); }
+      }
       else d = segDistPx(P[0], P[1], px, py, r.k);
       if (d < bd) { bd = d; best = r.i; }
     });
@@ -748,7 +783,14 @@
     if (sel.length < T.need) { render(); hint(T.steps[Math.min(sel.length, T.steps.length - 1)]); return; }
     const s = sel.slice();
     if (t === "mid") { S.fig.pts.push({ x: 0, y: 0, n: nextName(), dep: ["mid", s[0], s[1]] }); finish(); }
-    else if (t === "line" || t === "seg" || t === "ray" || t === "vec" || t === "circ") { S.fig.objs.push({ t, p: s }); finish(); }
+    else if (t === "line" || t === "seg" || t === "ray" || t === "vec" || t === "circ" || t === "semi") { S.fig.objs.push({ t, p: s }); finish(); }
+    else if (t === "arc" || t === "sector") {
+      if (s[1] === s[0] || s[2] === s[0]) { sel = []; render(); toast("จุดศูนย์กลางต้องไม่ใช่จุดเดียวกับปลายส่วนโค้ง"); return; }
+      S.fig.objs.push({ t, p: s }); finish();
+    } else if (t === "arc3") {
+      if (!circum(...s.map(j => [S.fig.pts[j].x, S.fig.pts[j].y]))) { sel = []; render(); toast("สามจุดอยู่บนเส้นตรงเดียวกัน สร้างส่วนโค้งไม่ได้"); return; }
+      S.fig.objs.push({ t, p: s }); finish();
+    }
     else if (t === "circ3") {
       const P = s.map(j => [S.fig.pts[j].x, S.fig.pts[j].y]);
       if (!circum(...P)) { sel = []; render(); toast("สามจุดอยู่บนเส้นตรงเดียวกัน สร้างวงกลมไม่ได้"); return; }
@@ -808,9 +850,14 @@
     if (!ask.hidden) closeAsk();
     const edT = e.target.closest && e.target.closest("[data-edit]");
     if (edT && !playing && (S.tool === "move" || S.tool === "point")) { act = { type: "none" }; openEd(edT.dataset.edit, px, py); e.preventDefault(); return; }
-    const h = playing ? null : pickPx(px, py, touch);
+    const h = playing ? null : pickPx(px, py, touch); let o;
     const draggable = h && (h[0] !== "p" || !S.fig.pts[+h.slice(1)].dep);
     if ((S.tool === "move" || (S.tool === "point" && h && h[0] === "p")) && draggable) { act = { type: "drag", h, snapped: false }; hot = h; render(); }
+    else if (S.tool === "move" && !h && !playing && (o = pickObj(px, py, touch)) >= 0) { // ลากทั้งวัตถุ
+      const ids = [...new Set(S.fig.objs[o].p)].filter(j => !S.fig.pts[j].dep);
+      act = { type: "odrag", o, m0: toM(px, py), ids, orig: ids.map(j => [S.fig.pts[j].x, S.fig.pts[j].y]), pre: JSON.stringify(S.fig), snapped: false };
+      selObj = o; render();
+    }
     else act = { type: "tap", x: px, y: py, vx, vy, touch, moved: false };
     e.preventDefault();
   });
@@ -829,13 +876,20 @@
     if (!act || act.type === "none") {
       mouse = [px, py];
       if (sel.length) render();
-      if (!touch) sv.style.cursor = e.target.closest && e.target.closest("[data-edit]") && (S.tool === "move" || S.tool === "point") ? "text" : pickPx(px, py) ? (S.tool === "move" ? "grab" : "pointer") : S.tool === "move" ? "default" : "crosshair";
+      if (!touch) sv.style.cursor = e.target.closest && e.target.closest("[data-edit]") && (S.tool === "move" || S.tool === "point") ? "text" : pickPx(px, py) ? (S.tool === "move" ? "grab" : "pointer") : S.tool === "move" ? (pickObj(px, py) >= 0 ? "move" : "default") : "crosshair";
       return;
     }
     if (act.type === "tap") {
       if (Math.hypot(px - act.x, py - act.y) > 6) act.moved = true;
       if (act.moved) { vx = act.vx - (px - act.x) / sc; vy = act.vy + (py - act.y) / sc; sv.style.cursor = "grabbing"; render(); }
       return;
+    }
+    if (act.type === "odrag") {
+      sv.style.cursor = "grabbing";
+      const g = steps(), m = toM(px, py), dx = snapV(m[0] - act.m0[0], g.snap), dy = snapV(m[1] - act.m0[1], g.snap);
+      if (!act.snapped && (dx || dy)) { undoS.push(act.pre); redoS = []; act.snapped = true; syncUndo(); }
+      act.ids.forEach((j, k) => { S.fig.pts[j].x = clean(act.orig[k][0] + dx); S.fig.pts[j].y = clean(act.orig[k][1] + dy); });
+      S.shape = ""; render(); return;
     }
     if (act.type !== "drag") return;
     sv.style.cursor = "grabbing";
@@ -855,7 +909,7 @@
     if (!act) return;
     const a = act;
     if (a.type === "pinch") { act = ptrs.size === 0 ? null : { type: "none" }; return; }
-    act = null; hot = null; sv.style.cursor = "";
+    act = null; hot = null; sv.style.cursor = ""; if (a.type === "odrag") selObj = null;
     if (a.type === "tap" && !a.moved && !playing && S.tool !== "move") { tapCreate(a.x, a.y, a.touch); return; }
     upd();
   }
