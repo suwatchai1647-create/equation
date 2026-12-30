@@ -240,7 +240,7 @@
       L.lines.forEach(l => {
         const top = y; y += l.fs * 1.12;
         if (l.edit) { const w = l.w * l.fs * .6 + 10; out.push(`<rect class="ed-hit${edKey === l.edit ? " ed-on" : ""}" data-edit="${l.edit}" x="${cx - w / 2}" y="${top}" width="${w}" height="${l.fs * 1.12}" rx="7"/>`); }
-        out.push(`<text class="${l.cls}" x="${cx}" y="${y - l.fs * .28}" text-anchor="middle">${l.html}</text>`);
+        out.push(`<text class="${l.cls}"${l.st ? ` style="${l.st}"` : ""} x="${cx}" y="${y - l.fs * .28}" text-anchor="middle">${l.html}</text>`);
       });
     });
     return out;
@@ -377,13 +377,19 @@
       const c = o ? "o" : "m", w = 300;
       list.forEach(r => {
         if (!r) return;
-        const P = r.P, hl = !img && selObj === r.i ? ' style="filter:drop-shadow(0 0 5px #ff5e8a)"' : "";
+        const P = r.P, hl = !img && selObj === r.i ? ' style="filter:drop-shadow(0 0 5px #ff5e8a)"' : "", ob = S.fig.objs[r.i];
+        const col = ob.c && (!img || ob.mc) ? ob.c : "", gs = [col ? `--${c}c:${col}` : "", ob.d ? "--dash:9 7" : ""].filter(Boolean).join(";");
+        out.push(`<g${gs ? ` style="${gs}"` : ""}>`);
+        if (ob.f && (r.k === "circ" || r.k === "arc")) { // ทาสีพื้นของวงกลม ครึ่งวงกลม และส่วนโค้ง
+          if (r.k === "circ") out.push(`<circle class="${c}fill" cx="${X(P[0][0])}" cy="${Y(P[0][1])}" r="${dist(P[0], P[1]) * sc}"/>`);
+          else out.push(`<path class="${c}fill" d="M${arcPath(P).map(PS).join(" L")} Z"/>`);
+        }
         if (r.k === "poly") {
           out.push(`<path class="${c}fill"${hl} d="M${P.map(PS).join(" L")} Z"/>`);
           P.forEach((p, k) => { const q = P[(k + 1) % P.length]; out.push(`<line class="${c}seg" x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}"/>`); seg(p, q, w); });
         } else if (r.k === "seg" || r.k === "vec") {
           out.push(`<line class="${c}seg"${hl} x1="${X(P[0][0])}" y1="${Y(P[0][1])}" x2="${X(P[1][0])}" y2="${Y(P[1][1])}"/>`); seg(P[0], P[1], w);
-          if (r.k === "vec") out.push(arrowHead(P[0], P[1], 14, o ? "#ff7a59" : "#7c5cff"));
+          if (r.k === "vec") out.push(arrowHead(P[0], P[1], 14, col || (o ? "#ff7a59" : "#7c5cff")));
         } else if (r.k === "line" || r.k === "ray") {
           const [a, b] = lineEnds(P[0], P[1], r.k);
           out.push(`<line class="${c}seg"${hl} x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}"/>`); seg(a, b, w);
@@ -403,8 +409,9 @@
           [a, cc].forEach(q => { out.push(`<line class="${c}seg" style="stroke-width:2" x1="${X(b[0])}" y1="${Y(b[1])}" x2="${X(q[0])}" y2="${Y(q[1])}"/>`); seg(b, q, 120); });
           const ob = S.fig.objs[r.i], d = angleDeg(a, b, cc), nm = ob.n || "";
           labels.push({ at: [X(b[0] + rr * Math.cos(A.mid)), Y(b[1] + rr * Math.sin(A.mid))], pref: [Math.cos(A.mid), -Math.sin(A.mid)], r0: 4,
-            lines: [{ html: (nm ? svgName(nm, img) + " = " : "") + degTxt(d), w: (nm ? nameW(nm, img) + 3 : 0) + degTxt(d).length * .9, fs: 15, cls: "alab", edit: "o" + r.i }] });
+            lines: [{ html: (nm ? svgName(nm, img) + " = " : "") + degTxt(d), w: (nm ? nameW(nm, img) + 3 : 0) + degTxt(d).length * .9, fs: 15, cls: "alab", edit: "o" + r.i, st: col ? `fill:${col}` : "" }] });
         }
+        out.push("</g>");
       });
     };
     drawPrims(PR, true, false);
@@ -440,13 +447,15 @@
       return L < 1e-6 ? [-.7, -.7] : [dx / L, dy / L];
     };
     pts.forEach((p, i) => {
-      out.push(`<circle class="vx vo${F.pts[i].dep ? " dep" : ""}${hot === "p" + i ? " hot" : ""}${sel.includes(i) ? " pend" : ""}" cx="${X(p[0])}" cy="${Y(p[1])}" r="${F.pts[i].dep ? 5.5 : 7}"/>`);
+      const pc = F.pts[i].c;
+      out.push(`<circle${pc ? ` style="fill:${pc}"` : ""} class="vx vo${F.pts[i].dep ? " dep" : ""}${hot === "p" + i ? " hot" : ""}${sel.includes(i) ? " pend" : ""}" cx="${X(p[0])}" cy="${Y(p[1])}" r="${F.pts[i].dep ? 5.5 : 7}"/>`);
       fixed.push([X(p[0]) - 9, Y(p[1]) - 9, X(p[0]) + 9, Y(p[1]) + 9, 40]);
     });
-    if (showImg) cur.forEach(p => { out.push(`<circle class="vx vm" cx="${X(p[0])}" cy="${Y(p[1])}" r="6.5"/>`); fixed.push([X(p[0]) - 9, Y(p[1]) - 9, X(p[0]) + 9, Y(p[1]) + 9, 40]); });
+    if (showImg) cur.forEach((p, i) => { const pc = F.pts[i].mc && F.pts[i].c; out.push(`<circle${pc ? ` style="fill:${pc}"` : ""} class="vx vm" cx="${X(p[0])}" cy="${Y(p[1])}" r="6.5"/>`); fixed.push([X(p[0]) - 9, Y(p[1]) - 9, X(p[0]) + 9, Y(p[1]) + 9, 40]); });
     const vLabels = (P2, prime, cls) => P2.forEach((p, i) => {
-      const n = F.pts[i].n, ln = [{ html: svgName(n, prime), w: nameW(n, prime), fs: 19, cls: "lbl " + cls, edit: "p" + i }];
-      if (S.coord && !(prime && playing)) ln.push({ html: pair(p), w: pair(p).length * .92, fs: 13.5, cls: "cd " + cls });
+      const n = F.pts[i].n, pc = F.pts[i].c && (!prime || F.pts[i].mc) ? `fill:${F.pts[i].c}` : "";
+      const ln = [{ html: svgName(n, prime), w: nameW(n, prime), fs: 19, cls: "lbl " + cls, edit: "p" + i, st: pc }];
+      if (S.coord && !(prime && playing)) ln.push({ html: pair(p), w: pair(p).length * .92, fs: 13.5, cls: "cd " + cls, st: pc });
       labels.push({ at: [X(p[0]), Y(p[1])], pref: pref(P2, i), r0: 8, lines: ln });
     });
     const lab0 = labels.splice(0);   // ป้ายมุมของวัตถุวางหลังป้ายจุด
@@ -609,7 +618,7 @@
     redo: `<path d="M22 12H12a6 6 0 0 0 0 12h6" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round"/><path d="M19 7l5 5-5 5" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
   };
   const TOOLS = {
-    move: { name: "ย้าย", steps: ["ลากจุดเพื่อย้ายจุด ลากเส้นหรือรูปเพื่อย้ายทั้งชิ้น ลากที่ว่างเพื่อเลื่อนกระดาน"], noRubber: true },
+    move: { name: "ย้าย", steps: ["แตะจุด เส้น หรือรูปเพื่อทาสี ลากเพื่อย้าย ลากที่ว่างเพื่อเลื่อนกระดาน"], noRubber: true },
     point: { name: "จุดใหม่", steps: ["แตะบนกระดานเพื่อสร้างจุด"], noRubber: true },
     mid: { name: "จุดกึ่งกลาง", steps: ["แตะจุดแรก หรือแตะส่วนของเส้นตรง", "แตะจุดที่สอง"], need: 2 },
     line: { name: "เส้นตรงผ่านสองจุด", steps: ["แตะจุดแรก", "แตะจุดที่สอง"], need: 2 },
@@ -817,12 +826,47 @@
 
   /* ---------- กล่องถามค่า ---------- */
   const ask = $("#ask");
-  function closeAsk() { if (!ask.hidden) { ask.hidden = true; if (S.tool === "circr" || S.tool === "rpoly") { sel = []; render(); } } }
+  function closeAsk() { if (!ask.hidden) { ask.hidden = true; if (S.tool === "circr" || S.tool === "rpoly") sel = []; selObj = null; paintKey = null; render(); } }
   function showAsk(html, px, py) {
-    ask.innerHTML = html; ask.hidden = false;
+    ask.classList.remove("paint"); ask.innerHTML = html; ask.hidden = false;
     ask.style.left = Math.max(8, Math.min(W - ask.offsetWidth - 8, px + 14)) + "px";
     ask.style.top = Math.max(8, Math.min(H - ask.offsetHeight - 8, py + 14)) + "px";
-    $(".ed-x", ask).onclick = () => { ask.hidden = true; sel = []; render(); };
+    $(".ed-x", ask).onclick = () => { ask.hidden = true; sel = []; selObj = null; paintKey = null; render(); };
+  }
+  /* ---------- ทาสี ---------- */
+  const PALETTE = [["#ff7a59", "ส้มปะการัง"], ["#ff5e8a", "ชมพู"], ["#e03131", "แดง"], ["#f59f00", "ส้ม"], ["#f2c200", "เหลือง"], ["#2f9e44", "เขียว"],
+    ["#12b886", "เขียวมิ้นต์"], ["#1c7ed6", "น้ำเงิน"], ["#3bb3f5", "ฟ้า"], ["#7c5cff", "ม่วง"], ["#c13fd6", "ม่วงชมพู"], ["#343a40", "ดำ"]];
+  const OBJ_NAME = { seg: "ส่วนของเส้นตรง", line: "เส้นตรง", ray: "รังสี", vec: "เวกเตอร์", perp: "เส้นตั้งฉาก", par: "เส้นขนาน", poly: "รูปหลายเหลี่ยม", circ: "วงกลม", circr: "วงกลม",
+    circ3: "วงกลม", semi: "ครึ่งวงกลม", arc: "ส่วนโค้ง", arc3: "ส่วนโค้ง", sector: "เซกเตอร์", ang: "มุม" };
+  const FILLABLE = new Set(["circ", "circr", "circ3", "semi", "arc", "arc3"]), DASHABLE = new Set(["seg", "line", "ray", "vec", "perp", "par", "poly", "circ", "circr", "circ3", "semi", "arc", "arc3", "sector"]);
+  let paintKey = null;
+  function openPaint(kind, i, px, py) {
+    const it = kind === "p" ? S.fig.pts[i] : S.fig.objs[i];
+    if (!it) return;
+    paintKey = kind + i; if (kind === "o") selObj = i; else sel = [i];
+    const title = kind === "p" ? `สีของจุด ${htmlName(it.n)}` : `สีของ${OBJ_NAME[it.t] || "วัตถุ"}`;
+    const seg2 = (id, opts, cur) => `<div class="pseg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join("")}</div>`;
+    showAsk(`<div class="ed-h"><b>${title}</b><button class="ed-x" aria-label="ปิด">×</button></div>
+      <div class="swatches">${PALETTE.map(([c, n]) => `<button class="sw" data-c="${c}" title="${n}" aria-label="${n}" aria-pressed="${(it.c || "") === c}" style="--sw:${c}"></button>`).join("")}
+        <label class="sw any" title="เลือกสีเอง" aria-label="เลือกสีเอง"><input type="color" id="pAny" value="${it.c || "#ff7a59"}"></label></div>
+      ${kind === "o" && FILLABLE.has(it.t) ? `<div class="plab">พื้นด้านใน</div>` + seg2("pFill", [["0", "ไม่ทาสี"], ["1", "ทาสีพื้น"]], it.f ? "1" : "0") : ""}
+      ${kind === "o" && DASHABLE.has(it.t) ? `<div class="plab">ลักษณะเส้น</div>` + seg2("pDash", [["0", "เส้นทึบ"], ["1", "เส้นประ"]], it.d ? "1" : "0") : ""}
+      <div class="plab">ภาพที่ได้จากการแปลง</div>${seg2("pImg", [["0", "สีม่วงเดิม"], ["1", "สีเดียวกัน"]], it.mc ? "1" : "0")}
+      <div class="ed-act"><button class="chip" id="pReset">ใช้สีเดิม</button><button class="ed-ok" id="pOk">เสร็จ</button></div>`, px, py);
+    ask.classList.add("paint");
+    const ch = fn => { snap(); fn(); S.shape = ""; save(); render(); openPaintRefresh(); };
+    const openPaintRefresh = () => {
+      $$(".sw[data-c]", ask).forEach(b => b.setAttribute("aria-pressed", (it.c || "") === b.dataset.c));
+      [["pFill", it.f], ["pDash", it.d], ["pImg", it.mc]].forEach(([id, v]) => { const el = $("#" + id, ask); if (el) $$("button", el).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (v ? "1" : "0"))); });
+    };
+    $$(".sw[data-c]", ask).forEach(b => b.onclick = () => ch(() => { it.c = b.dataset.c; }));
+    $("#pAny").oninput = e => { it.c = e.target.value; render(); openPaintRefresh(); };
+    $("#pAny").onchange = () => save();
+    $("#pAny").onclick = () => snap();
+    [["pFill", "f"], ["pDash", "d"], ["pImg", "mc"]].forEach(([id, k]) => { const el = $("#" + id, ask); if (el) $$("button", el).forEach(b => b.onclick = () => ch(() => { if (b.dataset.v === "1") it[k] = 1; else delete it[k]; if (k === "mc" && !it.c && b.dataset.v === "1") it.c = "#ff7a59"; })); });
+    $("#pReset").onclick = () => ch(() => { ["c", "f", "d", "mc"].forEach(k => delete it[k]); });
+    $("#pOk").onclick = () => closeAsk();
+    render();
   }
   function askRadius(c, px, py) {
     showAsk(`<div class="ed-h"><b>ความยาวรัศมี</b><button class="ed-x" aria-label="ปิด">×</button></div>
@@ -867,10 +911,10 @@
     if (edT && !playing && (S.tool === "move" || S.tool === "point")) { act = { type: "none" }; openEd(edT.dataset.edit, px, py); e.preventDefault(); return; }
     const h = playing ? null : pickPx(px, py, touch); let o;
     const draggable = h && (h[0] !== "p" || !S.fig.pts[+h.slice(1)].dep);
-    if ((S.tool === "move" || (S.tool === "point" && h && h[0] === "p")) && draggable) { act = { type: "drag", h, snapped: false }; hot = h; render(); }
+    if ((S.tool === "move" || (S.tool === "point" && h && h[0] === "p")) && draggable) { act = { type: "drag", h, snapped: false, x: px, y: py }; hot = h; render(); }
     else if (S.tool === "move" && !h && !playing && (o = pickObj(px, py, touch)) >= 0) { // ลากทั้งวัตถุ
       const ids = [...new Set(S.fig.objs[o].p)].filter(j => !S.fig.pts[j].dep);
-      act = { type: "odrag", o, m0: toM(px, py), ids, orig: ids.map(j => [S.fig.pts[j].x, S.fig.pts[j].y]), pre: JSON.stringify(S.fig), snapped: false };
+      act = { type: "odrag", o, m0: toM(px, py), ids, orig: ids.map(j => [S.fig.pts[j].x, S.fig.pts[j].y]), pre: JSON.stringify(S.fig), snapped: false, x: px, y: py };
       selObj = o; render();
     }
     else act = { type: "tap", x: px, y: py, vx, vy, touch, moved: false };
@@ -925,6 +969,10 @@
     const a = act;
     if (a.type === "pinch") { act = ptrs.size === 0 ? null : { type: "none" }; return; }
     act = null; hot = null; sv.style.cursor = ""; if (a.type === "odrag") selObj = null;
+    if (S.tool === "move" && !a.snapped && !playing) { // แตะเฉย ๆ ไม่ได้ลาก เปิดกล่องทาสี
+      if (a.type === "odrag") { openPaint("o", a.o, a.x, a.y); return; }
+      if (a.type === "drag" && a.h[0] === "p") { openPaint("p", +a.h.slice(1), a.x, a.y); return; }
+    }
     if (a.type === "tap" && !a.moved && !playing && S.tool !== "move") { tapCreate(a.x, a.y, a.touch); return; }
     upd();
   }

@@ -94,10 +94,10 @@ svg{display:block}
 #sv .axis{stroke:#8a7097;stroke-width:2}
 #sv .tick{font:13px "tfn","tf",sans-serif;fill:#a08aae;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:4px}
 #sv .axl{font:600 17px "tfn","tf",sans-serif;fill:#7a6488}
-#sv .ofill{fill:rgba(255,122,89,.22)}
-#sv .mfill{fill:rgba(124,92,255,.2)}
-#sv .oseg{stroke:var(--coral);stroke-width:3.2;stroke-linecap:round}
-#sv .mseg{stroke:var(--violet);stroke-width:3.2;stroke-linecap:round}
+#sv .ofill{fill:var(--oc,#ff7a59);fill-opacity:.22}
+#sv .mfill{fill:var(--mc,#7c5cff);fill-opacity:.2}
+#sv .oseg{stroke:var(--oc,var(--coral));stroke-dasharray:var(--dash,none);stroke-width:3.2;stroke-linecap:round}
+#sv .mseg{stroke:var(--mc,var(--violet));stroke-dasharray:var(--dash,none);stroke-width:3.2;stroke-linecap:round}
 #sv .ghost{fill:none;stroke:rgba(124,92,255,.35);stroke-width:2;stroke-dasharray:7 7}
 #sv .vx{stroke:#fff;stroke-width:2.6}
 #sv .vo{fill:var(--coral)}#sv .vm{fill:var(--violet)}
@@ -138,11 +138,11 @@ svg{display:block}
 .tmenu button.danger{color:#d6336c}
 .ask .row2{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub)}
 .ask input{width:90px;height:40px;border-radius:12px;border:1.5px solid #ffc2d3;padding:0 10px;font:600 18px "tfn","tf",sans-serif;outline:none}
-#sv .ocirc{fill:none;stroke:var(--coral);stroke-width:3}
-#sv .mcirc{fill:none;stroke:var(--violet);stroke-width:3}
+#sv .ocirc{fill:none;stroke:var(--oc,var(--coral));stroke-dasharray:var(--dash,none);stroke-width:3}
+#sv .mcirc{fill:none;stroke:var(--mc,var(--violet));stroke-dasharray:var(--dash,none);stroke-width:3}
 #sv .prev{stroke:#ff5e8a;stroke-width:2.2;stroke-dasharray:6 6;fill:none}
-#sv .oang{fill:rgba(255,122,89,.18);stroke:var(--coral);stroke-width:2}
-#sv .mang{fill:rgba(124,92,255,.16);stroke:var(--violet);stroke-width:2}
+#sv .oang{fill:var(--oc,#ff7a59);fill-opacity:.18;stroke:var(--oc,var(--coral));stroke-width:2}
+#sv .mang{fill:var(--mc,#7c5cff);fill-opacity:.16;stroke:var(--mc,var(--violet));stroke-width:2}
 #sv .vx.dep{stroke:#fff;stroke-width:2}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,.78);border:1px solid #fff;
   box-shadow:0 8px 20px -10px rgba(190,80,120,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -234,3 +234,17 @@ svg{display:block}
 .dirpad button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .dirpad button[aria-pressed=true]{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 6px 16px rgba(255,94,138,.3)}
 .dirpad .dv{border-radius:14px;background:rgba(124,92,255,.1);display:grid;place-items:center;font:600 13px/1.1 tfn,sans-serif;color:var(--violet);text-align:center}
+
+/* กล่องทาสี */
+.ask.paint{width:268px}
+.swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 8px}
+.sw{aspect-ratio:1;border-radius:50%;border:2.5px solid #fff;background:var(--sw);box-shadow:0 2px 6px rgba(61,42,79,.18);transition:transform .25s var(--spring);cursor:pointer;padding:0;position:relative}
+.sw:hover{transform:scale(1.12)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
+.sw.any{background:conic-gradient(#ff5e5e,#ffd43b,#51cf66,#3bc9db,#5c7cfa,#cc5de8,#ff5e5e);overflow:hidden}
+.sw.any input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.plab{font-size:12.5px;color:var(--sub);margin:6px 0 4px}
+.pseg{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(124,92,255,.08)}
+.pseg button{flex:1;height:30px;border:0;border-radius:999px;background:none;font-size:13px;color:var(--sub)}
+.pseg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(124,92,255,.18)}
+.ask.paint .ed-act{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
