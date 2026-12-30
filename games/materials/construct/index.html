@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- สื่อโต้ตอบ โต๊ะช่างสร้างรูป ไม้บรรทัด โพรแทรกเตอร์ วงเวียน · คลังสื่อการสอน -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef4ff">
+<title>โต๊ะช่างสร้างรูป · คลังสื่อการสอน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f8cff'/%3E%3Cpath d='M32 12 18 52M32 12l14 40M22 40h20' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="con.css?v=1">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../../#media" aria-label="กลับคลังสื่อการสอน"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>คลังสื่อ</span></a>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 6 21M12 3l6 18M8.2 15h7.6"/><circle cx="12" cy="3.5" r="1.2"/></svg></div>
+  <h1><div>โต๊ะช่าง<span>สร้างรูป</span></div><small>ไม้บรรทัด โพรแทรกเตอร์ วงเวียน สร้างรูปเรขาคณิตทีละขั้น</small></h1>
+  <button class="kb-btn" id="fsBtn" aria-label="เต็มจอ" title="เต็มจอ ปุ่มลัด F"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button class="kb-btn" id="keysTop" aria-label="ปุ่มลัด" title="ปุ่มลัดคีย์บอร์ด"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></svg></button>
+</header>
+
+<main class="wrap">
+  <section class="desk" id="desk">
+    <div class="paper" id="paper">
+      <canvas id="cv" aria-label="กระดาษสำหรับสร้างรูป"></canvas>
+      <div class="tip" id="tip" aria-live="polite"></div>
+      <div class="zoom">
+        <button id="zIn" aria-label="ขยาย" title="ขยาย ปุ่มลัด +"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="zOut" aria-label="ย่อ" title="ย่อ ปุ่มลัด −"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="zFit" aria-label="กลับกึ่งกลาง" title="กลับกึ่งกลาง ปุ่มลัด 0"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2"/></svg></button>
+      </div>
+    </div>
+
+    <nav class="tools" id="tools" aria-label="เครื่องมือวาด">
+      <button data-tool="move" class="on" title="จับเครื่องมือ เลื่อนกระดาษ ปุ่มลัด V"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.8-2.4L4.6 15a1.6 1.6 0 0 1 2.5-2L9 14.5"/></svg><span>จับ</span></button>
+      <button data-tool="line" title="ลากเส้นตรง ปุ่มลัด L"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="5" r="1.8"/></svg><span>เส้นตรง</span></button>
+      <button data-tool="point" title="ทำจุด ปุ่มลัด O"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M15.5 7.5 19 4"/></svg><span>จุด</span></button>
+      <button data-tool="pencil" title="ดินสอวาดอิสระ ปุ่มลัด P"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8Z"/><path d="M13.5 7l3.5 3.5"/></svg><span>ดินสอ</span></button>
+      <button data-tool="eraser" title="ยางลบ ปุ่มลัด E"><svg viewBox="0 0 24 24"><path d="M8.5 20H20M4.6 14.4l8.8-8.8a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 19.1a3 3 0 0 1-4.2 0l-3.2-3.2a1 1 0 0 1 0-1.5Z"/><path d="M9 10l5 5"/></svg><span>ยางลบ</span></button>
+      <i class="sep"></i>
+      <button id="undoBtn" title="ย้อนกลับ ปุ่มลัด Mod Z"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>ย้อน</span></button>
+      <button id="redoBtn" title="ทำซ้ำ ปุ่มลัด Mod Shift Z"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>ทำซ้ำ</span></button>
+      <button id="clearBtn" title="ล้างกระดาษ"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg><span>ล้าง</span></button>
+    </nav>
+  </section>
+
+  <aside class="panel" id="panel">
+    <h3>เครื่องมือบนโต๊ะ</h3>
+    <div class="inst" id="inst">
+      <button data-i="ruler" class="on" title="ไม้บรรทัด ปุ่มลัด 1"><svg viewBox="0 0 40 40"><rect x="3" y="14" width="34" height="13" rx="2.5" fill="#cfe3ff" stroke="#4f8cff" stroke-width="2"/><path d="M8 14v5M13 14v3M18 14v5M23 14v3M28 14v5M33 14v3" stroke="#4f8cff" stroke-width="1.6"/></svg><span>ไม้บรรทัด</span></button>
+      <button data-i="prot" class="on" title="โพรแทรกเตอร์ ปุ่มลัด 2"><svg viewBox="0 0 40 40"><path d="M4 29a16 16 0 0 1 32 0Z" fill="#ffe7b8" stroke="#f0a020" stroke-width="2" stroke-linejoin="round"/><path d="M20 29 11 17M20 29V15M20 29l9-12" stroke="#f0a020" stroke-width="1.4"/></svg><span>โพรแทรกเตอร์</span></button>
+      <button data-i="comp" class="on" title="วงเวียน ปุ่มลัด 3"><svg viewBox="0 0 40 40"><path d="M20 8 11 33M20 8l9 25" stroke="#8a93a8" stroke-width="3" stroke-linecap="round"/><rect x="17" y="3" width="6" height="7" rx="2" fill="#ff7aa8"/><path d="M28 30l1.5 4.5" stroke="#ffc94d" stroke-width="3.5"/></svg><span>วงเวียน</span></button>
+    </div>
+    <p class="note" id="instNote">ลากตัวเครื่องมือเพื่อย้าย ลากปุ่มกลมเพื่อหมุน</p>
+
+    <h3>สีดินสอ</h3>
+    <div class="colors" id="colors"></div>
+
+    <h3>สร้างตามขั้นตอน</h3>
+    <div class="tasks" id="tasks"></div>
+
+    <div class="guide" id="guide" hidden>
+      <div class="ghead"><b id="gTitle"></b><button class="gx" id="gClose" aria-label="ปิดขั้นตอน">×</button></div>
+      <ol class="gsteps" id="gSteps"></ol>
+      <div class="gbtns">
+        <button class="btn" id="gPrev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>ก่อนหน้า</button>
+        <button class="btn main" id="gShow"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></svg>ทำให้ดู</button>
+        <button class="btn" id="gNext">ถัดไป<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="gbtns two">
+        <button class="btn" id="gAll"><svg viewBox="0 0 24 24"><path d="M5 5v14l8-7ZM13 5v14l8-7Z"/></svg>ทำให้ดูทั้งหมด</button>
+        <button class="btn" id="gReset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>เริ่มข้อนี้ใหม่</button>
+      </div>
+    </div>
+
+    <button class="btn save" id="saveBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>บันทึกเป็นภาพ</button>
+  </aside>
+</main>
+
+<script src="../keys.js?v=3"></script>
+<script src="con.js?v=1"></script>
+</body>
+</html>
