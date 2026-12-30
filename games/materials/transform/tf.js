@@ -1,4 +1,5 @@
-/* การแปลงทางเรขาคณิต: เลื่อนขนาน หมุน สะท้อน ย่อขยาย บนระนาบพิกัดที่ซูมและเลื่อนได้ไม่สิ้นสุด */
+/* การแปลงทางเรขาคณิต: เลื่อนขนาน หมุน สะท้อน ย่อขยาย บนระนาบพิกัดที่ซูมและเลื่อนได้ไม่สิ้นสุด
+   ครูสร้างจุด เส้น รูปหลายเหลี่ยม วงกลม และมุมได้เอง วัตถุทุกชิ้นนิยามจากจุด การแปลงจึงทำกับทุกชิ้นได้ */
 (() => {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -12,41 +13,65 @@
   [[6, 18, 70], [90, 22, 56], [12, 78, 52], [86, 76, 66], [48, 6, 40]].forEach(([x, y, z], i) => $("#floaters").insertAdjacentHTML("beforeend",
     `<div class="fl" style="--x:${x}%;--y:${y}%;--z:${z}px;--d:${9 + i * 2}s;--delay:-${i * 2.3}s"><svg viewBox="0 0 100 100">${FL[i % FL.length]}</svg></div>`));
 
-  /* ---------- รูปต้นแบบ ---------- */
+  /* ---------- รูปสำเร็จ ---------- */
   const SHAPES = {
-    tri: { name: "สามเหลี่ยม", pts: [[2, 1], [6, 1], [2, 4]] },
-    quad: { name: "สี่เหลี่ยมคางหมู", pts: [[1, 2], [6, 2], [5, 5], [2, 5]] },
-    ell: { name: "ตัวแอล", pts: [[2, 1], [5, 1], [5, 3], [4, 3], [4, 6], [2, 6]] },
-    arrow: { name: "ลูกศร", pts: [[1, 3], [4, 3], [4, 1], [7, 4], [4, 7], [4, 5], [1, 5]] },
-    seg: { name: "ส่วนของเส้นตรง", pts: [[2, 1], [6, 4]] },
-    pt: { name: "จุด", pts: [[3, 4]] }
+    tri: { name: "สามเหลี่ยม", poly: [[1, 1], [5, 2], [2, 5]] },
+    rtri: { name: "สามเหลี่ยมมุมฉาก", poly: [[2, 1], [6, 1], [2, 4]] },
+    sq: { name: "สี่เหลี่ยมจัตุรัส", poly: [[1, 1], [4, 1], [4, 4], [1, 4]] },
+    rect: { name: "สี่เหลี่ยมผืนผ้า", poly: [[1, 1], [6, 1], [6, 3], [1, 3]] },
+    para: { name: "สี่เหลี่ยมด้านขนาน", poly: [[1, 1], [5, 1], [6, 3], [2, 3]] },
+    trap: { name: "สี่เหลี่ยมคางหมู", poly: [[1, 2], [6, 2], [5, 5], [2, 5]] },
+    kite: { name: "รูปว่าว", poly: [[3, 1], [5, 4], [3, 6], [1, 4]] },
+    house: { name: "ห้าเหลี่ยมรูปบ้าน", poly: [[1, 1], [5, 1], [5, 4], [3, 6], [1, 4]] },
+    hex: { name: "หกเหลี่ยม", poly: [[2, 1], [4, 1], [5, 3], [4, 5], [2, 5], [1, 3]] },
+    ell: { name: "ตัวแอล", poly: [[2, 1], [5, 1], [5, 3], [4, 3], [4, 6], [2, 6]] },
+    eff: { name: "ตัวเอฟ", poly: [[1, 1], [2, 1], [2, 3], [3, 3], [3, 4], [2, 4], [2, 5], [4, 5], [4, 6], [1, 6]] },
+    arrow: { name: "ลูกศร", poly: [[1, 3], [4, 3], [4, 1], [7, 4], [4, 7], [4, 5], [1, 5]] },
+    circ: { name: "วงกลม", circ: [[3, 3], [5, 3]] },
+    seg: { name: "ส่วนของเส้นตรง", seg: [[2, 1], [6, 4]] },
+    pt: { name: "จุด", pt: [[3, 4]] }
   };
   function figFrom(key) {
-    const p = SHAPES[key].pts, pts = p.map((q, i) => ({ x: q[0], y: q[1], n: String.fromCharCode(65 + i) })), segs = [];
-    if (p.length === 2) segs.push([0, 1]);
-    else if (p.length > 2) for (let i = 0; i < p.length; i++) segs.push([i, (i + 1) % p.length]);
-    return { pts, segs };
+    const s = SHAPES[key], src = s.poly || s.circ || s.seg || s.pt;
+    const pts = src.map((q, i) => ({ x: q[0], y: q[1], n: String.fromCharCode(65 + i) })), idx = pts.map((_, i) => i), objs = [];
+    if (s.poly) objs.push({ t: "poly", p: idx });
+    if (s.circ) { pts[0].n = "O"; pts[1].n = "A"; objs.push({ t: "circ", p: idx }); }
+    if (s.seg) objs.push({ t: "seg", p: idx });
+    return { pts, objs };
   }
-  const DEF = { mode: "tr", tool: "move", shape: "tri", fig: null, tr: { a: -7, b: 2 }, rot: { cx: 0, cy: 0, ang: 90, dir: 1 },
+  const DEF = { mode: "tr", tool: "move", tr: { a: -7, b: 2 }, rot: { cx: 0, cy: 0, ang: 90, dir: 1 },
     ref: { kind: "y", k: -1, px: 0, py: 0 }, dil: { cx: 0, cy: 0, p: 2, q: 1 }, coord: true, guide: true, img: true,
-    names: { ctr: "O", rpt: "O", dctr: "O", ang: "", line: "" }, view: null };
-  const saved = store.get("kp-tf-v2", {});
+    names: { ctr: "O", rpt: "O", dctr: "O", ang: "", line: "" } };
+  const saved = store.get("kp-tf-v3", {});
   let S = Object.assign(JSON.parse(JSON.stringify(DEF)), saved);
   ["tr", "rot", "ref", "dil", "names"].forEach(k => S[k] = Object.assign({}, DEF[k], saved[k] || {}));
-  if (!S.fig || !Array.isArray(S.fig.pts)) S.fig = figFrom(S.shape);
-  const save = () => { S.view = { vx, vy, z: sc / baseSc() }; store.set("kp-tf-v2", S); };
+  S.fig = { pts: [], objs: [] };   // เปิดมาเป็นกระดานเปล่าทุกครั้ง ให้ครูสร้างเอง
+  S.tool = "move"; S.shape = "";
+  const save = () => { const { fig, ...rest } = S; store.set("kp-tf-v3", rest); };
+
+  /* ---------- ย้อนกลับ ---------- */
+  let undoS = [], redoS = [];
+  function snap() { undoS.push(JSON.stringify(S.fig)); if (undoS.length > 80) undoS.shift(); redoS = []; syncUndo(); }
+  function undo() { if (!undoS.length) return; redoS.push(JSON.stringify(S.fig)); S.fig = JSON.parse(undoS.pop()); sel = []; syncUndo(); upd(); }
+  function redo() { if (!redoS.length) return; undoS.push(JSON.stringify(S.fig)); S.fig = JSON.parse(redoS.pop()); sel = []; syncUndo(); upd(); }
+  function syncUndo() { const u = $("#tUndo"), r = $("#tRedo"); if (u) { u.disabled = !undoS.length; r.disabled = !redoS.length; } }
 
   /* ---------- ชื่อ ---------- */
-  const SUBD = "₀₁₂₃₄₅₆₇₈₉";
+  const SUBD = "₀₁₂₃₄₅₆₇₈₉", GREEKS = "αβγδφψω";
   const splitName = n => { const m = /^(.*?)([0-9]*)$/.exec(n || ""); return [m[1], m[2]]; };
   const svgName = (n, prime) => { const [b, d] = splitName(n); return esc(b) + (d ? `<tspan dy="5" style="font-size:.66em">${d}</tspan>` : "") + (prime ? (d ? `<tspan dy="-5">′</tspan>` : "′") : ""); };
   const htmlName = (n, prime) => { const [b, d] = splitName(n); return esc(b) + (d ? `<sub>${d}</sub>` : "") + (prime ? "′" : ""); };
   const nameW = (n, prime) => { const [b, d] = splitName(n); return b.length + d.length * .66 + (prime ? .35 : 0); };
   const centerKeys = () => S.mode === "rot" ? ["ctr"] : S.mode === "dil" ? ["dctr"] : S.mode === "ref" && S.ref.kind === "pt" ? ["rpt"] : [];
   function nextName(extra = []) {
-    const used = new Set(S.fig.pts.map(p => p.n).concat(extra, ["O"]));
+    const used = new Set(S.fig.pts.map(p => p.n).concat(extra, centerKeys().map(k => S.names[k]), ["O"]));
     for (let r = 0; r < 9; r++) for (let i = 0; i < 26; i++) { const n = String.fromCharCode(65 + i) + (r ? r : ""); if (!used.has(n)) return n; }
     return "P" + Date.now() % 100;
+  }
+  function nextGreek() {
+    const used = new Set(S.fig.objs.filter(o => o.t === "ang").map(o => o.n).concat(S.names.ang));
+    for (let r = 0; r < 9; r++) for (const g of GREEKS) { const n = g + (r ? r : ""); if (!used.has(n)) return n; }
+    return "θ";
   }
   function ensureNames() {
     const seen = new Set();
@@ -85,12 +110,53 @@
   const pair = p => `(${num(p[0])}, ${num(p[1])})`;
   const signed = (base, v) => v === 0 ? base : `${base} ${v > 0 ? "+" : "−"} ${num(Math.abs(v))}`;
   const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   function kText(html) { // อัตราส่วนแบบเศษส่วนอย่างต่ำ
     let { p, q } = S.dil; const g = gcd(p, q) || 1; p /= g; q /= g;
     if (q === 1) return num(p);
     const s = p < 0 ? "−" : "";
     return html ? `${s}<span class="frac">${Math.abs(p)}<i>${q}</i></span>` : `${s}${Math.abs(p)}/${q}`;
   }
+  function circum(a, b, c) {
+    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+    if (Math.abs(d) < 1e-9) return null;
+    const a2 = a[0] ** 2 + a[1] ** 2, b2 = b[0] ** 2 + b[1] ** 2, c2 = c[0] ** 2 + c[1] ** 2;
+    return [(a2 * (b[1] - c[1]) + b2 * (c[1] - a[1]) + c2 * (a[1] - b[1])) / d, (a2 * (c[0] - b[0]) + b2 * (a[0] - c[0]) + c2 * (b[0] - a[0])) / d];
+  }
+
+  /* ---------- วัตถุ ---------- */
+  // จุด {x, y, n, dep?: ["mid", a, b]}   วัตถุ {t, p: [ดัชนีจุด], r?, o?, n?}
+  const LINEISH = new Set(["seg", "line", "ray", "vec", "perp", "par"]);
+  function resolvePts() {
+    S.fig.pts.forEach(p => { if (p.dep && p.dep[0] === "mid") { const a = S.fig.pts[p.dep[1]], b = S.fig.pts[p.dep[2]]; if (a && b) { p.x = (a.x + b.x) / 2; p.y = (a.y + b.y) / 2; } } });
+  }
+  function prims() { // รูปเรขาคณิตของวัตถุ เป็นจุดในระนาบ
+    const P = S.fig.pts.map(p => [p.x, p.y]), out = [];
+    S.fig.objs.forEach((o, i) => {
+      const q = o.p.map(j => P[j]);
+      if (q.some(v => !v)) { out.push(null); return; }
+      let r = null;
+      if (o.t === "seg" || o.t === "line" || o.t === "ray" || o.t === "vec") r = { k: o.t, P: q };
+      else if (o.t === "poly") r = { k: "poly", P: q };
+      else if (o.t === "circ") r = { k: "circ", P: q };
+      else if (o.t === "circr") r = { k: "circ", P: [q[0], [q[0][0] + o.r, q[0][1]]] };
+      else if (o.t === "circ3") { const c = circum(q[0], q[1], q[2]); r = c ? { k: "circ", P: [c, q[0]] } : null; }
+      else if (o.t === "perp" || o.t === "par") {
+        const b = out[o.o]; if (b && b.P.length >= 2 && LINEISH.has(S.fig.objs[o.o].t)) {
+          const d = [b.P[1][0] - b.P[0][0], b.P[1][1] - b.P[0][1]], v = o.t === "perp" ? [-d[1], d[0]] : d;
+          r = { k: "line", P: [q[0], [q[0][0] + v[0], q[0][1] + v[1]]] };
+        }
+      } else if (o.t === "ang") r = { k: "ang", P: q };
+      if (r) r.i = i;
+      out.push(r);
+    });
+    return out;
+  }
+  function angleDeg(a, b, c) { // มุม ABC ขนาดไม่เกิน 180 องศา
+    const u = Math.atan2(a[1] - b[1], a[0] - b[0]), v = Math.atan2(c[1] - b[1], c[0] - b[0]);
+    let d = Math.abs(u - v) * 180 / Math.PI; if (d > 180) d = 360 - d; return d;
+  }
+  const degTxt = d => { const r = Math.round(d * 10) / 10; return (Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : r) + "°"; };
 
   /* ---------- มุมมอง: ซูมและเลื่อนได้ไม่สิ้นสุด ---------- */
   const sv = $("#sv"), box = $("#box");
@@ -98,7 +164,7 @@
   const baseSc = () => Math.min(W, H) / 19;
   const X = x => W / 2 + (x - vx) * sc, Y = y => H / 2 - (y - vy) * sc;
   const toM = (px, py) => [vx + (px - W / 2) / sc, vy - (py - H / 2) / sc];
-  const P = p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;
+  const PS = p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;
   function steps() {
     let major = 1;
     outer: for (let e = -3; e < 6; e++) for (const m of [1, 2, 5]) { const s = m * 10 ** e; if (s * sc >= 34) { major = s; break outer; } }
@@ -112,8 +178,7 @@
     const z = first ? 1 : sc / baseSc();
     W = Math.max(200, r.width); H = Math.max(200, r.height);
     sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    if (first && S.view && isFinite(S.view.z)) { vx = S.view.vx; vy = S.view.vy; sc = baseSc() * S.view.z; }
-    else sc = baseSc() * z;
+    sc = baseSc() * z;
     render();
   }
   function zoomAt(px, py, f) {
@@ -124,7 +189,7 @@
   function animView(tx, ty, tsc) {
     const a = { vx, vy, sc }, t0 = performance.now();
     const st = now => { const k = Math.min(1, (now - t0) / 380), e = 1 - Math.pow(1 - k, 3);
-      vx = a.vx + (tx - a.vx) * e; vy = a.vy + (ty - a.vy) * e; sc = a.sc * Math.pow(tsc / a.sc, e); render(); if (k < 1) requestAnimationFrame(st); else save(); };
+      vx = a.vx + (tx - a.vx) * e; vy = a.vy + (ty - a.vy) * e; sc = a.sc * Math.pow(tsc / a.sc, e); render(); if (k < 1) requestAnimationFrame(st); };
     requestAnimationFrame(st);
   }
 
@@ -174,25 +239,25 @@
   }
 
   /* ---------- วาดกระดาน ---------- */
-  let tAnim = 1, playing = false, hot = null, pend = null, mouse = null, edKey = null;
-  function cycleOrder(f) {
-    const n = f.pts.length;
-    if (n < 3 || f.segs.length !== n) return null;
-    const adj = f.pts.map(() => []);
-    f.segs.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
-    if (adj.some(a => a.length !== 2)) return null;
-    const ord = [0]; let prev = -1, cur = 0;
-    for (;;) { const nx = adj[cur][0] !== prev ? adj[cur][0] : adj[cur][1]; if (nx === 0) break; if (ord.includes(nx)) return null; ord.push(nx); prev = cur; cur = nx; }
-    return ord.length === n ? ord : null;
-  }
+  let tAnim = 1, playing = false, hot = null, sel = [], mouse = null, edKey = null, selObj = null;
   function lineDef() { // จุดหนึ่งบนเส้น ทิศทาง และชื่อสมการ
     const { kind, k } = S.ref;
     return { x: [[0, 0], [1, 0], "แกน X"], y: [[0, 0], [0, 1], "แกน Y"], yx: [[0, 0], [1, 1], "y = x"], ynx: [[0, 0], [1, -1], "y = −x"],
       xk: [[k, 0], [0, 1], `x = ${num(k)}`], yk: [[0, k], [1, 0], `y = ${num(k)}`] }[kind];
   }
+  function lineEnds(a, b, kind) { // จุดปลายบนจอของเส้นตรงหรือรังสี
+    const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1, L = (W + H) / sc * 2, u = [d[0] / l, d[1] / l];
+    return [kind === "ray" ? a : [a[0] - u[0] * L, a[1] - u[1] * L], [a[0] + u[0] * L, a[1] + u[1] * L]];
+  }
+  function arcPts(b, a, c, r) { // ส่วนโค้งของมุม ABC ด้านที่ไม่เกิน 180 องศา
+    let u = Math.atan2(a[1] - b[1], a[0] - b[0]), v = Math.atan2(c[1] - b[1], c[0] - b[0]), d = v - u;
+    while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const out = []; for (let k = 0; k <= 24; k++) { const t = u + d * k / 24; out.push([b[0] + r * Math.cos(t), b[1] + r * Math.sin(t)]); }
+    return { pts: out, mid: u + d / 2 };
+  }
   function render() {
     if (!W) return;
-    ensureNames();
+    resolvePts(); ensureNames();
     const out = [], segs = [], fixed = [], labels = [];
     const G = steps(), [x0, y1] = toM(0, 0), [x1, y0] = toM(W, H);
     const seg = (a, b, w) => segs.push([X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), w]);
@@ -208,7 +273,6 @@
     const ax = X(0), ay = Y(0);
     if (ay >= 0 && ay <= H) { out.push(`<line class="axis" x1="0" y1="${ay}" x2="${W}" y2="${ay}"/><path d="M${W},${ay} l-13,-7 v14Z" fill="#8a7097"/>`); segs.push([0, ay, W, ay, 40]); }
     if (ax >= 0 && ax <= W) { out.push(`<line class="axis" x1="${ax}" y1="0" x2="${ax}" y2="${H}"/><path d="M${ax},0 l-7,13 h14Z" fill="#8a7097"/>`); segs.push([ax, 0, ax, H, 40]); }
-    // ตัวเลขบนแกน ติดขอบเมื่อแกนเลื่อนออกนอกจอ
     const tyX = Math.min(Math.max(ay + 18, 16), H - 6), txY = Math.min(Math.max(ax - 6, 34), W - 6);
     for (let i = Math.ceil(x0 / G.major); i * G.major <= x1; i++) if (i) {
       const v = i * G.major, s = num(v), w = s.length * 7.6, x = X(v);
@@ -225,32 +289,30 @@
     out.push(`<text class="axl" x="${yx}" y="22">Y</text>`); fixed.push([yx, 6, yx + 12, 24, 6]);
 
     const F = S.fig, pts = F.pts.map(p => [p.x, p.y]), done = pts.map(p => mapP(p, 1)), cur = pts.map(p => mapP(p, tAnim));
-    const showImg = (S.img || playing) && pts.length > 0;
-    const ord = cycleOrder(F);
+    const PR = prims(), showImg = (S.img || playing) && (pts.length > 0);
+    const PRimg = PR.map(r => r && { k: r.k, i: r.i, P: r.P.map(p => mapP(p, tAnim)) });
 
     // เส้นสะท้อน
     let mirror = null;
     if (S.mode === "ref" && S.ref.kind !== "pt") {
-      const [p0, d, eq] = lineDef(), L = (W + H) / sc * 2, dl = Math.hypot(d[0], d[1]), u = [d[0] / dl, d[1] / dl];
-      const a = [p0[0] - u[0] * L, p0[1] - u[1] * L], b = [p0[0] + u[0] * L, p0[1] + u[1] * L];
+      const [p0, d, eq] = lineDef(), [a, b] = lineEnds(p0, [p0[0] + d[0], p0[1] + d[1]], "line"), dl = Math.hypot(d[0], d[1]);
       out.push(`<line class="mirror" x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}"/>`);
-      seg(a, b, 300); mirror = { a, b, eq, u };
+      seg(a, b, 300); mirror = { a, b, eq, u: [d[0] / dl, d[1] / dl] };
     }
     // เส้นช่วย
     if (S.guide && showImg) {
       if (S.mode === "tr") pts.forEach((p, i) => {
         const q = cur[i];
-        if (Math.hypot(q[0] - p[0], q[1] - p[1]) * sc < 10) return;
+        if (dist(p, q) * sc < 10) return;
         out.push(`<line class="guide" x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}"/>` + arrowHead(p, q)); seg(p, q, 25);
       });
-      if (S.mode === "dil") { // รังสีจากจุดศูนย์กลางผ่านจุดและภาพ
+      if (S.mode === "dil") {
         const c = [S.dil.cx, S.dil.cy];
         pts.forEach((p, i) => {
-          const q = cur[i], rp = Math.hypot(p[0] - c[0], p[1] - c[1]), far = Math.max(rp, Math.hypot(q[0] - c[0], q[1] - c[1]));
+          const q = cur[i], rp = dist(p, c), far = Math.max(rp, dist(q, c));
           if (far * sc < 4) return;
           const dir = rp > 1e-9 ? [p[0] - c[0], p[1] - c[1]] : [q[0] - c[0], q[1] - c[1]], dl = Math.hypot(dir[0], dir[1]), ex = far + 14 / sc;
-          const e = [c[0] + dir[0] / dl * ex, c[1] + dir[1] / dl * ex];
-          const s = kVal() < 0 ? [c[0] - dir[0] / dl * ex, c[1] - dir[1] / dl * ex] : c;
+          const e = [c[0] + dir[0] / dl * ex, c[1] + dir[1] / dl * ex], s = kVal() < 0 ? [c[0] - dir[0] / dl * ex, c[1] - dir[1] / dl * ex] : c;
           out.push(`<line class="guide" x1="${X(s[0])}" y1="${Y(s[1])}" x2="${X(e[0])}" y2="${Y(e[1])}"/>`); seg(s, e, 25);
         });
       }
@@ -259,81 +321,115 @@
         pts.forEach((p, i) => {
           out.push(`<line class="guide" x1="${X(c[0])}" y1="${Y(c[1])}" x2="${X(p[0])}" y2="${Y(p[1])}" style="opacity:.5"/><line class="guide" x1="${X(c[0])}" y1="${Y(c[1])}" x2="${X(cur[i][0])}" y2="${Y(cur[i][1])}" style="opacity:.5"/>`);
           seg(c, p, 12); seg(c, cur[i], 12);
-          const rq = Math.hypot(p[0] - c[0], p[1] - c[1]), aq = Math.atan2(p[1] - c[1], p[0] - c[0]);
+          const rq = dist(p, c), aq = Math.atan2(p[1] - c[1], p[0] - c[0]);
           if (rq * sc < 6 || Math.abs(sweep) < .01) return;
           const path = []; for (let k = 0; k <= n; k++) { const a = aq + sweep * k / n; path.push([c[0] + rq * Math.cos(a), c[1] + rq * Math.sin(a)]); }
-          out.push(`<path class="guide" style="opacity:.8" d="M${path.map(P).join(" L")}"/>`);
+          out.push(`<path class="guide" style="opacity:.8" d="M${path.map(PS).join(" L")}"/>`);
           for (let k = 0; k < n; k += 4) seg(path[k], path[k + 4], 20);
         });
       }
       if (S.mode === "ref") pts.forEach((p, i) => {
-        const q = done[i], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        const q = done[i], d = dist(p, q);
         if (d * sc < 4) return;
         out.push(`<line class="guide" x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}"/>`); seg(p, q, 25);
         const ux = (q[0] - p[0]) / d, uy = (q[1] - p[1]) / d, t = 7 / sc;
         [.25, .75].forEach(f => { const c = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; out.push(`<line class="gsolid" x1="${X(c[0] + uy * t)}" y1="${Y(c[1] - ux * t)}" x2="${X(c[0] - uy * t)}" y2="${Y(c[1] + ux * t)}"/>`); });
-        if (mirror) { // มุมฉากที่เส้นสะท้อน
+        if (mirror) {
           const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], s = 10 / sc, v = mirror.u;
-          out.push(`<path class="gsolid" d="M${P([m[0] - ux * s, m[1] - uy * s])} L${P([m[0] - ux * s + v[0] * s, m[1] - uy * s + v[1] * s])} L${P([m[0] + v[0] * s, m[1] + v[1] * s])}"/>`);
+          out.push(`<path class="gsolid" d="M${PS([m[0] - ux * s, m[1] - uy * s])} L${PS([m[0] - ux * s + v[0] * s, m[1] - uy * s + v[1] * s])} L${PS([m[0] + v[0] * s, m[1] + v[1] * s])}"/>`);
         }
       });
     }
     // ส่วนโค้งบอกมุมหมุน
     let angLabel = null;
     if (S.mode === "rot" && showImg) {
-      const c = [S.rot.cx, S.rot.cy], p = pts.find(q => Math.hypot(q[0] - c[0], q[1] - c[1]) * sc > 20) || pts[0];
-      const r = Math.hypot(p[0] - c[0], p[1] - c[1]), a0 = Math.atan2(p[1] - c[1], p[0] - c[0]), sweep = rad(S.rot.ang * S.rot.dir * tAnim);
+      const c = [S.rot.cx, S.rot.cy], p = pts.find(q => dist(q, c) * sc > 20) || pts[0];
+      const r = dist(p, c), a0 = Math.atan2(p[1] - c[1], p[0] - c[0]), sweep = rad(S.rot.ang * S.rot.dir * tAnim);
       if (r * sc > 6 && Math.abs(sweep) > .01) {
         const rr = Math.min(r, Math.max(34 / sc, r * .5)), n = 40, arc = [];
         for (let k = 0; k <= n; k++) { const a = a0 + sweep * k / n; arc.push([c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)]); }
-        out.push(`<path class="gsolid" style="stroke-width:3" d="M${arc.map(P).join(" L")}"/>` + arrowHead(arc[n - 3], arc[n], 12));
+        out.push(`<path class="gsolid" style="stroke-width:3" d="M${arc.map(PS).join(" L")}"/>` + arrowHead(arc[n - 3], arc[n], 12));
         for (let k = 0; k < n; k += 4) seg(arc[k], arc[k + 4], 160);
         const am = a0 + sweep / 2, deg = Math.round(Math.abs(S.rot.ang * tAnim)), nm = S.names.ang;
         angLabel = { at: [X(c[0] + rr * Math.cos(am)), Y(c[1] + rr * Math.sin(am))], pref: [Math.cos(am), -Math.sin(am)], r0: 4,
           lines: [{ html: (nm ? svgName(nm) + " = " : "") + deg + "°", w: (nm ? nameW(nm) + 3 : 0) + String(deg).length + .7, fs: 16, cls: "alab", edit: "ang" }] };
       }
     }
-    // รูปต้นแบบและภาพที่ได้
-    const drawFig = (P2, fcls, scls, w) => {
-      if (ord) out.push(`<path class="${fcls}" d="M${ord.map(i => P(P2[i])).join(" L")} Z"/>`);
-      F.segs.forEach(([a, b]) => { out.push(`<line class="${scls}" x1="${X(P2[a][0])}" y1="${Y(P2[a][1])}" x2="${X(P2[b][0])}" y2="${Y(P2[b][1])}"/>`); seg(P2[a], P2[b], w); });
+    // วัตถุของรูปต้นแบบและภาพ
+    const drawPrims = (list, o, img) => {
+      const c = o ? "o" : "m", w = 300;
+      list.forEach(r => {
+        if (!r) return;
+        const P = r.P, hl = !img && selObj === r.i ? ' style="filter:drop-shadow(0 0 5px #ff5e8a)"' : "";
+        if (r.k === "poly") {
+          out.push(`<path class="${c}fill"${hl} d="M${P.map(PS).join(" L")} Z"/>`);
+          P.forEach((p, k) => { const q = P[(k + 1) % P.length]; out.push(`<line class="${c}seg" x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}"/>`); seg(p, q, w); });
+        } else if (r.k === "seg" || r.k === "vec") {
+          out.push(`<line class="${c}seg"${hl} x1="${X(P[0][0])}" y1="${Y(P[0][1])}" x2="${X(P[1][0])}" y2="${Y(P[1][1])}"/>`); seg(P[0], P[1], w);
+          if (r.k === "vec") out.push(arrowHead(P[0], P[1], 14, o ? "#ff7a59" : "#7c5cff"));
+        } else if (r.k === "line" || r.k === "ray") {
+          const [a, b] = lineEnds(P[0], P[1], r.k);
+          out.push(`<line class="${c}seg"${hl} x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}"/>`); seg(a, b, w);
+        } else if (r.k === "circ") {
+          const rr = dist(P[0], P[1]) * sc;
+          out.push(`<circle class="${c}circ"${hl} cx="${X(P[0][0])}" cy="${Y(P[0][1])}" r="${rr}"/>`);
+          for (let k = 0; k < 32; k++) { const a1 = k / 32 * Math.PI * 2, a2 = (k + 1) / 32 * Math.PI * 2; segs.push([X(P[0][0]) + rr * Math.cos(a1), Y(P[0][1]) + rr * Math.sin(a1), X(P[0][0]) + rr * Math.cos(a2), Y(P[0][1]) + rr * Math.sin(a2), w]); }
+        } else if (r.k === "ang") {
+          const [a, b, cc] = P, rr = Math.min(dist(a, b), dist(cc, b), 30 / sc + .0001), A = arcPts(b, a, cc, rr);
+          out.push(`<path class="${c}ang"${hl} d="M${PS(b)} L${A.pts.map(PS).join(" L")} Z"/>`);
+          [a, cc].forEach(q => { out.push(`<line class="${c}seg" style="stroke-width:2" x1="${X(b[0])}" y1="${Y(b[1])}" x2="${X(q[0])}" y2="${Y(q[1])}"/>`); seg(b, q, 120); });
+          const ob = S.fig.objs[r.i], d = angleDeg(a, b, cc), nm = ob.n || "";
+          labels.push({ at: [X(b[0] + rr * Math.cos(A.mid)), Y(b[1] + rr * Math.sin(A.mid))], pref: [Math.cos(A.mid), -Math.sin(A.mid)], r0: 4,
+            lines: [{ html: (nm ? svgName(nm, img) + " = " : "") + degTxt(d), w: (nm ? nameW(nm, img) + 3 : 0) + degTxt(d).length * .9, fs: 15, cls: "alab", edit: "o" + r.i }] });
+        }
+      });
     };
-    drawFig(pts, "ofill", "oseg", 300);
+    drawPrims(PR, true, false);
     if (showImg) {
-      if (playing && tAnim < 1 && ord) out.push(`<path class="ghost" d="M${ord.map(i => P(done[i])).join(" L")} Z"/>`);
-      drawFig(cur, "mfill", "mseg", 300);
+      if (playing && tAnim < 1) PR.forEach(r => { if (r && r.k === "poly") out.push(`<path class="ghost" d="M${r.P.map(p => PS(mapP(p))).join(" L")} Z"/>`); });
+      drawPrims(PRimg, false, true);
     }
-    // เส้นยางขณะสร้างเส้น
-    if (S.tool === "seg" && pend != null && mouse && F.pts[pend]) out.push(`<line class="rubber" x1="${X(F.pts[pend].x)}" y1="${Y(F.pts[pend].y)}" x2="${mouse[0]}" y2="${mouse[1]}"/>`);
+    // ตัวอย่างระหว่างสร้าง
+    if (mouse && sel.length && TOOLS[S.tool] && !TOOLS[S.tool].noRubber) {
+      const last = F.pts[sel[sel.length - 1]], first = F.pts[sel[0]];
+      if (last) {
+        if (S.tool === "circ" && sel.length === 1) out.push(`<circle class="prev" cx="${X(last.x)}" cy="${Y(last.y)}" r="${Math.hypot(mouse[0] - X(last.x), mouse[1] - Y(last.y))}"/>`);
+        else out.push(`<line class="rubber" x1="${X(last.x)}" y1="${Y(last.y)}" x2="${mouse[0]}" y2="${mouse[1]}"/>`);
+        if (S.tool === "poly" && sel.length > 1) out.push(`<path class="prev" d="M${sel.map(i => PS([F.pts[i].x, F.pts[i].y])).join(" L")}"/>`);
+      }
+      void first;
+    }
     // จุดศูนย์กลาง
     const ck = centerKeys()[0];
     if (ck) {
-      const c = ck === "ctr" ? [S.rot.cx, S.rot.cy] : ck === "dctr" ? [S.dil.cx, S.dil.cy] : [S.ref.px, S.ref.py], n = S.names[ck];
+      const c = centerPos(ck), n = S.names[ck];
       out.push(`<circle class="ctr${hot === ck ? " hot" : ""}" cx="${X(c[0])}" cy="${Y(c[1])}" r="8"/><circle cx="${X(c[0])}" cy="${Y(c[1])}" r="2.6" fill="#ff5e8a"/>`);
       fixed.push([X(c[0]) - 11, Y(c[1]) - 11, X(c[0]) + 11, Y(c[1]) + 11, 40]);
       const ln = [{ html: svgName(n), w: nameW(n), fs: 17, cls: "mlab", edit: ck }];
       if (S.coord) ln.push({ html: pair(c), w: pair(c).length * .92, fs: 13.5, cls: "cd lc" });
       labels.push({ at: [X(c[0]), Y(c[1])], pref: [-.7, .7], r0: 9, lines: ln });
     }
-    // จุดยอด
+    // จุด
     const pref = (P2, i) => {
       if (P2.length < 2) return [-.7, -.7];
       const cx = P2.reduce((s, q) => s + q[0], 0) / P2.length, cy = P2.reduce((s, q) => s + q[1], 0) / P2.length;
       const dx = P2[i][0] - cx, dy = -(P2[i][1] - cy), L = Math.hypot(dx, dy);
       return L < 1e-6 ? [-.7, -.7] : [dx / L, dy / L];
     };
+    pts.forEach((p, i) => {
+      out.push(`<circle class="vx vo${F.pts[i].dep ? " dep" : ""}${hot === "p" + i ? " hot" : ""}${sel.includes(i) ? " pend" : ""}" cx="${X(p[0])}" cy="${Y(p[1])}" r="${F.pts[i].dep ? 5.5 : 7}"/>`);
+      fixed.push([X(p[0]) - 9, Y(p[1]) - 9, X(p[0]) + 9, Y(p[1]) + 9, 40]);
+    });
+    if (showImg) cur.forEach(p => { out.push(`<circle class="vx vm" cx="${X(p[0])}" cy="${Y(p[1])}" r="6.5"/>`); fixed.push([X(p[0]) - 9, Y(p[1]) - 9, X(p[0]) + 9, Y(p[1]) + 9, 40]); });
     const vLabels = (P2, prime, cls) => P2.forEach((p, i) => {
       const n = F.pts[i].n, ln = [{ html: svgName(n, prime), w: nameW(n, prime), fs: 19, cls: "lbl " + cls, edit: "p" + i }];
       if (S.coord && !(prime && playing)) ln.push({ html: pair(p), w: pair(p).length * .92, fs: 13.5, cls: "cd " + cls });
       labels.push({ at: [X(p[0]), Y(p[1])], pref: pref(P2, i), r0: 8, lines: ln });
     });
-    pts.forEach((p, i) => {
-      out.push(`<circle class="vx vo${hot === "p" + i ? " hot" : ""}${pend === i ? " pend" : ""}" cx="${X(p[0])}" cy="${Y(p[1])}" r="7"/>`);
-      fixed.push([X(p[0]) - 9, Y(p[1]) - 9, X(p[0]) + 9, Y(p[1]) + 9, 40]);
-    });
-    if (showImg) cur.forEach(p => { out.push(`<circle class="vx vm" cx="${X(p[0])}" cy="${Y(p[1])}" r="7"/>`); fixed.push([X(p[0]) - 9, Y(p[1]) - 9, X(p[0]) + 9, Y(p[1]) + 9, 40]); });
+    const lab0 = labels.splice(0);   // ป้ายมุมของวัตถุวางหลังป้ายจุด
     vLabels(pts, false, "lo");
     if (showImg) vLabels(cur, true, "lm");
+    labels.push(...lab0);
     if (angLabel) labels.push(angLabel);
     if (mirror) {
       const nm = S.names.line, txt = nm ? `${svgName(nm)} (${mirror.eq})` : mirror.eq, w = (nm ? nameW(nm) + 1.6 : 0) + mirror.eq.length * .86;
@@ -351,16 +447,16 @@
     sv.innerHTML = out.join("");
     renderSide(done);
   }
-  function clipT(A, B) { // ช่วงพารามิเตอร์ของเส้นที่อยู่ในกรอบจอ
+  function clipT(A, B) {
     let t0 = 0, t1 = 1; const dx = B[0] - A[0], dy = B[1] - A[1];
     [[-dx, A[0] - 20], [dx, W - 20 - A[0]], [-dy, A[1] - 20], [dy, H - 20 - A[1]]].forEach(([p, q]) => {
       if (p === 0) return; const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
     });
     return t0 <= t1 ? [t0, t1] : [.45, .55];
   }
-  function arrowHead(a, b, size = 12) {
+  function arrowHead(a, b, size = 12, color = "var(--gold)") {
     const dx = X(b[0]) - X(a[0]), dy = Y(b[1]) - Y(a[1]), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, bx = X(b[0]), by = Y(b[1]);
-    return `<path style="fill:var(--gold)" d="M${bx},${by} L${bx - ux * size - uy * size * .55},${by - uy * size + ux * size * .55} L${bx - ux * size + uy * size * .55},${by - uy * size - ux * size * .55}Z"/>`;
+    return `<path style="fill:${color}" d="M${bx},${by} L${bx - ux * size - uy * size * .55},${by - uy * size + ux * size * .55} L${bx - ux * size + uy * size * .55},${by - uy * size - ux * size * .55}Z"/>`;
   }
 
   /* ---------- แผงด้านข้าง ---------- */
@@ -392,7 +488,7 @@
   function renderSide(done) {
     $("#rule").innerHTML = ruleText();
     $("#coords").innerHTML = S.fig.pts.length ? S.fig.pts.map((p, i) => `<div class="cp"><span class="a">${htmlName(p.n)} ${pair([p.x, p.y])}</span><span class="b">${S.img ? `${htmlName(p.n, true)} ${pair(done[i])}` : `<span class="q">${htmlName(p.n, true)} (?, ?)</span>`}</span></div>`).join("")
-      : `<div class="cp"><span class="q">ยังไม่มีจุด เลือกสร้างจุดแล้วแตะบนกระดาน</span></div>`;
+      : `<div class="cp"><span class="q">กระดานยังว่าง เลือกเครื่องมือด้านบนกระดานเพื่อสร้างจุด เส้น หรือรูป</span></div>`;
     $$(".stepper").forEach(st => { const [g, k] = st.dataset.k.split("."); $("b", st).textContent = num(S[g][k]); });
     $("#angRange").value = S.rot.ang; $("#angTxt").textContent = S.rot.ang + "°";
     $$("#angChips .chip").forEach(c => c.setAttribute("aria-pressed", +c.dataset.a === S.rot.ang));
@@ -404,19 +500,18 @@
     $("#refP").hidden = S.ref.kind !== "pt";
     $$("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === S.mode));
     $$(".opts").forEach(o => o.classList.toggle("on", o.dataset.for === S.mode));
-    $$("#tools button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === S.tool));
     $("#tgCoord").setAttribute("aria-pressed", S.coord); $("#tgGuide").setAttribute("aria-pressed", S.guide); $("#tgImg").setAttribute("aria-pressed", S.img);
   }
   const upd = () => { save(); render(); };
 
-  /* ---------- ปุ่มต่างๆ ---------- */
+  /* ---------- ปุ่มในแผง ---------- */
   $$("#tabs button").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; tAnim = 1; closeEd(); upd(); });
   const LIM = { "tr.a": [-50, 50], "tr.b": [-50, 50], "rot.cx": [-50, 50], "rot.cy": [-50, 50], "ref.k": [-50, 50], "ref.px": [-50, 50], "ref.py": [-50, 50],
     "dil.cx": [-50, 50], "dil.cy": [-50, 50], "dil.p": [-9, 9], "dil.q": [1, 9] };
   $$(".stepper").forEach(st => $$("button", st).forEach(b => b.onclick = () => {
     const [g, k] = st.dataset.k.split("."), [lo, hi] = LIM[st.dataset.k];
     let v = Math.round(S[g][k]) + +b.dataset.d;
-    if (st.dataset.k === "dil.p" && v === 0) v += +b.dataset.d;   // k เป็น 0 ไม่ได้
+    if (st.dataset.k === "dil.p" && v === 0) v += +b.dataset.d;
     S[g][k] = Math.max(lo, Math.min(hi, v)); tAnim = 1; upd();
   }));
   $("#rotOrigin").onclick = () => { S.rot.cx = 0; S.rot.cy = 0; upd(); };
@@ -432,24 +527,107 @@
     $("#refChips").insertAdjacentHTML("beforeend", `<button class="chip" data-k="${k}"><span class="math">${l}</span></button>`));
   $$("#refChips .chip").forEach(c => c.onclick = () => { S.ref.kind = c.dataset.k; tAnim = 1; upd(); });
   Object.entries(SHAPES).forEach(([k, s]) => $("#shapeChips").insertAdjacentHTML("beforeend", `<button class="chip" data-s="${k}">${s.name}</button>`));
-  $$("#shapeChips .chip").forEach(c => c.onclick = () => { S.shape = c.dataset.s; S.fig = figFrom(S.shape); pend = null; tAnim = 1; upd(); });
-  $("#drawOwn").onclick = () => { S.shape = "custom"; S.fig = { pts: [], segs: [] }; setTool("point"); upd(); };
+  $$("#shapeChips .chip").forEach(c => c.onclick = () => {
+    if (S.fig.pts.length) snap();
+    S.shape = c.dataset.s; S.fig = figFrom(S.shape); sel = []; tAnim = 1; setTool("move", true); upd();
+  });
+  function clearAll() {
+    if (!S.fig.pts.length && !S.fig.objs.length) { toast("กระดานว่างอยู่แล้ว"); return; }
+    snap(); S.fig = { pts: [], objs: [] }; S.shape = ""; sel = []; upd(); toast("ล้างกระดานแล้ว กดย้อนกลับเพื่อเอาคืนได้");
+  }
+  $("#clearAll").onclick = clearAll;
   $("#tgCoord").onclick = () => { S.coord = !S.coord; upd(); };
   $("#tgGuide").onclick = () => { S.guide = !S.guide; upd(); };
   $("#tgImg").onclick = () => { S.img = !S.img; upd(); if (!S.img) toast("ซ่อนภาพที่ได้แล้ว ให้นักเรียนลองหาเองก่อน"); };
-  const TOOL_HINT = { move: "ลากจุดเพื่อย้าย ลากพื้นที่ว่างเพื่อเลื่อนกระดาน", point: "แตะบนกระดานเพื่อสร้างจุด", seg: "แตะจุดแรกแล้วแตะจุดถัดไปเพื่อลากเส้น แตะจุดเดิมซ้ำเพื่อจบ", del: "แตะจุดหรือเส้นที่ต้องการลบ" };
-  function setTool(t) { S.tool = t; pend = null; closeEd(); hint(TOOL_HINT[t]); render(); save(); }
-  $$("#tools button").forEach(b => b.onclick = () => setTool(b.dataset.tool));
-  $("#zIn").onclick = () => { zoomAt(W / 2, H / 2, 1.4); upd(); };
-  $("#zOut").onclick = () => { zoomAt(W / 2, H / 2, 1 / 1.4); upd(); };
+  $("#zIn").onclick = () => { zoomAt(W / 2, H / 2, 1.4); render(); };
+  $("#zOut").onclick = () => { zoomAt(W / 2, H / 2, 1 / 1.4); render(); };
   $("#zHome").onclick = () => animView(0, 0, baseSc());
+
+  /* ---------- แถบเครื่องมือสร้าง ---------- */
+  const PT = (x, y, c = "#7c5cff") => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}" stroke="#fff" stroke-width="1.2"/>`;
+  const LN = (x1, y1, x2, y2, c = "#3d2a4f", w = 1.8) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const ICON = {
+    move: `<path d="M9 5l15 9.5-6.5 1.6L14 22.5Z" fill="#3d2a4f"/>`,
+    point: PT(11, 20) + `<text x="17" y="15" font-size="11" font-weight="700" fill="#7c5cff" font-family="sans-serif">A</text>`,
+    mid: LN(5, 25, 27, 7) + PT(5, 25) + PT(27, 7) + PT(16, 16, "#ff5e8a"),
+    line: LN(2, 26, 30, 6) + PT(10, 20) + PT(21, 12),
+    seg: LN(6, 24, 26, 8) + PT(6, 24) + PT(26, 8),
+    ray: LN(6, 24, 30, 5) + PT(6, 24) + PT(17, 15.5),
+    vec: LN(6, 24, 23, 10) + `<path d="M27 7l-8 2.5 4 4.5Z" fill="#3d2a4f"/>` + PT(6, 24),
+    perp: LN(3, 22, 29, 13) + LN(12, 4, 19, 28, "#ff5e8a") + PT(13.5, 8),
+    par: LN(3, 25, 29, 15) + LN(3, 16, 29, 6, "#ff5e8a") + PT(10, 13.3),
+    poly: `<path d="M8 23 13 7 26 18Z" fill="rgba(255,122,89,.35)" stroke="#e2553a" stroke-width="1.6"/>` + PT(8, 23) + PT(13, 7) + PT(26, 18),
+    rpoly: `<path d="M16 5 26.5 12.6 22.5 25 9.5 25 5.5 12.6Z" fill="rgba(255,122,89,.35)" stroke="#e2553a" stroke-width="1.6"/>` + PT(9.5, 25) + PT(22.5, 25) + PT(16, 5, "#ff5e8a") + PT(26.5, 12.6, "#ff5e8a") + PT(5.5, 12.6, "#ff5e8a"),
+    circ: `<circle cx="15" cy="17" r="10" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + PT(15, 17) + PT(22, 10),
+    circr: `<circle cx="15" cy="17" r="10" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + LN(15, 17, 25, 17, "#ff5e8a") + PT(15, 17),
+    circ3: `<circle cx="16" cy="16" r="10.5" fill="none" stroke="#3d2a4f" stroke-width="1.8"/>` + PT(6.5, 12) + PT(22, 7.5) + PT(20, 25.5),
+    ang: LN(6, 25, 28, 25) + LN(6, 25, 22, 8) + `<path d="M15 25 A9 9 0 0 0 12.2 18.4 L6 25Z" fill="rgba(255,94,138,.3)" stroke="#ff5e8a" stroke-width="1.4"/><text x="18" y="22" font-size="9" fill="#ff3d77" font-family="serif" font-style="italic">α</text>` + PT(6, 25) + PT(28, 25) + PT(22, 8),
+    del: `<path d="M8 10h16M13 10V7h6v3M10 10l1.2 15h9.6L22 10" fill="none" stroke="#d6336c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    clear: `<path d="M6 25h20" stroke="#d6336c" stroke-width="2" stroke-linecap="round"/><path d="M19 5 25 11 14 22H9v-5Z" fill="rgba(214,51,108,.15)" stroke="#d6336c" stroke-width="1.8" stroke-linejoin="round"/>`,
+    undo: `<path d="M10 12h10a6 6 0 0 1 0 12h-6" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round"/><path d="M13 7 8 12l5 5" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    redo: `<path d="M22 12H12a6 6 0 0 0 0 12h6" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round"/><path d="M19 7l5 5-5 5" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+  };
+  const TOOLS = {
+    move: { name: "ย้าย", steps: ["ลากจุดเพื่อย้าย ลากพื้นที่ว่างเพื่อเลื่อนกระดาน"], noRubber: true },
+    point: { name: "จุดใหม่", steps: ["แตะบนกระดานเพื่อสร้างจุด"], noRubber: true },
+    mid: { name: "จุดกึ่งกลาง", steps: ["แตะจุดแรก หรือแตะส่วนของเส้นตรง", "แตะจุดที่สอง"], need: 2 },
+    line: { name: "เส้นตรงผ่านสองจุด", steps: ["แตะจุดแรก", "แตะจุดที่สอง"], need: 2 },
+    seg: { name: "ส่วนของเส้นตรงระหว่างสองจุด", steps: ["แตะจุดแรก", "แตะจุดที่สอง"], need: 2 },
+    ray: { name: "รังสีผ่านสองจุด", steps: ["แตะจุดเริ่มต้นของรังสี", "แตะจุดที่รังสีผ่าน"], need: 2 },
+    vec: { name: "เวกเตอร์ระหว่างสองจุด", steps: ["แตะจุดเริ่มต้น", "แตะจุดปลาย"], need: 2 },
+    perp: { name: "เส้นตั้งฉาก", steps: ["แตะเส้นที่ต้องการตั้งฉาก แล้วแตะจุดที่เส้นใหม่ผ่าน"], noRubber: true },
+    par: { name: "เส้นขนาน", steps: ["แตะเส้นที่ต้องการขนาน แล้วแตะจุดที่เส้นใหม่ผ่าน"], noRubber: true },
+    poly: { name: "รูปหลายเหลี่ยม", steps: ["แตะจุดยอดทีละจุด แล้วแตะจุดแรกอีกครั้งเพื่อปิดรูป"] },
+    rpoly: { name: "รูปหลายเหลี่ยมด้านเท่า", steps: ["แตะจุดแรก", "แตะจุดที่สอง แล้วเลือกจำนวนด้าน"], need: 2 },
+    circ: { name: "วงกลมจากจุดศูนย์กลางผ่านจุด", steps: ["แตะจุดศูนย์กลาง", "แตะจุดที่วงกลมผ่าน"], need: 2 },
+    circr: { name: "วงกลมจากจุดศูนย์กลางและรัศมี", steps: ["แตะจุดศูนย์กลาง แล้วใส่ความยาวรัศมี"], need: 1, noRubber: true },
+    circ3: { name: "วงกลมผ่าน 3 จุด", steps: ["แตะจุดแรก", "แตะจุดที่สอง", "แตะจุดที่สาม"], need: 3 },
+    ang: { name: "มุม", steps: ["แตะจุดบนแขนมุมข้างแรก", "แตะจุดยอดมุม", "แตะจุดบนแขนมุมอีกข้าง"], need: 3 },
+    del: { name: "ลบวัตถุ", steps: ["แตะจุด เส้น หรือรูปที่ต้องการลบ"], noRubber: true },
+    clear: { name: "ล้างทั้งหมด", action: true }
+  };
+  const GROUPS = [["move"], ["point", "mid"], ["line", "seg", "ray", "vec"], ["perp", "par"], ["poly", "rpoly"], ["circ", "circr", "circ3"], ["ang"], ["del", "clear"]];
+  const gCur = GROUPS.map(g => g[0]);
+  const tbar = $("#tools"), menu = document.createElement("div");
+  menu.className = "tmenu"; menu.hidden = true; document.body.appendChild(menu);
+  const svgI = k => `<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>`;
+  function buildBar() {
+    tbar.innerHTML = GROUPS.map((g, i) => `<button class="tg-btn${g.length > 1 ? " multi" : ""}" data-g="${i}" title="${TOOLS[gCur[i]].name}" aria-label="${TOOLS[gCur[i]].name}" aria-pressed="${g.includes(S.tool) && gCur[i] === S.tool}">${svgI(gCur[i])}</button>`).join("")
+      + `<span class="tsep"></span><button class="tg-btn act" id="tUndo" title="ย้อนกลับ" aria-label="ย้อนกลับ">${svgI("undo")}</button><button class="tg-btn act" id="tRedo" title="ทำซ้ำ" aria-label="ทำซ้ำ">${svgI("redo")}</button>`;
+    $$(".tg-btn[data-g]", tbar).forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const gi = +b.dataset.g, g = GROUPS[gi];
+      if (g.length === 1) { menu.hidden = true; setTool(g[0]); return; }
+      if (!menu.hidden && menu.dataset.g === String(gi)) { menu.hidden = true; return; }
+      if (!TOOLS[gCur[gi]].action) setTool(gCur[gi]);
+      openMenu(gi, b);
+    });
+    $("#tUndo").onclick = undo; $("#tRedo").onclick = redo; syncUndo();
+  }
+  function openMenu(gi, b) {
+    menu.dataset.g = gi;
+    menu.innerHTML = GROUPS[gi].map(k => `<button data-t="${k}" class="${TOOLS[k].action ? "danger" : ""}" aria-pressed="${k === S.tool}">${svgI(k)}<span>${TOOLS[k].name}</span></button>`).join("");
+    menu.hidden = false;
+    const r = (tbar.querySelector(`[data-g="${gi}"]`) || b).getBoundingClientRect();
+    menu.style.left = Math.min(innerWidth - menu.offsetWidth - 8, r.left) + "px";
+    menu.style.top = r.bottom + 8 + "px";
+    $$("button", menu).forEach(m => m.onclick = e => {
+      e.stopPropagation(); menu.hidden = true;
+      const k = m.dataset.t;
+      if (TOOLS[k].action) { clearAll(); return; }
+      gCur[gi] = k; setTool(k);
+    });
+  }
+  document.addEventListener("pointerdown", e => { if (!menu.hidden && !e.target.closest(".tmenu") && !e.target.closest(".tg-btn")) menu.hidden = true; });
+  function setTool(t, quiet) { S.tool = t; sel = []; selObj = null; closeEd(); closeAsk(); buildBar(); if (!quiet) hint(TOOLS[t].steps[0]); render(); save(); }
   let ht;
-  function hint(m) { const el = $("#hint"); el.textContent = m; el.classList.add("on"); clearTimeout(ht); ht = setTimeout(() => el.classList.remove("on"), 2600); }
+  function hint(m) { const el = $("#hint"); el.textContent = m; el.classList.add("on"); clearTimeout(ht); ht = setTimeout(() => el.classList.remove("on"), 3200); }
 
   /* ---------- เล่นการแปลง ---------- */
   const playBtn = $("#playBtn");
   playBtn.onclick = () => {
-    if (playing || !S.fig.pts.length) return;
+    if (playing) return;
+    if (!S.fig.pts.length) { toast("สร้างจุดหรือรูปบนกระดานก่อนนะ"); return; }
     playing = true; playBtn.classList.add("going"); closeEd();
     const t0 = performance.now(), dur = S.mode === "rot" ? 1800 + Math.abs(S.rot.ang) * 3 : 1700;
     const step = now => {
@@ -462,61 +640,177 @@
     requestAnimationFrame(step);
   };
 
-  /* ---------- ลาก แตะ ซูม ---------- */
+  /* ---------- เลือกจุดและวัตถุ ---------- */
   const local = e => { const r = sv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   function centerPos(ck) { return ck === "ctr" ? [S.rot.cx, S.rot.cy] : ck === "dctr" ? [S.dil.cx, S.dil.cy] : [S.ref.px, S.ref.py]; }
-  function pickPx(px, py, touch) {
+  function pickPx(px, py, touch, ptsOnly) {
     const R = touch ? 22 : 13, c = [];
     S.fig.pts.forEach((p, i) => c.push(["p" + i, X(p.x), Y(p.y)]));
     const ck = centerKeys()[0];
-    if (ck && S.tool === "move") { const q = centerPos(ck); c.unshift([ck, X(q[0]), Y(q[1])]); }
-    if (S.mode === "tr" && S.img && S.tool === "move") S.fig.pts.forEach((p, i) => { const q = mapP([p.x, p.y]); c.push(["m" + i, X(q[0]), Y(q[1])]); });
+    if (!ptsOnly && ck && S.tool === "move") { const q = centerPos(ck); c.unshift([ck, X(q[0]), Y(q[1])]); }
+    if (!ptsOnly && S.mode === "tr" && S.img && S.tool === "move") S.fig.pts.forEach((p, i) => { const q = mapP([p.x, p.y]); c.push(["m" + i, X(q[0]), Y(q[1])]); });
     let best = null, bd = R;
     c.forEach(([h, x, y]) => { const d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = h; } });
-    if (!best && S.tool === "move" && S.mode === "ref" && (S.ref.kind === "xk" || S.ref.kind === "yk")) {
+    if (!best && !ptsOnly && S.tool === "move" && S.mode === "ref" && (S.ref.kind === "xk" || S.ref.kind === "yk")) {
       const d = S.ref.kind === "xk" ? Math.abs(px - X(S.ref.k)) : Math.abs(py - Y(S.ref.k));
       if (d < R * .8) best = "line";
     }
     return best;
   }
-  function pickSeg(px, py, touch) {
-    let best = -1, bd = touch ? 16 : 9;
-    S.fig.segs.forEach(([a, b], i) => {
-      const A = [X(S.fig.pts[a].x), Y(S.fig.pts[a].y)], B = [X(S.fig.pts[b].x), Y(S.fig.pts[b].y)], dx = B[0] - A[0], dy = B[1] - A[1];
-      const t = Math.max(0, Math.min(1, ((px - A[0]) * dx + (py - A[1]) * dy) / (dx * dx + dy * dy || 1)));
-      const d = Math.hypot(px - A[0] - dx * t, py - A[1] - dy * t);
-      if (d < bd) { bd = d; best = i; }
+  function segDistPx(A, B, px, py, kind) {
+    const dx = B[0] - A[0], dy = B[1] - A[1];
+    let t = ((px - A[0]) * dx + (py - A[1]) * dy) / (dx * dx + dy * dy || 1);
+    if (kind === "seg" || kind === "vec") t = Math.max(0, Math.min(1, t)); else if (kind === "ray") t = Math.max(0, t);
+    return Math.hypot(px - A[0] - dx * t, py - A[1] - dy * t);
+  }
+  function pickObj(px, py, touch, filter) {
+    const R = touch ? 16 : 9, PR = prims(); let best = -1, bd = R;
+    PR.forEach(r => {
+      if (!r || (filter && !filter(S.fig.objs[r.i]))) return;
+      const P = r.P.map(p => [X(p[0]), Y(p[1])]); let d = Infinity;
+      if (r.k === "poly") { P.forEach((p, k) => { d = Math.min(d, segDistPx(p, P[(k + 1) % P.length], px, py, "seg")); }); if (inPoly([px, py], P)) d = Math.min(d, R * .9); }
+      else if (r.k === "circ") d = Math.abs(Math.hypot(px - P[0][0], py - P[0][1]) - Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]));
+      else if (r.k === "ang") d = Math.hypot(px - P[1][0], py - P[1][1]) < 34 ? R * .8 : Infinity;
+      else d = segDistPx(P[0], P[1], px, py, r.k);
+      if (d < bd) { bd = d; best = r.i; }
     });
     return best;
   }
+  function inPoly(p, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > p[1]) !== (P[j][1] > p[1]) && p[0] < (P[j][0] - P[i][0]) * (p[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; } return c; }
   function addPoint(px, py) {
     const g = steps(), [mx, my] = toM(px, py), x = snapV(mx, g.snap), y = snapV(my, g.snap);
     const ex = S.fig.pts.findIndex(p => Math.abs(p.x - x) < 1e-9 && Math.abs(p.y - y) < 1e-9);
     if (ex >= 0) return ex;
-    S.fig.pts.push({ x, y, n: nextName(centerKeys().map(k => S.names[k])) });
-    S.shape = "custom";
+    S.fig.pts.push({ x, y, n: nextName() });
     return S.fig.pts.length - 1;
   }
-  function delPoint(i) {
-    S.fig.pts.splice(i, 1);
-    S.fig.segs = S.fig.segs.filter(s => s[0] !== i && s[1] !== i).map(s => s.map(v => v > i ? v - 1 : v));
-    S.shape = "custom";
+  const ptOrNew = (px, py, touch) => { const h = pickPx(px, py, touch, true); return h ? +h.slice(1) : addPoint(px, py); };
+  function removeStuff(ptSet, objSet) { // ลบแบบต่อเนื่อง วัตถุที่พึ่งพาสิ่งที่ถูกลบจะหายไปด้วย
+    let ch = true;
+    while (ch) {
+      ch = false;
+      S.fig.pts.forEach((p, i) => { if (!ptSet.has(i) && p.dep && p.dep.slice(1).some(j => ptSet.has(j))) { ptSet.add(i); ch = true; } });
+      S.fig.objs.forEach((o, i) => { if (!objSet.has(i) && (o.p.some(j => ptSet.has(j)) || ((o.t === "perp" || o.t === "par") && objSet.has(o.o)))) { objSet.add(i); ch = true; } });
+    }
+    const pm = [], om = []; let k = 0;
+    S.fig.pts.forEach((_, i) => pm[i] = ptSet.has(i) ? -1 : k++); k = 0;
+    S.fig.objs.forEach((_, i) => om[i] = objSet.has(i) ? -1 : k++);
+    S.fig.pts = S.fig.pts.filter((_, i) => !ptSet.has(i)).map(p => p.dep ? { ...p, dep: [p.dep[0], ...p.dep.slice(1).map(j => pm[j])] } : p);
+    S.fig.objs = S.fig.objs.filter((_, i) => !objSet.has(i)).map(o => ({ ...o, p: o.p.map(j => pm[j]), ...(o.o != null ? { o: om[o.o] } : {}) }));
   }
+  const usedBy = i => S.fig.objs.some(o => o.p.includes(i)) || S.fig.pts.some(p => p.dep && p.dep.slice(1).includes(i));
+
+  /* ---------- แตะเพื่อสร้าง ---------- */
+  function finish(msg) { sel = []; selObj = null; S.shape = ""; upd(); if (msg) hint(msg); }
+  function tapCreate(px, py, touch) {
+    const t = S.tool, T = TOOLS[t];
+    if (t === "point") { snap(); addPoint(px, py); S.shape = ""; upd(); return; }
+    if (t === "del") {
+      const h = pickPx(px, py, touch, true);
+      if (h) { snap(); removeStuff(new Set([+h.slice(1)]), new Set()); finish(); return; }
+      const o = pickObj(px, py, touch);
+      if (o >= 0) {
+        snap(); const ob = S.fig.objs[o], cand = new Set(ob.p);
+        removeStuff(new Set(), new Set([o]));
+        // จุดที่ไม่มีวัตถุใดใช้แล้วและสร้างมากับวัตถุ ให้คงไว้ ครูลบเองได้
+        void cand; finish();
+      }
+      return;
+    }
+    if (t === "perp" || t === "par") {
+      const h = pickPx(px, py, touch, true);
+      if (h) { sel = [+h.slice(1)]; }
+      else {
+        const o = pickObj(px, py, touch, ob => LINEISH.has(ob.t));
+        if (o >= 0) selObj = o;
+        else { snap(); sel = [addPoint(px, py)]; }
+      }
+      if (sel.length && selObj != null) {
+        if (!undoS.length || undoS[undoS.length - 1] !== JSON.stringify(S.fig)) snap();
+        S.fig.objs.push({ t, p: [sel[0]], o: selObj }); finish(); return;
+      }
+      render(); hint(selObj != null ? "แตะจุดที่เส้นใหม่ผ่าน" : "แตะเส้นที่ต้องการ" + (t === "perp" ? "ตั้งฉาก" : "ขนาน"));
+      return;
+    }
+    if (t === "mid" && !sel.length && !pickPx(px, py, touch, true)) {
+      const o = pickObj(px, py, touch, ob => ob.t === "seg" || ob.t === "vec");
+      if (o >= 0) { snap(); const ob = S.fig.objs[o]; S.fig.pts.push({ x: 0, y: 0, n: nextName(), dep: ["mid", ob.p[0], ob.p[1]] }); finish(); return; }
+    }
+    if (!sel.length) snap();   // จุดใหม่ที่สร้างระหว่างทางย้อนกลับได้ในครั้งเดียว
+    const i = ptOrNew(px, py, touch);
+    if (t === "poly") {
+      if (sel.length >= 3 && i === sel[0]) { S.fig.objs.push({ t: "poly", p: sel.slice() }); finish(); return; }
+      if (sel[sel.length - 1] !== i && !sel.includes(i)) sel.push(i);
+      render(); hint(sel.length >= 3 ? "แตะจุดถัดไป หรือแตะจุดแรกเพื่อปิดรูป" : "แตะจุดยอดถัดไป"); return;
+    }
+    if (sel[sel.length - 1] === i && T.need > 1) { render(); return; }
+    sel.push(i);
+    if (sel.length < T.need) { render(); hint(T.steps[Math.min(sel.length, T.steps.length - 1)]); return; }
+    const s = sel.slice();
+    if (t === "mid") { S.fig.pts.push({ x: 0, y: 0, n: nextName(), dep: ["mid", s[0], s[1]] }); finish(); }
+    else if (t === "line" || t === "seg" || t === "ray" || t === "vec" || t === "circ") { S.fig.objs.push({ t, p: s }); finish(); }
+    else if (t === "circ3") {
+      const P = s.map(j => [S.fig.pts[j].x, S.fig.pts[j].y]);
+      if (!circum(...P)) { sel = []; render(); toast("สามจุดอยู่บนเส้นตรงเดียวกัน สร้างวงกลมไม่ได้"); return; }
+      S.fig.objs.push({ t, p: s }); finish();
+    } else if (t === "ang") { S.fig.objs.push({ t, p: s, n: nextGreek() }); finish(); }
+    else if (t === "circr") { render(); askRadius(s[0], px, py); }
+    else if (t === "rpoly") { render(); askSides(s, px, py); }
+  }
+
+  /* ---------- กล่องถามค่า ---------- */
+  const ask = $("#ask");
+  function closeAsk() { if (!ask.hidden) { ask.hidden = true; if (S.tool === "circr" || S.tool === "rpoly") { sel = []; render(); } } }
+  function showAsk(html, px, py) {
+    ask.innerHTML = html; ask.hidden = false;
+    ask.style.left = Math.max(8, Math.min(W - ask.offsetWidth - 8, px + 14)) + "px";
+    ask.style.top = Math.max(8, Math.min(H - ask.offsetHeight - 8, py + 14)) + "px";
+    $(".ed-x", ask).onclick = () => { ask.hidden = true; sel = []; render(); };
+  }
+  function askRadius(c, px, py) {
+    showAsk(`<div class="ed-h"><b>ความยาวรัศมี</b><button class="ed-x" aria-label="ปิด">×</button></div>
+      <div class="row2"><input id="askR" type="number" min="0.1" step="0.5" value="2" inputmode="decimal"><span>หน่วย</span></div>
+      <div class="chips">${[1, 2, 3, 4, 5].map(v => `<button class="chip" data-v="${v}">${v}</button>`).join("")}</div>
+      <div class="ed-act"><button class="ed-ok" id="askOk">สร้างวงกลม</button></div>`, px, py);
+    const go = v => { v = +v; if (!(v > 0)) { $("#askR").focus(); return; } ask.hidden = true; S.fig.objs.push({ t: "circr", p: [c], r: clean(v) }); finish(); };
+    $("#askOk").onclick = () => go($("#askR").value);
+    $$(".chip", ask).forEach(b => b.onclick = () => go(b.dataset.v));
+    $("#askR").onkeydown = e => { if (e.key === "Enter") go(e.target.value); if (e.key === "Escape") closeAsk(); };
+    setTimeout(() => { $("#askR").focus(); $("#askR").select(); }, 30);
+  }
+  function askSides(s, px, py) {
+    showAsk(`<div class="ed-h"><b>จำนวนด้าน</b><button class="ed-x" aria-label="ปิด">×</button></div>
+      <div class="chips">${[3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button class="chip" data-v="${v}">${v}</button>`).join("")}</div>`, px, py);
+    $$(".chip", ask).forEach(b => b.onclick = () => {
+      const n = +b.dataset.v, A = S.fig.pts[s[0]], B = S.fig.pts[s[1]], idx = [s[0], s[1]];
+      let p0 = [A.x, A.y], p1 = [B.x, B.y];
+      for (let k = 2; k < n; k++) { // หมุนด้านเดิมด้วยมุมภายนอก ได้จุดยอดถัดไป
+        const q = rotP(p0, p1[0], p1[1], -(180 - 360 / n));
+        S.fig.pts.push({ x: clean(q[0]), y: clean(q[1]), n: nextName() }); idx.push(S.fig.pts.length - 1);
+        p0 = p1; p1 = q;
+      }
+      ask.hidden = true; S.fig.objs.push({ t: "poly", p: idx }); finish();
+    });
+  }
+
+  /* ---------- ลาก แตะ ซูม ---------- */
   const ptrs = new Map(); let act = null;
   sv.addEventListener("pointerdown", e => {
     const [px, py] = local(e), touch = e.pointerType === "touch";
     ptrs.set(e.pointerId, [px, py]); sv.setPointerCapture(e.pointerId);
-    if (ptrs.size === 2) { // หยิกสองนิ้วเพื่อซูม
+    menu.hidden = true;
+    if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
       act = { type: "pinch", d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], sc, vx, vy };
       hot = null; return;
     }
     if (!ed.hidden) closeEd();
+    if (!ask.hidden) closeAsk();
     const edT = e.target.closest && e.target.closest("[data-edit]");
     if (edT && !playing && (S.tool === "move" || S.tool === "point")) { act = { type: "none" }; openEd(edT.dataset.edit, px, py); e.preventDefault(); return; }
     const h = playing ? null : pickPx(px, py, touch);
-    if (S.tool === "move" && h) { act = { type: "drag", h }; hot = h; render(); }
-    else if (S.tool === "point" && h && h[0] === "p") { act = { type: "drag", h }; hot = h; render(); }
+    const draggable = h && (h[0] !== "p" || !S.fig.pts[+h.slice(1)].dep);
+    if ((S.tool === "move" || (S.tool === "point" && h && h[0] === "p")) && draggable) { act = { type: "drag", h, snapped: false }; hot = h; render(); }
     else act = { type: "tap", x: px, y: py, vx, vy, touch, moved: false };
     e.preventDefault();
   });
@@ -533,8 +827,9 @@
       render(); return;
     }
     if (!act || act.type === "none") {
-      if (S.tool === "seg") { mouse = [px, py]; if (pend != null) render(); }
-      if (!touch) sv.style.cursor = e.target.closest && e.target.closest("[data-edit]") && (S.tool === "move" || S.tool === "point") ? "text" : pickPx(px, py) ? "grab" : S.tool === "move" ? "default" : "crosshair";
+      mouse = [px, py];
+      if (sel.length) render();
+      if (!touch) sv.style.cursor = e.target.closest && e.target.closest("[data-edit]") && (S.tool === "move" || S.tool === "point") ? "text" : pickPx(px, py) ? (S.tool === "move" ? "grab" : "pointer") : S.tool === "move" ? "default" : "crosshair";
       return;
     }
     if (act.type === "tap") {
@@ -545,8 +840,9 @@
     if (act.type !== "drag") return;
     sv.style.cursor = "grabbing";
     const g = steps(), [mx, my] = toM(px, py), sx = snapV(mx, g.snap), sy = snapV(my, g.snap), h = act.h;
+    const pre = JSON.stringify(S.fig);
     let ch = false;
-    if (h[0] === "p") { const p = S.fig.pts[+h.slice(1)]; if (p.x !== sx || p.y !== sy) { p.x = sx; p.y = sy; S.shape = "custom"; ch = true; } }
+    if (h[0] === "p") { const p = S.fig.pts[+h.slice(1)]; if (p.x !== sx || p.y !== sy) { if (!act.snapped) { undoS.push(pre); redoS = []; act.snapped = true; syncUndo(); } p.x = sx; p.y = sy; S.shape = ""; ch = true; } }
     else if (h[0] === "m") { const p = S.fig.pts[+h.slice(1)], a = clean(sx - p.x), b = clean(sy - p.y); if (a !== S.tr.a || b !== S.tr.b) { S.tr.a = a; S.tr.b = b; ch = true; } }
     else if (h === "ctr") { if (S.rot.cx !== sx || S.rot.cy !== sy) { S.rot.cx = sx; S.rot.cy = sy; ch = true; } }
     else if (h === "dctr") { if (S.dil.cx !== sx || S.dil.cy !== sy) { S.dil.cx = sx; S.dil.cy = sy; ch = true; } }
@@ -558,35 +854,13 @@
     ptrs.delete(e.pointerId);
     if (!act) return;
     const a = act;
-    if (a.type === "pinch") { if (ptrs.size === 0) { act = null; save(); } else act = { type: "none" }; return; }
+    if (a.type === "pinch") { act = ptrs.size === 0 ? null : { type: "none" }; return; }
     act = null; hot = null; sv.style.cursor = "";
-    if (a.type === "tap" && !a.moved && !playing) {
-      const touch = a.touch;
-      if (S.tool === "point") { addPoint(a.x, a.y); upd(); return; }
-      if (S.tool === "seg") {
-        const h = pickPx(a.x, a.y, touch), i = h && h[0] === "p" ? +h.slice(1) : addPoint(a.x, a.y);
-        if (pend == null) pend = i;
-        else if (i === pend) pend = null;
-        else {
-          if (!S.fig.segs.some(([u, v]) => (u === pend && v === i) || (u === i && v === pend))) S.fig.segs.push([pend, i]);
-          S.shape = "custom"; pend = i;
-        }
-        mouse = [a.x, a.y]; upd(); return;
-      }
-      if (S.tool === "del") {
-        const h = pickPx(a.x, a.y, touch);
-        if (h && h[0] === "p") { delPoint(+h.slice(1)); upd(); return; }
-        const s = pickSeg(a.x, a.y, touch);
-        if (s >= 0) { S.fig.segs.splice(s, 1); S.shape = "custom"; upd(); }
-        return;
-      }
-    }
+    if (a.type === "tap" && !a.moved && !playing && S.tool !== "move") { tapCreate(a.x, a.y, a.touch); return; }
     upd();
   }
   sv.addEventListener("pointerup", endPtr); sv.addEventListener("pointercancel", endPtr);
-  sv.addEventListener("pointerleave", () => { if (S.tool === "seg" && pend != null) { mouse = null; render(); } });
-  // ล้อเมาส์ซูม ปัดสองนิ้วบนแทร็กแพดเลื่อนกระดาน หยิกบนแทร็กแพดซูม
-  let wheelSave;
+  sv.addEventListener("pointerleave", () => { mouse = null; if (sel.length) render(); });
   box.addEventListener("wheel", e => {
     if (e.target.closest(".ed")) return;
     e.preventDefault();
@@ -594,25 +868,26 @@
     const mouseWheel = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 40 && Number.isInteger(e.deltaY));
     if (e.ctrlKey || mouseWheel) zoomAt(px, py, Math.exp(-e.deltaY * (e.ctrlKey ? .012 : .0022) * (e.deltaMode ? 30 : 1)));
     else { vx += e.deltaX / sc; vy -= e.deltaY / sc; }
-    render(); clearTimeout(wheelSave); wheelSave = setTimeout(save, 300);
+    render();
   }, { passive: false });
-  // Safari บน Mac ส่งท่าทางหยิกเป็น gesture
   let gs0 = 1;
   box.addEventListener("gesturestart", e => { e.preventDefault(); gs0 = 1; });
   box.addEventListener("gesturechange", e => { e.preventDefault(); const [px, py] = local(e); zoomAt(px, py, e.scale / gs0); gs0 = e.scale; render(); });
-  box.addEventListener("gestureend", e => { e.preventDefault(); save(); });
+  box.addEventListener("gestureend", e => e.preventDefault());
 
   /* ---------- กล่องตั้งชื่อ ---------- */
   const ed = $("#ed"), edIn = $("#edIn"), edMsg = $("#edMsg"), edDeg = $("#edDeg");
-  const GREEK = { theta: "θ", alpha: "α", beta: "β", phi: "φ", gamma: "γ" };
+  const GREEK = { theta: "θ", alpha: "α", beta: "β", phi: "φ", gamma: "γ", delta: "δ" };
   const subToDigit = s => s.replace(/[₀-₉]/g, c => SUBD.indexOf(c));
   const normPt = s => { s = subToDigit(s.trim().replace(/\s+/g, "").replace(/[′'’`ʹ″]/g, "")); return /^[a-z]/.test(s) ? s[0].toUpperCase() + s.slice(1) : s; };
   const normLow = s => { s = subToDigit(s.trim().replace(/\s+/g, "")); const g = GREEK[s.toLowerCase()]; if (g) return g; return /^[A-Z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s; };
+  const isPtKey = k => k[0] === "p" || k === "ctr" || k === "dctr" || k === "rpt";
   function chips(list) {
     $("#edChips").innerHTML = list.map(([v, l]) => `<button class="chip" data-v="${esc(v)}">${l}</button>`).join("");
     $$("#edChips .chip").forEach(c => c.onclick = () => {
       const v = c.dataset.v;
-      if (v.startsWith("set:")) { // ตั้งชื่อทั้งรูปตามลำดับ
+      if (v.startsWith("set:")) {
+        snap();
         const avoid = centerKeys().map(q => S.names[q]); let code = v.charCodeAt(4);
         S.fig.pts.forEach(p => { while (avoid.includes(String.fromCharCode(code)) || String.fromCharCode(code) === "O") code++; p.n = code <= 90 ? String.fromCharCode(code) : "P" + (code - 90); code++; });
         ed.hidden = true; edKey = null; upd(); toast("ตั้งชื่อจุดใหม่ทั้งรูปแล้ว"); return;
@@ -632,9 +907,9 @@
       $("#edTitle").textContent = key === "ctr" ? "ชื่อจุดหมุน" : key === "dctr" ? "ชื่อจุดศูนย์กลางการย่อขยาย" : "ชื่อจุดที่ใช้สะท้อน";
       edIn.value = S.names[key]; edIn.placeholder = "เช่น O";
       chips([["O", "O"], ["C", "C"], ["M", "M"]]);
-    } else if (key === "ang") {
-      $("#edTitle").textContent = "ชื่อมุมที่หมุน";
-      edIn.value = S.names.ang; edIn.placeholder = "เช่น θ หรือ α"; edDeg.value = S.rot.ang;
+    } else if (key === "ang" || key[0] === "o") {
+      $("#edTitle").textContent = key === "ang" ? "ชื่อมุมที่หมุน" : "ชื่อมุม";
+      edIn.value = key === "ang" ? S.names.ang : S.fig.objs[+key.slice(1)].n || ""; edIn.placeholder = "เช่น θ หรือ α"; edDeg.value = S.rot.ang;
       chips([["θ", "θ"], ["α", "α"], ["β", "β"], ["φ", "φ"], ["", "ไม่ตั้งชื่อ"]]);
     } else {
       $("#edTitle").textContent = "ชื่อเส้นสะท้อน";
@@ -642,9 +917,8 @@
       chips([["ℓ", "ℓ"], ["m", "m"], ["n", "n"], ["", "ไม่ตั้งชื่อ"]]);
     }
     ed.hidden = false;
-    const bw = ed.offsetWidth, bh = ed.offsetHeight;
-    ed.style.left = Math.max(8, Math.min(W - bw - 8, px + 14)) + "px";
-    ed.style.top = Math.max(8, Math.min(H - bh - 8, py + 14)) + "px";
+    ed.style.left = Math.max(8, Math.min(W - ed.offsetWidth - 8, px + 14)) + "px";
+    ed.style.top = Math.max(8, Math.min(H - ed.offsetHeight - 8, py + 14)) + "px";
     render();
     setTimeout(() => { edIn.focus(); edIn.select(); }, 30);
   }
@@ -653,19 +927,22 @@
   function commit() {
     const key = edKey, raw = edIn.value;
     if (!key) return;
-    if (key[0] === "p" || key === "ctr" || key === "dctr" || key === "rpt") {
+    if (isPtKey(key)) {
       const n = normPt(raw);
       if (!/^[A-Z][0-9]{0,2}$/.test(n)) return bad("ชื่อจุดใช้อักษรภาษาอังกฤษตัวพิมพ์ใหญ่ 1 ตัว ตามด้วยตัวเลขห้อยได้ เช่น P หรือ P1");
       const self = key[0] === "p" ? +key.slice(1) : -1;
       const others = S.fig.pts.filter((_, j) => j !== self).map(p => p.n).concat(centerKeys().filter(k => k !== key).map(k => S.names[k]));
       if (others.includes(n)) return bad(`ชื่อ ${n} ใช้กับจุดอื่นแล้ว จุดแต่ละจุดต้องมีชื่อไม่ซ้ำกัน`);
-      if (self >= 0) S.fig.pts[self].n = n; else S.names[key] = n;
+      if (self >= 0) { snap(); S.fig.pts[self].n = n; } else S.names[key] = n;
       toast(self >= 0 ? `ตั้งชื่อเป็น ${n} แล้ว ภาพที่ได้คือ ${n}′` : `ตั้งชื่อเป็น ${n} แล้ว`);
-    } else if (key === "ang") {
-      const n = normLow(raw), d = Math.round(+edDeg.value);
+    } else if (key === "ang" || key[0] === "o") {
+      const n = normLow(raw);
       if (n && !/^([α-ω]|[a-z])[0-9]?$/.test(n)) return bad("ชื่อมุมใช้อักษรกรีกหรืออักษรอังกฤษตัวพิมพ์เล็ก เช่น θ หรือ α");
-      if (!(d >= 1 && d <= 360)) return bad("ขนาดมุมต้องอยู่ระหว่าง 1 ถึง 360 องศา");
-      S.names.ang = n; S.rot.ang = d; tAnim = 1;
+      if (key === "ang") {
+        const d = Math.round(+edDeg.value);
+        if (!(d >= 1 && d <= 360)) return bad("ขนาดมุมต้องอยู่ระหว่าง 1 ถึง 360 องศา");
+        S.names.ang = n; S.rot.ang = d; tAnim = 1;
+      } else { snap(); S.fig.objs[+key.slice(1)].n = n; }
     } else {
       const n = normLow(raw);
       if (n === "x" || n === "y") return bad("ห้ามใช้ x หรือ y เพราะเป็นชื่อแกนและตัวแปรในสมการ");
@@ -677,20 +954,26 @@
   $("#edOk").onclick = commit;
   $("#edX").onclick = closeEd;
   [edIn, edDeg].forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commit(); } if (e.key === "Escape") closeEd(); }));
-  edIn.addEventListener("input", () => { // บอกการแปลงชื่อให้เป็นไปตามหลัก
+  edIn.addEventListener("input", () => {
     if (!edKey) return;
-    const raw = edIn.value, ptKey = edKey[0] === "p" || edKey === "ctr" || edKey === "dctr" || edKey === "rpt";
+    const raw = edIn.value;
     if (edKey[0] === "p" && /[′'’`]/.test(raw)) { edMsg.textContent = "ไม่ต้องใส่ ′ เอง ภาพที่ได้จะเติมให้อัตโนมัติ"; edMsg.className = "ed-msg ok"; }
-    else if (ptKey && /^[a-z]/.test(raw)) { edMsg.textContent = "ชื่อจุดใช้ตัวพิมพ์ใหญ่ ระบบจะเปลี่ยนให้"; edMsg.className = "ed-msg ok"; }
+    else if (isPtKey(edKey) && /^[a-z]/.test(raw)) { edMsg.textContent = "ชื่อจุดใช้ตัวพิมพ์ใหญ่ ระบบจะเปลี่ยนให้"; edMsg.className = "ed-msg ok"; }
     else edMsg.textContent = "";
   });
-  ed.addEventListener("pointerdown", e => e.stopPropagation());
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!ed.hidden) closeEd(); else if (pend != null) { pend = null; render(); } } });
+  [ed, ask].forEach(el => el.addEventListener("pointerdown", e => e.stopPropagation()));
+  document.addEventListener("keydown", e => {
+    const inField = /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName);
+    if (e.key === "Escape") { menu.hidden = true; if (!ed.hidden) closeEd(); else if (!ask.hidden) closeAsk(); else if (sel.length || selObj != null) { sel = []; selObj = null; render(); } }
+    if (!inField && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    if (!inField && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+  });
 
   let tt;
-  function toast(m) { const el = $("#toast"); el.textContent = m; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1900); }
+  function toast(m) { const el = $("#toast"); el.textContent = m; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2200); }
 
+  buildBar();
   new ResizeObserver(resize).observe(box);
   resize();
-  window.__tf = { S: () => S, render, view: () => ({ vx, vy, sc, W, H }), X, Y };
+  window.__tf = { S: () => S, render, view: () => ({ vx, vy, sc, W, H }), X, Y, setTool };
 })();
