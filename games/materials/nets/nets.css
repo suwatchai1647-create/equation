@@ -219,8 +219,7 @@ h3{margin:18px 0 8px;font-weight:600;font-size:14px;color:var(--ink)}
 @media (max-width:1300px) and (min-width:1101px){.wrap{grid-template-columns:336px minmax(0,1fr) 270px;gap:14px;padding:14px}.seg button{padding:0 9px}}
 .seg.gap{margin-top:8px}
 /* แกน X Y Z มุมขวาบน */
-.axes{position:absolute;right:12px;top:12px;width:84px;height:84px;border-radius:16px;background:rgba(255,255,255,.88);border:1px solid var(--line);
-  box-shadow:0 2px 8px rgba(41,38,77,.06);pointer-events:none;overflow:visible}
+.axes{position:absolute;right:12px;top:12px;width:84px;height:84px;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 3px rgba(41,38,77,.18))}
 .axes line{stroke-width:3.2;stroke-linecap:round}
 .axes text{font:700 12px "px",sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff}
 .vtools{top:108px}

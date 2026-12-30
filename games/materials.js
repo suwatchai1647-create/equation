@@ -77,15 +77,15 @@ window.MATERIALS = [
     topic: "geometry",
     levels: ["p-high", "m-low"],
     url: "materials/nets/",
-    cover: "materials/nets/cover.webp?v=4",
+    cover: "materials/nets/cover.webp?v=5",
     format: "เปิดบนเว็บ",
     pages: "ใช้ได้ทุกอุปกรณ์",
     preview: [
-      { img: "materials/nets/preview/1.jpg?v=4", cap: "ลูกบาศก์กำลังคลี่ทีละหน้า มีหมายเลขหน้ากำกับ" },
-      { img: "materials/nets/preview/2.jpg?v=4", cap: "ทรงกระบอกคลี่ได้วงกลม 2 วงกับสี่เหลี่ยมมุมฉาก" },
-      { img: "materials/nets/preview/3.jpg?v=4", cap: "ทรงสิบสองหน้าคลี่ทุกหน้าพร้อมกัน ลากหมุนดูได้รอบทิศ" },
-      { img: "materials/nets/preview/4.jpg?v=4", cap: "ออกแบบรูปคลี่ของลูกบาศก์เอง แล้วลองพับดูว่าได้หรือไม่" },
-      { img: "materials/nets/preview/5.jpg?v=4", cap: "สร้างเองเป็นพีระมิดฐานแปดเหลี่ยม แล้วคลี่ออก" }
+      { img: "materials/nets/preview/1.jpg?v=5", cap: "ลูกบาศก์กำลังคลี่ทีละหน้า มีหมายเลขหน้ากำกับ" },
+      { img: "materials/nets/preview/2.jpg?v=5", cap: "ทรงกระบอกคลี่ได้วงกลม 2 วงกับสี่เหลี่ยมมุมฉาก" },
+      { img: "materials/nets/preview/3.jpg?v=5", cap: "ทรงสิบสองหน้าคลี่ทุกหน้าพร้อมกัน ลากหมุนดูได้รอบทิศ" },
+      { img: "materials/nets/preview/4.jpg?v=5", cap: "ออกแบบรูปคลี่ของลูกบาศก์เอง แล้วลองพับดูว่าได้หรือไม่" },
+      { img: "materials/nets/preview/5.jpg?v=5", cap: "สร้างเองเป็นพีระมิดฐานแปดเหลี่ยม แล้วคลี่ออก" }
     ],
     isNew: true
   }
