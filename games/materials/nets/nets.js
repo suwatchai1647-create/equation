@@ -362,13 +362,20 @@ let labels = [], labCache = new Map();
 const _inv = new THREE.Matrix4(), _up = new THREE.Vector3(), _rz = new THREE.Matrix4();
 function labelTex(ch) {
   if (labCache.has(ch)) return labCache.get(ch);
-  const Z = 256, c = document.createElement("canvas"); c.width = c.height = Z;
-  const g = c.getContext("2d"), r = Z * .42;
-  g.shadowColor = "rgba(41,38,77,.28)"; g.shadowBlur = Z * .05; g.shadowOffsetY = Z * .015;
-  g.beginPath(); g.arc(Z / 2, Z / 2, r, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
-  g.shadowColor = "transparent";
-  g.font = `600 ${Math.round(r * 1.12)}px px, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillStyle = "#29264d"; g.fillText(ch, Z / 2, Z / 2 + r * .07);
+  // ภาพใหญ่ 512 ให้คม และจัดกึ่งกลางตามขอบเขตจริงของตัวอักษร ทั้งไทยและอังกฤษ
+  const Z = 512, c = document.createElement("canvas"); c.width = c.height = Z;
+  const g = c.getContext("2d"), r = Z * .42, cx = Z / 2, cy = Z / 2;
+  g.shadowColor = "rgba(41,38,77,.26)"; g.shadowBlur = Z * .045; g.shadowOffsetY = Z * .012;
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
+  g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  let fs = Math.round(r * 1.12);
+  g.textAlign = "left"; g.textBaseline = "alphabetic";
+  const box = () => { g.font = `600 ${fs}px px, sans-serif`; return g.measureText(ch); };
+  let m = box();
+  const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, lim = r * 1.18;
+  if (Math.max(w, h) > lim) { fs = Math.floor(fs * lim / Math.max(w, h)); m = box(); }
+  const x = cx + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, y = cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  g.fillStyle = "#29264d"; g.fillText(ch, x, y);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAXANI;
   labCache.set(ch, t); return t;
 }
@@ -856,7 +863,7 @@ addEventListener("keydown", e => {
 });
 
 /* ---------- เริ่ม ---------- */
-(document.fonts && document.fonts.load ? Promise.all([document.fonts.load('600 40px px', 'กขค'), document.fonts.ready]) : Promise.resolve()).catch(() => {}).then(() => {
+(document.fonts && document.fonts.load ? Promise.all([document.fonts.load('600 40px px', 'กขค'), document.fonts.load('600 40px px', 'ABC'), document.fonts.ready]) : Promise.resolve()).catch(() => {}).then(() => {
   const o = PMAP.cube; setShape(build(o.fam, o.p), o.n, "cube");
 });
 window.__nets = { st, get S() { return S; }, spin, setShape, build, PMAP, overlaps, flat2D, go, pose };
