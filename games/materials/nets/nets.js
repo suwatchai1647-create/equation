@@ -253,11 +253,12 @@ const TONES = {
   cool: ["#5b8def", "#38bdb0", "#8a7cf0", "#4cc3e6", "#6fd0a0", "#a493f5", "#3fa7d6", "#7fdbc9", "#6a7ff0", "#9fd3f5", "#b4a6f7", "#58c79a"]
 };
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let oneColor = /^#[0-9a-f]{6}$/i.test(store.get("kp-nets-one") || "") ? store.get("kp-nets-one") : "#7b6cf6";
 let tone = TONES[store.get("kp-nets-tone")] ? store.get("kp-nets-tone") : "vivid", PAL = TONES[tone];
 const LETTERS = { en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", th: "กขคงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ" };
 const tint = (hex, k) => { const c = new THREE.Color(hex); return c.lerp(new THREE.Color("#fffaf0"), k); };
 function faceColors(S, mode) {
-  if (mode === "one") return S.F.map(() => PAL[1]);
+  if (mode === "one") return S.F.map(() => oneColor);
   const col = [];
   if (mode === "pair") {
     let k = 0; const used = new Array(S.F.length).fill(-1);
@@ -356,8 +357,58 @@ function clearScene() {
   meshes.forEach(m => { m.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = [].concat(o.material); ms.forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); } }); body.remove(m); });
   meshes = [];
 }
+/* ป้ายตัวอักษร แผ่นป้ายวางแนบบนหน้า และหมุนในระนาบของหน้าให้ตัวอักษรตั้งตรงตามจอเสมอ ไม่ว่าหน้าจะพับหรือหมุนไปทางใด */
+let labels = [], labCache = new Map();
+const _inv = new THREE.Matrix4(), _up = new THREE.Vector3(), _rz = new THREE.Matrix4();
+function labelTex(ch) {
+  if (labCache.has(ch)) return labCache.get(ch);
+  const Z = 256, c = document.createElement("canvas"); c.width = c.height = Z;
+  const g = c.getContext("2d"), r = Z * .42;
+  g.shadowColor = "rgba(41,38,77,.28)"; g.shadowBlur = Z * .05; g.shadowOffsetY = Z * .015;
+  g.beginPath(); g.arc(Z / 2, Z / 2, r, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
+  g.shadowColor = "transparent";
+  g.font = `600 ${Math.round(r * 1.12)}px px, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#29264d"; g.fillText(ch, Z / 2, Z / 2 + r * .07);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAXANI;
+  labCache.set(ch, t); return t;
+}
+function makeLabel(grp, i, ch) {
+  const f = S.F[i], ps = f.v.map(k => S.V[k]), c = avg(ps), n = S.N[i];
+  const up = Math.abs(n[1]) < .9 ? [0, 1, 0] : n[1] < 0 ? [0, 0, 1] : [0, 0, -1], e2 = norm(sub(up, mul(n, dot(up, n)))), e1 = cross(e2, n);
+  const q = ps.map(p => { const d = sub(p, c); return [dot(d, e1), dot(d, e2)]; });
+  const inR = Math.min(...q.map((p, k) => { const o = q[(k + 1) % q.length], ex = o[0] - p[0], ey = o[1] - p[1]; return Math.abs(ex * -p[1] - ey * -p[0]) / (Math.hypot(ex, ey) || 1); }));
+  const R = Math.max(.05, Math.min(.17, inR * .66)), eps = .004;
+  const geo = new THREE.PlaneGeometry(2 * R, 2 * R), tex = labelTex(ch);
+  const mat = () => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const V3 = a => new THREE.Vector3(...a);
+  const fb = new THREE.Matrix4().makeBasis(V3(e1), V3(e2), V3(n)).setPosition(V3(add(c, mul(n, eps))));
+  const bb = new THREE.Matrix4().makeBasis(V3(mul(e1, -1)), V3(e2), V3(mul(n, -1))).setPosition(V3(add(c, mul(n, -eps))));
+  const mf = new THREE.Mesh(geo, mat()), mb = new THREE.Mesh(geo, mat());
+  mf.matrixAutoUpdate = mb.matrixAutoUpdate = false; mf.renderOrder = mb.renderOrder = 2;
+  mf.matrix.copy(fb); mb.matrix.copy(bb);
+  grp.add(mf, mb);
+  labels.push({ grp, mf, mb, fb, bb, n: V3(n), e2: V3(e2), th: 0 });
+}
+function updLabels() {
+  if (!labels.length) return;
+  scene.updateMatrixWorld();
+  const cr = new THREE.Vector3();
+  labels.forEach(L => {
+    _inv.copy(L.grp.matrixWorld).invert();
+    _up.set(0, 1, 0).transformDirection(_inv);            // ทิศขึ้นของจอ ในพิกัดของหน้า
+    _up.addScaledVector(L.n, -_up.dot(L.n));
+    if (_up.lengthSq() < .02) return;                      // หน้าตั้งฉากกับจอพอดี คงมุมเดิมไว้
+    _up.normalize();
+    const th = Math.atan2(cr.crossVectors(L.e2, _up).dot(L.n), L.e2.dot(_up));
+    if (Math.abs(th - L.th) < 1e-4) return;
+    L.th = th;
+    L.mf.matrix.multiplyMatrices(L.fb, _rz.makeRotationZ(th)); L.mf.matrixWorldNeedsUpdate = true;
+    L.mb.matrix.multiplyMatrices(L.bb, _rz.makeRotationZ(-th)); L.mb.matrixWorldNeedsUpdate = true;
+  });
+}
 function buildScene() {
   clearScene();
+  labels = []; labCache = new Map();
   if (!S) return;
   const cols = faceColors(S, colorMode);
   // ค่าแนวฉากแบบนุ่มของผิวโค้ง
@@ -367,7 +418,8 @@ function buildScene() {
   S.F.forEach((f, i) => {
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false;
     const ps = f.v.map(k => S.V[k]), pos = [], nor = [], uvs = [];
-    const tex = !f.sm ? faceTexture(S, i, cols[i], lbl !== "off" ? LETTERS[lbl][numK++ % LETTERS[lbl].length] : "") : null;
+    const tex = !f.sm ? faceTexture(S, i, cols[i], "") : null;
+    if (!f.sm && lbl !== "off") makeLabel(grp, i, LETTERS[lbl][numK++ % LETTERS[lbl].length]);
     for (let k = 1; k + 1 < ps.length; k++) [0, k, k + 1].forEach(q => {
       pos.push(...ps[q]);
       nor.push(...(f.sm ? norm(vn.get(f.v[q])) : S.N[i]));
@@ -435,7 +487,7 @@ function frame(now) {
   camD += (fit / zoom - camD) * k;
   camera.position.set(0, 0, camD); camera.near = Math.max(.02, camD - rad * 3); camera.far = camD + rad * 4; camera.updateProjectionMatrix();
   sun.position.set(2.5, 4, 5).normalize().multiplyScalar(camD * 2);
-  drawAxes();
+  drawAxes(); updLabels();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -519,7 +571,19 @@ $("#foldBtn").onclick = () => { if (designMode()) go(1); else go(-1); };
 $("#prog").addEventListener("input", e => { st.t = +e.target.value / 1000; st.run = false; st.paused = st.t > 0 && st.t < 1; pose(); syncCtrl(); });
 $$("#speed button").forEach(b => b.onclick = () => { speed = +b.dataset.s; $$("#speed button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 $("#seqTg").onclick = () => { seq = !seq; $("#seqTg").setAttribute("aria-pressed", seq); pose(); };
-$$("#colSeg button").forEach(b => b.onclick = () => { colorMode = b.dataset.c; $$("#colSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); buildScene(); renderInfo(); });
+$$("#colSeg button").forEach(b => b.onclick = () => { colorMode = b.dataset.c; $$("#colSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#oneRow").hidden = colorMode !== "one"; buildScene(); renderInfo(); });
+// สีเดียว เลือกจากเทมเพลตสี หรือเลือกสีเองได้
+const ONE = ["#7b6cf6", "#4aa3ff", "#2fb8dc", "#2ec4a9", "#7ccf5e", "#f3cf3e", "#ffb547", "#ff9a52", "#ff7b8c", "#ff84c4", "#b27cff", "#8b93a8"];
+$("#oneSw").innerHTML = ONE.map(c => `<button style="--c:${c}" data-c="${c}" aria-label="สี ${c}" title="${c}"></button>`).join("");
+function setOne(c) {
+  oneColor = c; store.set("kp-nets-one", c);
+  $$("#oneSw button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
+  const pk = $("#onePick"); pk.value = c; pk.classList.toggle("on", !ONE.includes(c));
+  if (colorMode === "one") { buildScene(); renderInfo(); }
+}
+$$("#oneSw button").forEach(b => b.onclick = () => setOne(b.dataset.c));
+$("#onePick").addEventListener("input", e => setOne(e.target.value));
+setOne(oneColor);
 function setLbl(v) { lbl = v; store.set("kp-nets-lbl", v); $$("#lblSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.l === v)); buildScene(); }
 $$("#lblSeg button").forEach(b => b.onclick = () => setLbl(b.dataset.l));
 $$("#lblSeg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.l === lbl));
