@@ -277,14 +277,19 @@ try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: t
 catch (e) { $("#nogl").hidden = false; throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+const MAXANI = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, .05, 100);
 camera.position.set(0, 0, 5);
 scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3f2, 2.6));
 const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(2.5, 4, 5); scene.add(sun);
 const rim = new THREE.DirectionalLight(0xe8e2ff, .45); rim.position.set(-4, -2, -3); scene.add(rim);
 const spin = new THREE.Group(), body = new THREE.Group(); spin.add(body); scene.add(spin);
-const HOMEQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(.42, -.62, 0, "XYZ"));
-spin.quaternion.copy(HOMEQ);
+// มุมมองแบบแป้นหมุน ฐานอยู่ด้านล่างเสมอ หมุนรอบแนวตั้งได้ 360 องศา และก้มเงยได้ในช่วงที่กำหนด
+const HOME = { yaw: -.62, pitch: .42 }, PMIN = -.15, PMAX = 1.53, _e = new THREE.Euler();
+let yaw = HOME.yaw, pitch = HOME.pitch, want = null;
+function applyView() { _e.set(pitch, yaw, 0, "XYZ"); spin.quaternion.setFromEuler(_e); }
+function aim(p, y = yaw) { const d = Math.atan2(Math.sin(y - yaw), Math.cos(y - yaw)); want = { yaw: yaw + d, pitch: p }; }
+applyView();
 
 // ลายกระดาษ ใช้ซ้ำทุกหน้า
 const noise = document.createElement("canvas"); noise.width = noise.height = 128;
@@ -293,35 +298,41 @@ const noise = document.createElement("canvas"); noise.width = noise.height = 128
 let S = null, meshes = [], Ms = [], colorMode = "multi", showNum = true, seq = true, speed = 1;
 const st = { t: 0, dir: 1, run: false, paused: false };
 function faceUV(S, f) { // พิกัดบนผืนผ้าของหน้า
-  const ps = f.v.map(i => S.V[i]), c = avg(ps), n = newell(ps), e1 = norm(sub(ps[1], ps[0])), e2 = cross(n, e1);
+  const ps = f.v.map(i => S.V[i]), c = avg(ps), n = newell(ps);
+  // ให้ตัวอักษรตั้งตรง ด้านบนของป้ายชี้ขึ้นข้างบน หน้าแนวนอนชี้ไปด้านหลัง
+  const up = Math.abs(n[1]) < .9 ? [0, 1, 0] : [0, 0, -1], e2 = norm(sub(up, mul(n, dot(up, n)))), e1 = cross(e2, n);
   const q = ps.map(p => { const d = sub(p, c); return [dot(d, e1), dot(d, e2)]; });
   const x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), y1 = Math.max(...q.map(p => p[1]));
   const s = Math.max(x1 - x0, y1 - y0) * 1.08, ox = (x0 + x1) / 2, oy = (y0 + y1) / 2;
   const uv = q.map(p => [(p[0] - ox) / s + .5, (p[1] - oy) / s + .5]); uv.s = s; return uv;
 }
 function faceTexture(S, fi, color, label) {
-  const f = S.F[fi], uv = faceUV(S, f), c = document.createElement("canvas"), Z = 256; c.width = c.height = Z;
-  const g = c.getContext("2d"), base = new THREE.Color(color);
-  // สีพาสเทลเรียบ ไล่แสงอ่อน ๆ
-  const gr = g.createLinearGradient(0, 0, Z, Z);
-  gr.addColorStop(0, "#" + base.clone().lerp(new THREE.Color("#ffffff"), .16).getHexString());
-  gr.addColorStop(1, "#" + base.clone().multiplyScalar(.96).getHexString());
-  g.fillStyle = gr; g.fillRect(0, 0, Z, Z);
-  g.beginPath(); uv.forEach(([x, y], k) => (k ? g.lineTo : g.moveTo).call(g, x * Z, (1 - y) * Z)); g.closePath();
-  g.lineWidth = 3.2 * Math.min(2.2, Math.max(.8, .55 / uv.s)); g.strokeStyle = "rgba(61,55,99,.55)"; g.lineJoin = "round"; g.stroke();
-  if (label) {
-    const cx = uv.reduce((s, p) => s + p[0], 0) / uv.length * Z, cy = (1 - uv.reduce((s, p) => s + p[1], 0) / uv.length) * Z;
-    // ป้ายวงกลมขนาดเท่ากันทุกหน้าในโลกสามมิติ แต่ไม่ล้นหน้าเล็ก
-    const P = uv.map(([x, y]) => [x * Z, (1 - y) * Z]);
-    const inR = Math.min(...P.map((p, k) => { const q = P[(k + 1) % P.length], ex = q[0] - p[0], ey = q[1] - p[1]; return Math.abs(ex * (cy - p[1]) - ey * (cx - p[0])) / (Math.hypot(ex, ey) || 1); }));
-    const r = Math.max(14, Math.min(.16 / uv.s * Z, inR * .6));
-    g.save(); g.shadowColor = "rgba(61,55,99,.22)"; g.shadowBlur = r * .35; g.shadowOffsetY = r * .08;
-    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.88)"; g.fill(); g.restore();
-    g.font = `600 ${Math.round(r * 1.0)}px px, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillStyle = "#2f2a55"; g.fillText(label, cx, cy + r * .04);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return { t, uv };
+  // ความละเอียดสูง ให้ตัวอักษรคมชัด รูปที่มีหน้าน้อยใช้ภาพใหญ่ขึ้น
+  const f = S.F[fi], uv = faceUV(S, f), flatN = S.F.filter(q => !q.sm).length, Z = flatN <= 8 ? 1024 : 512, k = Z / 256;
+  const P = uv.map(([x, y]) => [x * Z, (1 - y) * Z]);
+  const cx = P.reduce((a, p) => a + p[0], 0) / P.length, cy = P.reduce((a, p) => a + p[1], 0) / P.length;
+  const inR = Math.min(...P.map((p, q) => { const n = P[(q + 1) % P.length], ex = n[0] - p[0], ey = n[1] - p[1]; return Math.abs(ex * (cy - p[1]) - ey * (cx - p[0])) / (Math.hypot(ex, ey) || 1); }));
+  const r = Math.max(14 * k, Math.min(.19 / uv.s * Z, inR * .62));   // ป้ายขนาดเท่ากันทุกหน้า แต่ไม่ล้นหน้าเล็ก
+  const draw = (col, mirror) => {
+    const c = document.createElement("canvas"); c.width = c.height = Z;
+    const g = c.getContext("2d"), base = new THREE.Color(col);
+    const gr = g.createLinearGradient(0, 0, Z, Z);
+    gr.addColorStop(0, "#" + base.clone().lerp(new THREE.Color("#ffffff"), .16).getHexString());
+    gr.addColorStop(1, "#" + base.clone().multiplyScalar(.96).getHexString());
+    g.fillStyle = gr; g.fillRect(0, 0, Z, Z);
+    g.beginPath(); P.forEach(([x, y], q) => (q ? g.lineTo : g.moveTo).call(g, x, y)); g.closePath();
+    g.lineWidth = 3.2 * k * Math.min(2.2, Math.max(.8, .55 / uv.s)); g.strokeStyle = "rgba(61,55,99,.55)"; g.lineJoin = "round"; g.stroke();
+    if (label) {
+      g.save(); g.shadowColor = "rgba(61,55,99,.2)"; g.shadowBlur = r * .3; g.shadowOffsetY = r * .07;
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.restore();
+      g.save(); g.translate(cx, cy); if (mirror) g.scale(-1, 1);   // ด้านในมองจากอีกฝั่ง กลับตัวอักษรให้อ่านได้
+      g.font = `600 ${Math.round(r * 1.05)}px px, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#2f2a55"; g.fillText(label, 0, r * .06); g.restore();
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAXANI;
+    return t;
+  };
+  return { t: draw(color, false), tb: draw("#" + new THREE.Color(color).lerp(new THREE.Color("#ffffff"), .3).getHexString(), true), uv };
 }
 function clearScene() {
   meshes.forEach(m => { m.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = [].concat(o.material); ms.forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); } }); body.remove(m); });
@@ -349,7 +360,7 @@ function buildScene() {
     geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
     if (tex) geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     const front = new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : cols[i], map: tex ? tex.t : null, roughness: 1, metalness: 0, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-    const back = new THREE.MeshStandardMaterial({ color: tint(cols[i], .42), roughness: .95, metalness: 0, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const back = new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : tint(cols[i], .3), map: tex ? tex.tb : null, roughness: 1, metalness: 0, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     grp.add(new THREE.Mesh(geo, front), new THREE.Mesh(geo, back));
     // เส้นตัด (ทึบ) และเส้นพับ (ประ)
     const solid = [], dash = [];
@@ -381,7 +392,7 @@ function pose() {
 }
 
 /* ---------- วนเฟรม ---------- */
-let last = performance.now(), vel = new THREE.Vector2(), auto = false, wantQ = null, dragging = false;
+let last = performance.now(), vel = new THREE.Vector2(), auto = false, dragging = false;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (st.run && S) {
@@ -392,7 +403,7 @@ function frame(now) {
   }
   if (!dragging && (Math.abs(vel.x) > 1e-4 || Math.abs(vel.y) > 1e-4)) { turn(vel.x, vel.y); vel.multiplyScalar(Math.pow(.04, dt)); }
   if (auto && !dragging) turnWorldY(dt * .55);
-  if (wantQ) { spin.quaternion.slerp(wantQ, 1 - Math.pow(.0015, dt)); if (spin.quaternion.angleTo(wantQ) < .002) { spin.quaternion.copy(wantQ); wantQ = null; } }
+  if (want) { const a = 1 - Math.pow(.004, dt); yaw += (want.yaw - yaw) * a; pitch += (want.pitch - pitch) * a; if (Math.abs(want.yaw - yaw) + Math.abs(want.pitch - pitch) < .002) { yaw = want.yaw; pitch = want.pitch; want = null; } applyView(); }
   // ให้รูปอยู่กลางจอเสมอ และถอยกล้องตามขนาดของรูปคลี่
   const k = 1 - Math.pow(.002, dt);
   ctr.lerp(sph.center, k); rad += (sph.radius - rad) * k;
@@ -406,8 +417,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 const _q = new THREE.Quaternion(), _a = new THREE.Vector3();
-function turn(dx, dy) { const ang = Math.hypot(dx, dy); if (ang < 1e-6) return; _a.set(dy, dx, 0).normalize(); _q.setFromAxisAngle(_a, ang); spin.quaternion.premultiply(_q); wantQ = null; }
-function turnWorldY(a) { _q.setFromAxisAngle(_a.set(0, 1, 0), a); spin.quaternion.premultiply(_q); }
+function turn(dx, dy) { yaw += dx; pitch = Math.max(PMIN, Math.min(PMAX, pitch + dy)); want = null; applyView(); }
+function turnWorldY(a) { yaw += a; if (want) want.yaw += a; applyView(); }
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(view); resize();
 requestAnimationFrame(frame);
@@ -419,7 +430,7 @@ cv.addEventListener("pointerdown", e => {
   cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   $("#hint").classList.add("off");
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; dragging = false; return; }
-  dragging = true; vel.set(0, 0); lastP = [e.clientX, e.clientY]; lastT = performance.now(); wantQ = null;
+  dragging = true; vel.set(0, 0); lastP = [e.clientX, e.clientY]; lastT = performance.now(); want = null;
 });
 cv.addEventListener("pointermove", e => {
   if (!ptrs.has(e.pointerId)) return;
@@ -478,11 +489,10 @@ $("#seqTg").onclick = () => { seq = !seq; $("#seqTg").setAttribute("aria-pressed
 $$("#colSeg button").forEach(b => b.onclick = () => { colorMode = b.dataset.c; $$("#colSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); buildScene(); renderInfo(); });
 $("#numTg").onclick = () => { showNum = !showNum; $("#numTg").setAttribute("aria-pressed", showNum); buildScene(); };
 $("#vAuto").onclick = () => { auto = !auto; $("#vAuto").setAttribute("aria-pressed", auto); };
-$("#vHome").onclick = () => { wantQ = HOMEQ.clone(); zoom = 1; vel.set(0, 0); };
-$("#vFlat").onclick = () => { // ให้หน้าฐานหันเข้าหากล้อง เห็นรูปคลี่ด้านนอกเต็ม ๆ
+$("#vHome").onclick = () => { aim(HOME.pitch, HOME.yaw); zoom = 1; vel.set(0, 0); };
+$("#vFlat").onclick = () => { // มองจากด้านบน
   vel.set(0, 0); auto = false; $("#vAuto").setAttribute("aria-pressed", false);
-  const n = S && S.flatRef ? [0, -1, 0] : [0, -1, 0];
-  wantQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...n), new THREE.Vector3(0, 0, 1));
+  aim(PMAX);   // มองลงจากด้านบน เห็นรูปคลี่เต็มแผ่น
   if (st.t < .99 && !st.run && !designMode()) toast("คลี่ให้สุดก่อน จะเห็นรูปคลี่เต็มแผ่น");
 };
 $("#vIn").onclick = () => { zoom = Math.min(4, zoom * 1.25); };
@@ -567,13 +577,10 @@ function renderInfo() {
   $("#otherNet").disabled = !can;
   $("#netCount").textContent = S.flatRef ? "" : S.curved ? "รูปที่มีผิวโค้งใช้รูปคลี่แบบมาตรฐาน" : `รูปคลี่ที่ดูแล้ว ${seenNets.size} แบบ` + (curKey === "cube" ? " จากทั้งหมด 11 แบบ" : "");
 }
-const FACEQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1));
-// รูปคลี่หันด้านนอกเข้าหากล้อง เอียงลงเล็กน้อยให้เห็นเป็นแผ่นสามมิติ
-const TOPQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.5, 0, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -.32))).multiply(FACEQ);
 function onEnd() {
   if (S && S.flatRef && st.t <= 0) checkDesign();
-  if (S && !S.flatRef && st.t >= 1 && !dragging && !auto) wantQ = TOPQ.clone();   // คลี่สุดแล้ว เอียงให้เห็นรูปคลี่ทั้งแผ่น
-  if (S && !S.flatRef && st.t <= 0 && !dragging && !auto) wantQ = HOMEQ.clone();
+  if (S && !S.flatRef && st.t >= 1 && !dragging) aim(1.0);   // คลี่สุดแล้ว ก้มมองลงให้เห็นรูปคลี่ทั้งแผ่น ฐานยังอยู่ด้านล่าง
+  if (S && !S.flatRef && st.t <= 0 && !dragging) aim(HOME.pitch);
   syncCtrl();
 }
 
@@ -704,7 +711,7 @@ function checkDesign() {
   else if (keys.length < 6) { m.className = "dmsg no"; m.innerHTML = `✖ ยังขาดอีก ${6 - keys.length} หน้า กล่องจึงปิดไม่สนิท`; }
   else { m.className = "dmsg no"; m.innerHTML = `✖ มีสี่เหลี่ยมเกินมา ${keys.length - 6} รูป ลูกบาศก์มีแค่ 6 หน้า`; }
 }
-function designShow() { if (!cells.size) GOOD[0].forEach(k => cells.add(k)); designSync(true); }
+function designShow() { if (!cells.size) GOOD[0].forEach(k => cells.add(k)); designSync(true); aim(1.0); }
 $("#dFold").onclick = () => { if (!S || !S.flatRef) designBuild(); if (st.t <= 0) { st.t = 1; pose(); } go(-1); };
 $("#dClear").onclick = () => { cells.clear(); designSync(true); };
 let gi = 0, bi = 0;
@@ -715,7 +722,7 @@ $("#dBad").onclick = () => { cells.clear(); BAD[bi++ % BAD.length].forEach(k => 
 const K = window.KPKeys;
 if (K) K.init([
   ["การคลี่", [["Space", "คลี่ หยุด หรือคลี่ต่อ"], ["B", "พับกลับ"], ["S", "สลับคลี่ทีละหน้ากับพร้อมกัน"], ["N", "รูปคลี่แบบอื่น"], ["?", "เปิดหน้าปุ่มลัดนี้"]]],
-  ["มุมมอง", [["← ↑ → ↓", "หมุนรูป"], ["A", "หมุนอัตโนมัติ"], ["T", "มองตรงจากด้านนอก"], ["0", "มุมเริ่มต้น"], ["+ / −", "ซูมเข้า ซูมออก"]]]
+  ["มุมมอง", [["← ↑ → ↓", "หมุนรูป"], ["A", "หมุนอัตโนมัติ"], ["T", "มองจากด้านบน"], ["0", "มุมเริ่มต้น"], ["+ / −", "ซูมเข้า ซูมออก"]]]
 ]);
 addEventListener("keydown", e => {
   if (K && (K.isOpen() || K.typing())) return;
@@ -730,7 +737,7 @@ addEventListener("keydown", e => {
   else if (c === "Digit0" || c === "Numpad0") $("#vHome").click();
   else if (e.key === "+" || e.key === "=" || c === "NumpadAdd") $("#vIn").click();
   else if (e.key === "-" || e.key === "−" || c === "NumpadSubtract") $("#vOut").click();
-  else { const a = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2] }[e.key]; if (a) { e.preventDefault(); wantQ = null; turn(a[0], a[1]); } }
+  else { const a = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2] }[e.key]; if (a) { e.preventDefault(); turn(a[0], a[1]); } }
 });
 
 /* ---------- เริ่ม ---------- */
