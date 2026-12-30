@@ -188,3 +188,8 @@ canvas.pointing{cursor:pointer}
 @keyframes lvlIn{from{transform:scale(.6);opacity:0}}
 
 @media (hover:none) and (pointer:coarse){.rb.kb{display:none}}
+/* กันเนื้อหาล้นจอใน Safari ของ iPhone และ iPad คอลัมน์ไม่ขยายตามขนาดพิกเซลจริงของแคนวาส */
+.wrap>*,.stage,.canvas-box,.views,.view,.vbox{min-width:0}
+.views{grid-template-columns:repeat(2,minmax(0,1fr))}
+canvas{max-width:100%;min-width:0}
+@media (max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
