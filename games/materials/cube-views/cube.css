@@ -186,3 +186,5 @@ canvas.pointing{cursor:pointer}
 .lvl[data-lv=hard]{background:linear-gradient(120deg,#ff7fae,#ff9a6b)}
 .lvl[hidden]{display:none}
 @keyframes lvlIn{from{transform:scale(.6);opacity:0}}
+
+@media (hover:none) and (pointer:coarse){.rb.kb{display:none}}

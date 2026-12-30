@@ -554,7 +554,7 @@
   }
   function wireInput(inp, apply, revert) {
     inp.setAttribute("inputmode", "decimal"); inp.autocomplete = "off"; inp.spellcheck = false;
-    inp.addEventListener("focus", () => setTimeout(() => inp.select(), 0));
+    inp.addEventListener("focus", () => { inp.select(); setTimeout(() => inp.select(), 0); });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { revert(); inp.blur(); } });
     inp.addEventListener("blur", () => {
       const v = parseNum(inp.value), msg = isNaN(v) ? "พิมพ์ได้เฉพาะตัวเลข เช่น 3, −2, 1.5 หรือ 1/2" : apply(v);
@@ -648,6 +648,7 @@
     del: `<path d="M8 10h16M13 10V7h6v3M10 10l1.2 15h9.6L22 10" fill="none" stroke="#d6336c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
     clear: `<path d="M6 25h20" stroke="#d6336c" stroke-width="2" stroke-linecap="round"/><path d="M19 5 25 11 14 22H9v-5Z" fill="rgba(214,51,108,.15)" stroke="#d6336c" stroke-width="1.8" stroke-linejoin="round"/>`,
     undo: `<path d="M10 12h10a6 6 0 0 1 0 12h-6" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round"/><path d="M13 7 8 12l5 5" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    keys: `<rect x="4" y="9" width="24" height="15" rx="3" fill="none" stroke="#3d2a4f" stroke-width="1.8"/><path d="M8 13.5h1.5M12 13.5h1.5M16 13.5h1.5M20 13.5h1.5M8 17.5h1.5M22.5 13.5h1M11 20h10M20 17.5h4" stroke="#3d2a4f" stroke-width="1.8" stroke-linecap="round"/>`,
     redo: `<path d="M22 12H12a6 6 0 0 0 0 12h6" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round"/><path d="M19 7l5 5-5 5" fill="none" stroke="#3d2a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
   };
   const TOOLS = {
@@ -680,7 +681,7 @@
   const svgI = k => `<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>`;
   function buildBar() {
     tbar.innerHTML = GROUPS.map((g, i) => `<button class="tg-btn${g.length > 1 ? " multi" : ""}" data-g="${i}" aria-label="${TOOLS[gCur[i]].name}" aria-pressed="${g.includes(S.tool) && gCur[i] === S.tool}">${svgI(gCur[i])}</button>`).join("")
-      + `<span class="tsep"></span><button class="tg-btn act" id="tUndo" aria-label="ย้อนกลับ">${svgI("undo")}</button><button class="tg-btn act" id="tRedo" aria-label="ทำซ้ำ">${svgI("redo")}</button>`;
+      + `<span class="tsep"></span><button class="tg-btn act" id="tUndo" aria-label="ย้อนกลับ">${svgI("undo")}</button><button class="tg-btn act" id="tRedo" aria-label="ทำซ้ำ">${svgI("redo")}</button><button class="tg-btn act kb" id="tKeys" aria-label="ปุ่มลัด">${svgI("keys")}</button>`;
     $$(".tg-btn[data-g]", tbar).forEach(b => b.onclick = e => {
       e.stopPropagation();
       const gi = +b.dataset.g, g = GROUPS[gi];
@@ -689,7 +690,7 @@
       if (!TOOLS[gCur[gi]].action) setTool(gCur[gi]);
       openMenu(gi, b);
     });
-    $("#tUndo").onclick = undo; $("#tRedo").onclick = redo; syncUndo();
+    $("#tUndo").onclick = undo; $("#tRedo").onclick = redo; $("#tKeys").onclick = () => window.KPKeys && KPKeys.open(); syncUndo();
   }
   function openMenu(gi, b) {
     menu.dataset.g = gi;
@@ -1112,11 +1113,43 @@
     else edMsg.textContent = "";
   });
   [ed, ask].forEach(el => el.addEventListener("pointerdown", e => e.stopPropagation()));
+  /* ---------- ปุ่มลัด ---------- */
+  const K = window.KPKeys;
+  const TOOL_KEYS = { KeyV: "move", KeyP: "point", KeyM: "mid", KeyL: "line", KeyS: "seg", KeyR: "ray", KeyE: "vec", KeyT: "perp", KeyH: "par",
+    KeyG: "poly", KeyO: "circ", KeyN: "ang", KeyD: "del" };
+  const KEY_OF = Object.fromEntries(Object.entries(TOOL_KEYS).map(([c, t]) => [t, c.slice(3)]));
+  if (K) K.init([
+    ["ทั่วไป", [["Mod Z", "ย้อนกลับ"], ["Mod Shift Z / Mod Y", "ทำซ้ำ"], ["Delete / Backspace", "ลบจุดหรือวัตถุที่เลือกอยู่"], ["Esc", "ยกเลิก ปิดกล่อง หรือเลิกเลือก"], ["Space", "ดูการแปลง"], ["?", "เปิดหน้าปุ่มลัดนี้"]]],
+    ["การแปลง", [["1", "เลื่อนขนาน"], ["2", "การหมุน"], ["3", "การสะท้อน"], ["4", "การย่อขยาย"]]],
+    ["เครื่องมือสร้าง", Object.entries(TOOL_KEYS).map(([c, t]) => [c.slice(3), TOOLS[t].name])],
+    ["มุมมอง", [["+ / −", "ซูมเข้า ซูมออก"], ["0", "กลับมุมมองเริ่มต้น"], ["← ↑ → ↓", "เลื่อนกระดาน กด Shift ค้างเพื่อเลื่อนไกลขึ้น"]]]
+  ]);
+  const findTool = t => { const gi = GROUPS.findIndex(g => g.includes(t)); if (gi >= 0) gCur[gi] = t; setTool(t); };
   document.addEventListener("keydown", e => {
-    const inField = /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName);
-    if (e.key === "Escape") { menu.hidden = true; if (!ed.hidden) closeEd(); else if (!ask.hidden) closeAsk(); else if (sel.length || selObj != null) { sel = []; selObj = null; render(); } }
-    if (!inField && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
-    if (!inField && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+    if (K && K.isOpen()) return;
+    const inField = K ? K.typing() : /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName);
+    if (e.key === "Escape") { menu.hidden = true; if (!ed.hidden) closeEd(); else if (!ask.hidden) closeAsk(); else if (sel.length || selObj != null) { sel = []; selObj = null; render(); } else if (S.tool !== "move") setTool("move"); return; }
+    if (inField) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && !e.altKey) {
+      if (e.code === "KeyZ") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+      else if (e.code === "KeyY") { e.preventDefault(); redo(); }
+      return;
+    }
+    if (e.altKey) return;
+    if (e.key === "Delete" || e.key === "Backspace") {
+      if (paintKey) { e.preventDefault(); const kind = paintKey[0], i = +paintKey.slice(1); snap(); removeStuff(kind === "p" ? new Set([i]) : new Set(), kind === "o" ? new Set([i]) : new Set()); ask.hidden = true; paintKey = null; finish(); toast("ลบแล้ว กดย้อนกลับเพื่อเอาคืนได้"); }
+      else if (sel.length) { e.preventDefault(); sel.pop(); render(); }
+      return;
+    }
+    if (e.code === "Space") { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); playBtn.click(); return; }
+    if (/^Digit[1-4]$/.test(e.code) && !e.shiftKey) { const m = ["tr", "rot", "ref", "dil"][+e.code[5] - 1]; $(`#tabs [data-mode=${m}]`).click(); return; }
+    if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") { zoomAt(W / 2, H / 2, 1.25); render(); return; }
+    if (e.key === "-" || e.key === "−" || e.code === "NumpadSubtract") { zoomAt(W / 2, H / 2, 1 / 1.25); render(); return; }
+    if (e.code === "Digit0" || e.code === "Numpad0") { $("#zHome").click(); return; }
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (arrows) { e.preventDefault(); const d = (e.shiftKey ? 160 : 40) / sc; vx += arrows[0] * d; vy += arrows[1] * d; render(); return; }
+    if (!e.shiftKey && TOOL_KEYS[e.code]) { e.preventDefault(); menu.hidden = true; findTool(TOOL_KEYS[e.code]); hint(TOOLS[TOOL_KEYS[e.code]].name); }
   });
 
   /* ---------- คำอธิบายเมื่อชี้เมาส์ ---------- */
@@ -1151,14 +1184,17 @@
     "rot.cx": ["พิกัด x ของจุดหมุน", ""], "rot.cy": ["พิกัด y ของจุดหมุน", ""], "ref.k": ["ค่า k ของเส้นสะท้อน", ""], "ref.px": ["พิกัด x ของจุดสะท้อน", ""], "ref.py": ["พิกัด y ของจุดสะท้อน", ""],
     "dil.cx": ["พิกัด x ของจุดศูนย์กลาง", ""], "dil.cy": ["พิกัด y ของจุดศูนย์กลาง", ""], "dil.p": ["เศษของอัตราส่วน k", "k = เศษ ÷ ส่วน ใส่ค่าติดลบได้"], "dil.q": ["ส่วนของอัตราส่วน k", "k = เศษ ÷ ส่วน"] };
   function tipFor(el) {
-    if (el.dataset.g != null) { const g = GROUPS[+el.dataset.g], k = gCur[+el.dataset.g]; return [TOOLS[k].name, TIP_DESC[k] + (g.length > 1 ? " กดอีกครั้งเพื่อเปิดเมนูเลือกเครื่องมืออื่นในกลุ่มนี้" : "")]; }
-    if (el.dataset.t) return [TOOLS[el.dataset.t].name, TIP_DESC[el.dataset.t]];
-    if (el.id === "tUndo") return ["ย้อนกลับ", "ยกเลิกสิ่งที่ทำล่าสุด กด Ctrl Z หรือ ⌘Z ก็ได้"];
-    if (el.id === "tRedo") return ["ทำซ้ำ", "เอาสิ่งที่ย้อนกลับไปคืนมา กด Ctrl Y หรือ ⇧⌘Z ก็ได้"];
-    if (el.dataset.mode) return { tr: ["เลื่อนขนาน", "ย้ายทุกจุดไปทิศทางเดียวกันและระยะเท่ากันตามเวกเตอร์ รูปไม่เปลี่ยนขนาดและไม่หมุน"],
+    const kk = t => KEY_OF[t] ? ` ปุ่มลัด ${KEY_OF[t]}` : "";
+    if (el.dataset.g != null) { const g = GROUPS[+el.dataset.g], k = gCur[+el.dataset.g]; return [TOOLS[k].name, TIP_DESC[k] + (g.length > 1 ? " กดอีกครั้งเพื่อเปิดเมนูเลือกเครื่องมืออื่นในกลุ่มนี้" : "") + kk(k)]; }
+    if (el.dataset.t) return [TOOLS[el.dataset.t].name, TIP_DESC[el.dataset.t] + kk(el.dataset.t)];
+    if (el.id === "tKeys") return ["ปุ่มลัด", "ดูปุ่มลัดคีย์บอร์ดทั้งหมด หรือกด ? บนคีย์บอร์ด"];
+    const M = window.KPKeys ? KPKeys.MOD : "Ctrl";
+    if (el.id === "tUndo") return ["ย้อนกลับ", `ยกเลิกสิ่งที่ทำล่าสุด ปุ่มลัด ${M} Z`];
+    if (el.id === "tRedo") return ["ทำซ้ำ", `เอาสิ่งที่ย้อนกลับไปคืนมา ปุ่มลัด ${M} Shift Z`];
+    if (el.dataset.mode) return ((t, n) => [t[0], t[1] + ` ปุ่มลัด ${n}`])({ tr: ["เลื่อนขนาน", "ย้ายทุกจุดไปทิศทางเดียวกันและระยะเท่ากันตามเวกเตอร์ รูปไม่เปลี่ยนขนาดและไม่หมุน"],
       rot: ["การหมุน", "หมุนรูปรอบจุดหมุนด้วยมุมที่กำหนด ทวนหรือตามเข็มนาฬิกา ลากจุดหมุนบนกระดานได้"],
       ref: ["การสะท้อน", "พลิกรูปข้ามเส้นหรือจุด ภาพอยู่ห่างจากเส้นสะท้อนเท่ากับรูปต้นแบบ"],
-      dil: ["การย่อขยาย", "ขยายหรือย่อรูปจากจุดศูนย์กลางด้วยอัตราส่วน k รูปร่างเหมือนเดิมแต่ขนาดเปลี่ยน"] }[el.dataset.mode];
+      dil: ["การย่อขยาย", "ขยายหรือย่อรูปจากจุดศูนย์กลางด้วยอัตราส่วน k รูปร่างเหมือนเดิมแต่ขนาดเปลี่ยน"] }[el.dataset.mode], { tr: 1, rot: 2, ref: 3, dil: 4 }[el.dataset.mode]);
     if (el.dataset.dx != null) return [el.getAttribute("aria-label"), "เปลี่ยนทิศทางโดยใช้ระยะเท่าเดิม แล้วปรับระยะต่อด้วยปุ่ม + − หรือพิมพ์ตัวเลข"];
     const st = el.closest(".stepper");
     if (st) { const t = STEP_TIP[st.dataset.k]; return [t[0], (el.classList.contains("sv") ? (st.dataset.k === "dil.p" || st.dataset.k === "dil.q" ? "คลิกเพื่อพิมพ์จำนวนเต็มเอง แล้วกด Enter" : "คลิกเพื่อพิมพ์ตัวเลขเอง เช่น 3, −2 หรือ 1.5 แล้วกด Enter") : `กดเพื่อ${el.dataset.d > 0 ? "เพิ่ม" : "ลด"}ทีละ 1`) + (t[1] ? " " + t[1] : "")]; }
@@ -1172,8 +1208,8 @@
     if (el.dataset.s) return [SHAPES[el.dataset.s].name, "วางรูปนี้บนกระดานแทนของเดิม ถ้ามีของเดิมอยู่ กดย้อนกลับเพื่อเอาคืนได้"];
     return { clearAll: ["ล้างกระดานทั้งหมด", TIP_DESC.clear], tgCoord: ["พิกัด", "แสดงหรือซ่อนพิกัดใต้ชื่อจุด"], tgGuide: ["เส้นช่วย", "แสดงหรือซ่อนเส้นประที่บอกว่าจุดแต่ละจุดเคลื่อนที่ไปอย่างไร"],
       tgImg: ["ภาพที่ได้", "ซ่อนภาพไว้ก่อนให้นักเรียนลองหาเอง แล้วกดดูการแปลงเพื่อเฉลย"], tgGrid: ["ตาราง", "แสดงหรือซ่อนเส้นตาราง"], tgAxes: ["แกน", "แสดงหรือซ่อนแกน X แกน Y และตัวเลขบนแกน"],
-      zIn: ["ซูมเข้า", "ใช้ล้อเมาส์หรือบีบนิ้วบนทัชแพดก็ได้"], zOut: ["ซูมออก", "ใช้ล้อเมาส์หรือบีบนิ้วบนทัชแพดก็ได้"], zHome: ["มุมมองเริ่มต้น", "กลับไปที่จุดกำเนิดและขนาดปกติ"],
-      playBtn: ["ดูการแปลง", "เล่นภาพเคลื่อนไหวให้เห็นว่ารูปต้นแบบเปลี่ยนเป็นภาพที่ได้อย่างไร"] }[el.id] || null;
+      zIn: ["ซูมเข้า", "ใช้ล้อเมาส์หรือบีบนิ้วบนทัชแพดก็ได้ ปุ่มลัด +"], zOut: ["ซูมออก", "ใช้ล้อเมาส์หรือบีบนิ้วบนทัชแพดก็ได้ ปุ่มลัด −"], zHome: ["มุมมองเริ่มต้น", "กลับไปที่จุดกำเนิดและขนาดปกติ ปุ่มลัด 0"],
+      playBtn: ["ดูการแปลง", "เล่นภาพเคลื่อนไหวให้เห็นว่ารูปต้นแบบเปลี่ยนเป็นภาพที่ได้อย่างไร ปุ่มลัด Space"] }[el.id] || null;
   }
   const tipEl = document.createElement("div"); tipEl.className = "tip-pop"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl);
   const TIP_Q = ".tg-btn, .tmenu button, #tabs button, #dirPad button, .stepper button, .stepper .sv, #angIn, #angRange, #angChips .chip, #dirSeg button, #rotOrigin, #dilOrigin, #refChips .chip, #kChips .chip, #shapeChips .chip, #clearAll, .toggles .tg, .zoom button, #playBtn";
