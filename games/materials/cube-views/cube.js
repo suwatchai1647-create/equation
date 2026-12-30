@@ -16,12 +16,12 @@
   let N = 5;                 // ขนาดแท่น N × N และสูงได้ไม่เกิน N ชั้น
   let cols = [];             // cols[x][z] = รายการสีของลูกบาศก์ในเสานั้น จากล่างขึ้นบน
   let mode = "build", color = COLORS[0];
-  const undo = [];
+  const undo = [], redoS = [];
   const H = (x, z) => (x >= 0 && z >= 0 && x < N && z < N) ? cols[x][z].length : 0;
   const filled = (x, y, z) => y >= 0 && y < H(x, z);
   const total = () => cols.reduce((s, c) => s + c.reduce((t, k) => t + k.length, 0), 0);
   function blank(n) { return Array.from({ length: n }, () => Array.from({ length: n }, () => [])); }
-  function snapshot() { undo.push(JSON.stringify({ N, cols })); if (undo.length > 60) undo.shift(); $("#undoBtn").disabled = false; }
+  function snapshot() { undo.push(JSON.stringify({ N, cols })); if (undo.length > 60) undo.shift(); redoS.length = 0; $("#undoBtn").disabled = false; }
   function save() { store.set("kp-cube-v1", { N, cols }); }
 
   const saved = store.get("kp-cube-v1", null);
@@ -278,11 +278,39 @@
     hover = null;
     dirty();
   }, { passive: false });
+  /* ปุ่มลัด ใช้ e.code จึงกดได้ทั้งแป้นไทยและอังกฤษ */
+  const K = window.KPKeys;
+  if (K) K.init([
+    ["ทั่วไป", [["Mod Z", "ย้อนกลับ"], ["Mod Shift Z / Mod Y", "ทำซ้ำ"], ["B", "โหมดวางลูกบาศก์"], ["E", "โหมดลบลูกบาศก์"], ["1 / 6", "เลือกสีที่ 1 ถึง 6"], ["?", "เปิดหน้าปุ่มลัดนี้"]]],
+    ["แท่น", [["R", "สุ่มรูป"], ["H", "ซ่อนหรือแสดงรูปสามมิติ"], ["[ / ]", "แท่นเล็กลง ใหญ่ขึ้น"], ["Shift Delete", "ล้างแท่น"]]],
+    ["มุมมอง", [["← / →", "หมุนแท่นทีละ 90°"], ["↑ / ↓", "มองจากด้านบนหรือด้านข้าง"], ["+ / −", "ซูมเข้า ซูมออก"], ["0", "มุมเริ่มต้น"]]]
+  ]);
   addEventListener("keydown", e => {
-    if (e.target.closest("select,input")) return;
-    if (e.key === "ArrowLeft") animTo(yaw - 90, pitch);
-    else if (e.key === "ArrowRight") animTo(yaw + 90, pitch);
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); }
+    if (K && K.isOpen()) return;
+    if ((K && K.typing()) || e.target.closest("select,input")) return;
+    if (e.metaKey || e.ctrlKey) {
+      if (e.altKey) return;
+      if (e.code === "KeyZ") { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
+      else if (e.code === "KeyY") { e.preventDefault(); doRedo(); }
+      return;
+    }
+    if (e.altKey) return;
+    const c = e.code, click = id => { const b = $(id); if (b && !b.disabled) b.click(); };
+    if (e.key === "ArrowLeft") { e.preventDefault(); animTo(yaw - 90, pitch); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); animTo(yaw + 90, pitch); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); animTo(yaw, Math.min(88, pitch + 25)); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); animTo(yaw, Math.max(8, pitch - 25)); }
+    else if (c === "KeyB") $("#modeSeg [data-mode=build]").click();
+    else if (c === "KeyE") $("#modeSeg [data-mode=remove]").click();
+    else if (/^Digit[1-6]$/.test(c) && !e.shiftKey) { const b = $$(".sw")[+c[5] - 1]; if (b) b.click(); }
+    else if (c === "KeyR" && !e.shiftKey) click("#randBtn");
+    else if (c === "KeyH") click("#hide3d");
+    else if (c === "BracketLeft") click("#szDn");
+    else if (c === "BracketRight") click("#szUp");
+    else if ((e.key === "Delete" || e.key === "Backspace") && e.shiftKey) { e.preventDefault(); click("#clearBtn"); }
+    else if (e.key === "+" || e.key === "=" || c === "NumpadAdd") { zoom = Math.min(2.4, zoom * 1.15); dirty(); }
+    else if (e.key === "-" || e.key === "−" || c === "NumpadSubtract") { zoom = Math.max(.55, zoom / 1.15); dirty(); }
+    else if (c === "Digit0" || c === "Numpad0") click("#rotHome");
   });
 
   /* ---------- แถบเครื่องมือ ---------- */
@@ -303,9 +331,18 @@
     b.onclick = () => { color = c; $$(".sw").forEach(x => x.setAttribute("aria-pressed", x === b)); if (mode !== "build") $("#modeSeg [data-mode=build]").click(); };
     swBox.appendChild(b);
   });
+  function doRedo() {
+    const s = redoS.pop();
+    if (!s) return;
+    undo.push(JSON.stringify({ N, cols }));
+    const o = JSON.parse(s); N = o.N; cols = o.cols; $("#sizeSel").value = N;
+    $("#undoBtn").disabled = false;
+    changed();
+  }
   function doUndo() {
     const s = undo.pop();
     if (!s) return;
+    redoS.push(JSON.stringify({ N, cols }));
     const o = JSON.parse(s); N = o.N; cols = o.cols; $("#sizeSel").value = N;
     $("#undoBtn").disabled = !undo.length;
     changed();

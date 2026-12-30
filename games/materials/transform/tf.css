@@ -264,3 +264,5 @@ svg{display:block}
 .tip-pop.on{opacity:1;transform:none}
 .tip-pop b{display:block;font-size:14px;margin-bottom:2px;color:#ffd6e2}
 .tip-pop span{display:block;color:rgba(255,255,255,.88)}
+
+@media (max-width:560px){.tg-btn.kb{display:none}}
