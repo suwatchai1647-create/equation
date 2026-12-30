@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffe9e1">
 <title>การแปลงทางเรขาคณิต เลื่อนขนาน หมุน สะท้อน ย่อขยาย · คลังสื่อการสอน</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe3d6'/%3E%3Cpath d='M10 50 26 18 34 50Z' fill='%23ff7a59'/%3E%3Cpath d='M54 50 38 18 30 50Z' fill='%237c5cff' opacity='.85'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="tf.css?v=4">
+<link rel="stylesheet" href="tf.css?v=5">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="sb s1"></span><span class="sb s2"></span><span class="sb s3"></span><div id="floaters"></div></div>
@@ -68,13 +68,6 @@
     <div class="chips" id="shapeChips"></div>
     <div class="chips"><button class="chip draw" id="clearAll">ล้างกระดานทั้งหมด</button></div>
 
-    <div class="toggles">
-      <button class="tg" id="tgCoord" aria-pressed="true">พิกัด</button>
-      <button class="tg" id="tgGuide" aria-pressed="true">เส้นช่วย</button>
-      <button class="tg" id="tgImg" aria-pressed="true">ภาพที่ได้</button>
-      <button class="tg" id="tgGrid" aria-pressed="true">ตาราง</button>
-      <button class="tg" id="tgAxes" aria-pressed="true">แกน</button>
-    </div>
   </aside>
 
   <section class="board glass">
@@ -86,6 +79,13 @@
         <button id="zOut" aria-label="ซูมออก"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/></svg></button>
         <button id="zHome" aria-label="กลับมุมมองเริ่มต้น"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5"/></svg></button>
       </div>
+        <div class="toggles view" role="toolbar" aria-label="แสดงหรือซ่อน">
+          <button class="tg" id="tgCoord" aria-pressed="true">พิกัด</button>
+          <button class="tg" id="tgGuide" aria-pressed="true">เส้นช่วย</button>
+          <button class="tg" id="tgImg" aria-pressed="true">ภาพที่ได้</button>
+          <button class="tg" id="tgGrid" aria-pressed="true">ตาราง</button>
+          <button class="tg" id="tgAxes" aria-pressed="true">แกน</button>
+        </div>
       <div class="hint" id="hint"></div>
       <div class="ed ask" id="ask" hidden role="dialog"></div>
       <div class="ed" id="ed" hidden role="dialog" aria-label="ตั้งชื่อ">
@@ -105,6 +105,6 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="tf.js?v=6"></script>
+<script src="tf.js?v=7"></script>
 </body>
 </html>

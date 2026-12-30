@@ -278,7 +278,7 @@
     const G = steps(), [x0, y1] = toM(0, 0), [x1, y0] = toM(W, H);
     const seg = (a, b, w) => segs.push([X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), w]);
     { const sr = sv.getBoundingClientRect(); // แถบเครื่องมือบนกระดาน ห้ามป้ายไปอยู่ใต้
-      ["#tools", ".zoom"].forEach(q => { const r = $(q).getBoundingClientRect(); fixed.push([r.left - sr.left - 4, r.top - sr.top - 4, r.right - sr.left + 4, r.bottom - sr.top + 4, 80]); }); }
+      ["#tools", ".zoom", ".toggles.view"].forEach(q => { const r = $(q).getBoundingClientRect(); fixed.push([r.left - sr.left - 4, r.top - sr.top - 4, r.right - sr.left + 4, r.bottom - sr.top + 4, 80]); }); }
     // ตาราง
     const lines = (st, cls) => {
       for (let i = Math.ceil(x0 / st); i * st <= x1; i++) out.push(`<line class="${cls}" x1="${X(i * st)}" y1="0" x2="${X(i * st)}" y2="${H}"/>`);
