@@ -15,7 +15,7 @@
      format: "PDF",                     // ข้อความสั้นบอกชนิดไฟล์
      pages: "4 หน้า",
      preview: [{ img: "materials/fraction-sheet-1/1.jpg", cap: "คำอธิบายภาพ" }],   // ภาพตัวอย่าง 4–5 ภาพ ขนาด 768×480
-     isNew: true
+     added: "2026-12-30"                // วันที่เพิ่มสื่อ ป้าย ใหม่ จะขึ้น 7 วันนับจากวันนี้
    }
 */
 window.MATERIAL_TYPES = {
@@ -47,7 +47,7 @@ window.MATERIALS = [
       { img: "materials/cube-views/preview/4.jpg", cap: "เปิดตัวเลขบอกจำนวนลูกบาศก์ในแต่ละภาพ" },
       { img: "materials/cube-views/preview/5.jpg", cap: "ซ่อนภาพให้นักเรียนลองวาดหรือนับก่อนเฉลย" }
     ],
-    isNew: true
+    added: "2026-12-29"
   },
   {
     id: "transform",
@@ -67,7 +67,7 @@ window.MATERIALS = [
       { img: "materials/transform/preview/4.jpg?v=3", cap: "ห้าเหลี่ยมด้านเท่า ย่อขยายด้วย k = 2" },
       { img: "materials/transform/preview/5.jpg?v=3", cap: "เส้นตั้งฉาก เส้นขนาน และจุดกึ่งกลาง เลื่อนขนานไปพร้อมกัน" }
     ],
-    isNew: true
+    added: "2026-12-29"
   },
   {
     id: "nets",
@@ -87,6 +87,6 @@ window.MATERIALS = [
       { img: "materials/nets/preview/4.jpg?v=6", cap: "ออกแบบรูปคลี่ของลูกบาศก์เอง แล้วลองพับดูว่าได้หรือไม่" },
       { img: "materials/nets/preview/5.jpg?v=6", cap: "สร้างเองเป็นพีระมิดฐานแปดเหลี่ยม แล้วคลี่ออก" }
     ],
-    isNew: true
+    added: "2026-12-30"
   }
 ];

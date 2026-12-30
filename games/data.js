@@ -15,7 +15,7 @@
  *     levels: ["p-high", "m-low"],    // ดู LEVELS
  *     players: "1–2 คน",
  *     time: "10 นาที",
- *     isNew: true
+ *     added: "2026-12-30"           // วันที่เพิ่มเกม ป้าย ใหม่ จะขึ้น 7 วันนับจากวันนี้
  *   }
  */
 window.MODES = {
@@ -61,7 +61,7 @@ window.GAMES = [
     levels: ["p-low", "p-high", "m-low", "m-high"],
     players: "3 คน – ทั้งห้อง",
     time: "10–20 นาที",
-    isNew: true
+    added: "2026-12-28"
   },
   {
     id: "magic-words",
@@ -81,7 +81,7 @@ window.GAMES = [
     levels: ["p-low", "p-high", "m-low", "m-high"],
     players: "1 คน – ทั้งห้อง",
     time: "5–20 นาที",
-    isNew: true
+    added: "2026-12-14"
   },
   {
     id: "sudoku",
@@ -101,7 +101,7 @@ window.GAMES = [
     levels: ["p-low", "p-high", "m-low", "m-high"],
     players: "1 คน – ทั้งห้อง",
     time: "5–30 นาที",
-    isNew: true
+    added: "2026-12-13"
   },
   {
     id: "quick-calc",
@@ -121,7 +121,7 @@ window.GAMES = [
     levels: ["p-high", "m-low", "m-high"],
     players: "1 คน – ทั้งห้อง",
     time: "5–20 นาที",
-    isNew: true
+    added: "2026-12-13"
   },
   {
     id: "mind-number",
@@ -142,7 +142,7 @@ window.GAMES = [
     levels: ["p-low", "p-high", "m-low", "m-high"],
     players: "1 คน – ทั้งห้อง",
     time: "10–20 นาที",
-    isNew: true
+    added: "2026-12-12"
   },
   {
     id: "quick-eye",
@@ -162,6 +162,6 @@ window.GAMES = [
     levels: ["p-low", "p-high", "m-low", "m-high"],
     players: "2 คน – ทั้งห้อง",
     time: "5–15 นาที",
-    isNew: true
+    added: "2026-12-13"
   }
 ];
